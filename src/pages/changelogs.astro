@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDateUtc, getReleases } from '../lib/content';
+
+const allReleases = [...getReleases('game'), ...getReleases('launcher')].sort(
+  (a, b) => Date.parse(b.publishedAtUtc) - Date.parse(a.publishedAtUtc)
+);
+---
+
+<BaseLayout
+  titleRu="Чейнджлоги"
+  titleEn="Changelogs"
+  description="История изменений релизов VoxelEvolution и VoxelEvolutionLauncher."
+  currentPath="/changelogs"
+>
+  <h1>
+    <span data-i18n="ru">Чейнджлоги</span>
+    <span data-i18n="en">Changelogs</span>
+  </h1>
+  <p class="muted">
+    <span data-i18n="ru">
+      Исходные Markdown-файлы хранятся в <code>content/releases/</code> и публикуются в
+      <code>/api/v1/changelogs/</code>. Переключатель <strong>RU / EN</strong> в шапке сразу меняет
+      язык патчноутов.
+    </span>
+    <span data-i18n="en">
+      Source Markdown files live in <code>content/releases/</code> and are published to{' '}
+      <code>/api/v1/changelogs/</code>. Use the <strong>RU / EN</strong> toggle in the header to
+      switch patch notes immediately.
+    </span>
+  </p>
+
+  {
+    allReleases.map((release) => (
+      <section class="card" style="margin-bottom: 1.25rem;">
+        <div class="badge-row">
+          <span class="badge">{release.product}</span>
+          <span class={`badge badge-${release.channel}`}>{release.channel}</span>
+          <span class="badge">{release.tag}</span>
+          <span class="badge">{formatDateUtc(release.publishedAtUtc)}</span>
+          {release.published ? (
+            <span class="badge badge-ready">
+              <span data-i18n="ru">Опубликован</span>
+              <span data-i18n="en">Published</span>
+            </span>
+          ) : (
+            <span class="badge badge-alpha">
+              <span data-i18n="ru">Готовится к публикации</span>
+              <span data-i18n="en">Preparing for release</span>
+            </span>
+          )}
+        </div>
+        <h2>
+          <span data-i18n="ru">{release.title.ru}</span>
+          <span data-i18n="en">{release.title.en}</span>
+        </h2>
+
+        <div data-i18n="ru">
+          <pre><code>{release.changelogs.ru.markdown.trim()}</code></pre>
+          <a href={release.changelogs.ru.url}>Открыть raw RU Markdown</a>
+        </div>
+
+        <div data-i18n="en">
+          <pre><code>{release.changelogs.en.markdown.trim()}</code></pre>
+          <a href={release.changelogs.en.url}>Open raw EN Markdown</a>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>

@@ -1,0 +1,55 @@
+{
+  "version": "0.4.6.1.8.0-alpha",
+  "tag": "v0.4.6.1.8.0-alpha",
+  "channel": "alpha",
+  "published": false,
+  "publishedAtUtc": "2026-12-18T00:00:00Z",
+  "requiredRuntimeId": "dotnet-10.0-win-x64",
+  "minLauncherVersion": "0.1.0.0.0.0-alpha",
+  "title": {
+    "ru": "VoxelEvolution 0.4.6.1.8.0-alpha",
+    "en": "VoxelEvolution 0.4.6.1.8.0-alpha"
+  },
+  "summary": {
+    "ru": "Альфа-сборка VoxelEvolution с модульными паками бинарников и ассетов для VoxelEvolutionLauncher.",
+    "en": "Alpha build of VoxelEvolution with modular binary and asset packs for VoxelEvolutionLauncher."
+  },
+  "binPack": {
+    "id": "bin-win-x64",
+    "rid": "win-x64",
+    "releaseTag": "v0.4.6.1.8.0-alpha",
+    "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
+    "size": 0,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entryPoint": "VoxelEvolution.exe"
+  },
+  "assetPacks": [
+    {
+      "id": "assets-core",
+      "releaseTag": "v0.4.6.1.8.0-alpha",
+      "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "assets-textures",
+      "releaseTag": "v0.4.6.1.8.0-alpha",
+      "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-textures.zip",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "assets-audio",
+      "releaseTag": "v0.4.6.1.8.0-alpha",
+      "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-audio.zip",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "assetIndex": {
+    "releaseTag": "v0.4.6.1.8.0-alpha",
+    "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
+    "size": 0,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

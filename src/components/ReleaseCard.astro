@@ -1,0 +1,115 @@
+---
+import type { ReleaseDescriptor } from '../lib/content';
+import { formatDateUtc } from '../lib/content';
+
+interface Props {
+  release: ReleaseDescriptor;
+}
+
+const { release } = Astro.props;
+---
+
+<article class="card">
+  <div class="badge-row">
+    <span class={`badge badge-${release.channel}`}>{release.channel}</span>
+    <span class="badge">{release.tag}</span>
+    <span class="badge">{formatDateUtc(release.publishedAtUtc)}</span>
+    {
+      release.published ? (
+        <span class="badge badge-ready">
+          <span data-i18n="ru">Опубликован</span>
+          <span data-i18n="en">Published</span>
+        </span>
+      ) : (
+        <span class="badge badge-alpha">
+          <span data-i18n="ru">Готовится к публикации</span>
+          <span data-i18n="en">Preparing for release</span>
+        </span>
+      )
+    }
+    {
+      release.requiredRuntimeId && (
+        <span class="badge badge-runtime">{release.requiredRuntimeId}</span>
+      )
+    }
+  </div>
+
+  <h3>
+    <span data-i18n="ru">{release.title.ru}</span>
+    <span data-i18n="en">{release.title.en}</span>
+  </h3>
+  <p class="muted">
+    <span data-i18n="ru">{release.summary.ru}</span>
+    <span data-i18n="en">{release.summary.en}</span>
+  </p>
+
+  {
+    !release.published && (
+      <div class="notice">
+        <span data-i18n="ru">
+          Готовится к публикации: архивы ещё не загружены в GitHub Releases, прямые ссылки на
+          скачивание появятся сразу после публикации.
+        </span>
+        <span data-i18n="en">
+          Preparing for release: archives have not been uploaded to GitHub Releases yet; direct
+          download links will be enabled once published.
+        </span>
+      </div>
+    )
+  }
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>
+          <span data-i18n="ru">Пакет</span>
+          <span data-i18n="en">Package</span>
+        </th>
+        <th>
+          <span data-i18n="ru">Тег</span>
+          <span data-i18n="en">Tag</span>
+        </th>
+        <th>
+          <span data-i18n="ru">Статус</span>
+          <span data-i18n="en">Status</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        release.artifacts.map((artifact) => (
+          <tr>
+            <td>
+              {release.published ? (
+                <a href={artifact.url} rel="noopener noreferrer">
+                  {artifact.fileName}
+                </a>
+              ) : (
+                <code>{artifact.fileName}</code>
+              )}
+            </td>
+            <td><code>{artifact.releaseTag}</code></td>
+            <td>
+              {release.published ? (
+                <span class="badge badge-ready">
+                  <span data-i18n="ru">Доступно</span>
+                  <span data-i18n="en">Ready</span>
+                </span>
+              ) : (
+                <span class="badge badge-alpha">
+                  <span data-i18n="ru">Готовится</span>
+                  <span data-i18n="en">Pending</span>
+                </span>
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <div class="actions" style="margin-top: 1rem;">
+    <a class="btn" data-i18n="ru" href={release.changelogs.ru.url}>Патчноуты (RU)</a>
+    <a class="btn" data-i18n="en" href={release.changelogs.en.url}>Release Notes (EN)</a>
+  </div>
+</article>

@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { apiUrl, siteConfig } from '../lib/site-config';
+
+const endpoints = [
+  {
+    path: 'game-manifest.json',
+    href: apiUrl('game-manifest.json'),
+    descRu: 'Манифест релизов игры VoxelEvolution (binPack, assetPacks с индивидуальным releaseTag, assetIndex).',
+    descEn: 'VoxelEvolution game release manifest (binPack, assetPacks with per-pack releaseTag, assetIndex).',
+  },
+  {
+    path: 'launcher-manifest.json',
+    href: apiUrl('launcher-manifest.json'),
+    descRu: 'Манифест релизов VoxelEvolutionLauncher для самообновления.',
+    descEn: 'VoxelEvolutionLauncher release manifest for self-updates.',
+  },
+  {
+    path: 'runtimes.json',
+    href: apiUrl('runtimes.json'),
+    descRu: 'Каталог требуемых рантаймов (например, dotnet-10.0-win-x64).',
+    descEn: 'Catalog of required runtimes (e.g. dotnet-10.0-win-x64).',
+  },
+  {
+    path: 'changelogs/index.json',
+    href: apiUrl('changelogs/index.json'),
+    descRu: 'Индекс всех локализованных чейнджлогов (ru / en).',
+    descEn: 'Index of all localized changelogs (ru / en).',
+  },
+];
+---
+
+<BaseLayout
+  titleRu="Static API v1"
+  titleEn="Static API v1"
+  description="Контракт статического API /api/v1/* для VoxelEvolutionLauncher."
+  currentPath="/api-docs"
+>
+  <h1>Static API <code>/api/{siteConfig.apiVersion}/*</code></h1>
+  <p class="muted">
+    <span data-i18n="ru">
+      Базовый адрес для <strong>VoxelEvolutionLauncher</strong> вычисляется из
+      <code>site.config.json</code>:
+    </span>
+    <span data-i18n="en">
+      The base URL consumed by <strong>VoxelEvolutionLauncher</strong> is derived from{' '}
+      <code>site.config.json</code>:
+    </span>
+  </p>
+
+  <pre><code>{`${siteConfig.siteBaseUrl}/api/${siteConfig.apiVersion}/`}</code></pre>
+
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>
+            <span data-i18n="ru">Эндпоинт</span>
+            <span data-i18n="en">Endpoint</span>
+          </th>
+          <th>
+            <span data-i18n="ru">Описание</span>
+            <span data-i18n="en">Description</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          endpoints.map((ep) => (
+            <tr>
+              <td>
+                <a href={ep.href}><code>{ep.path}</code></a>
+              </td>
+              <td>
+                <span data-i18n="ru">{ep.descRu}</span>
+                <span data-i18n="en">{ep.descEn}</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>

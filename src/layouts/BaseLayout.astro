@@ -1,0 +1,131 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { siteConfig, withBase } from '../lib/site-config';
+
+interface Props {
+  titleRu: string;
+  titleEn: string;
+  description?: string;
+  currentPath: string;
+}
+
+const {
+  titleRu,
+  titleEn,
+  description = siteConfig.brand.taglineRu,
+  currentPath,
+} = Astro.props;
+
+const navItems = [
+  { href: withBase('/'), labelRu: 'Главная', labelEn: 'Home', key: '/' },
+  { href: withBase('/downloads'), labelRu: 'Загрузки', labelEn: 'Downloads', key: '/downloads' },
+  { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
+  { href: withBase('/api-docs'), labelRu: 'API v1', labelEn: 'API v1', key: '/api-docs' },
+  { href: withBase('/account'), labelRu: 'Аккаунт', labelEn: 'Account', key: '/account' },
+];
+---
+
+<!doctype html>
+<html lang="ru" data-lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <title>{titleRu} — {siteConfig.brand.name}</title>
+    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brand.name }}>
+      (() => {
+        const stored = localStorage.getItem('ve_lang');
+        const lang = stored === 'en' ? 'en' : 'ru';
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang;
+        document.title = `${lang === 'en' ? titleEn : titleRu} — ${brandName}`;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={withBase('/')}>
+          <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
+          <span>{siteConfig.brand.name}</span>
+        </a>
+        <div class="header-right">
+          <nav aria-label="Primary navigation">
+            <ul class="nav-links">
+              {
+                navItems.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={currentPath === item.key ? 'page' : undefined}
+                    >
+                      <span data-i18n="ru">{item.labelRu}</span>
+                      <span data-i18n="en">{item.labelEn}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" data-set-lang="ru" aria-pressed="true">
+              RU
+            </button>
+            <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">
+              EN
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>
+          {siteConfig.brand.name} ·{' '}
+          <span data-i18n="ru">{siteConfig.brand.taglineRu}</span>
+          <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
+        </span>
+        <span>
+          <a href={`https://github.com/${siteConfig.githubOwner}/${siteConfig.webRepo}`}>
+            GitHub
+          </a>
+          {' · '}
+          <a href={withBase('/api-docs')}>API v1</a>
+          {' · '}
+          <a href={withBase('/account')}>
+            <span data-i18n="ru">Аккаунт</span>
+            <span data-i18n="en">Account</span>
+          </a>
+        </span>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brand.name }}>
+      (() => {
+        const buttons = document.querySelectorAll('[data-set-lang]');
+        function applyLang(lang) {
+          const safe = lang === 'en' ? 'en' : 'ru';
+          document.documentElement.dataset.lang = safe;
+          document.documentElement.lang = safe;
+          document.title = `${safe === 'en' ? titleEn : titleRu} — ${brandName}`;
+          localStorage.setItem('ve_lang', safe);
+          buttons.forEach((btn) => {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-set-lang') === safe ? 'true' : 'false');
+          });
+        }
+        applyLang(document.documentElement.dataset.lang || 'ru');
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => applyLang(btn.getAttribute('data-set-lang')));
+        });
+      })();
+    </script>
+  </body>
+</html>

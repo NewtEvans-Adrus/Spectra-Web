@@ -1,0 +1,285 @@
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT_DIR = path.join(ROOT_DIR, 'content');
+const OUTPUT_API_ROOT = path.join(ROOT_DIR, 'public', 'api');
+const CHANNELS = ['alpha', 'beta', 'stable'];
+
+function normalizeLf(text) {
+  return text.replace(/\r\n/g, '\n');
+}
+
+async function readJson(filePath) {
+  const raw = await readFile(filePath, 'utf8');
+  return JSON.parse(raw);
+}
+
+function assertString(value, label) {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error(`Invalid or missing string field: ${label}`);
+  }
+}
+
+function sortReleasesDesc(a, b) {
+  const timeDiff = Date.parse(b.publishedAtUtc) - Date.parse(a.publishedAtUtc);
+  if (Number.isFinite(timeDiff) && timeDiff !== 0) {
+    return timeDiff;
+  }
+  return b.version.localeCompare(a.version, 'en', { numeric: true });
+}
+
+function resolvePack(pack, defaultTag, releasesDownloadBase, label) {
+  assertString(pack.fileName, `${label}.fileName`);
+  assertString(pack.sha256, `${label}.sha256`);
+
+  const releaseTag =
+    typeof pack.releaseTag === 'string' && pack.releaseTag.trim()
+      ? pack.releaseTag.trim()
+      : defaultTag;
+  const size = Number(pack.size ?? pack.sizeBytes ?? 0);
+
+  return {
+    ...(pack.id ? { id: pack.id } : {}),
+    ...(pack.rid ? { rid: pack.rid } : {}),
+    releaseTag,
+    fileName: pack.fileName,
+    url: pack.url || `${releasesDownloadBase}/${releaseTag}/${pack.fileName}`,
+    size,
+    sizeBytes: size,
+    sha256: pack.sha256,
+    ...(pack.entryPoint ? { entryPoint: pack.entryPoint } : {}),
+  };
+}
+
+async function loadRuntimes() {
+  const dir = path.join(CONTENT_DIR, 'runtimes');
+  const entries = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
+  const runtimes = [];
+
+  for (const file of entries) {
+    const data = await readJson(path.join(dir, file));
+    assertString(data.id, `runtimes/${file}.id`);
+    assertString(data.name, `runtimes/${file}.name`);
+    assertString(data.version, `runtimes/${file}.version`);
+    assertString(data.rid, `runtimes/${file}.rid`);
+    assertString(data.downloadUrl, `runtimes/${file}.downloadUrl`);
+    runtimes.push(data);
+  }
+
+  return runtimes;
+}
+
+async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, outChangelogsDir) {
+  const dir = path.join(CONTENT_DIR, 'releases', product);
+  const entries = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
+  const releases = [];
+  const changelogItems = [];
+
+  const productChangelogsDir = path.join(outChangelogsDir, product);
+  await mkdir(productChangelogsDir, { recursive: true });
+
+  for (const file of entries) {
+    const source = await readJson(path.join(dir, file));
+    assertString(source.version, `${product}/${file}.version`);
+    assertString(source.tag, `${product}/${file}.tag`);
+    assertString(source.channel, `${product}/${file}.channel`);
+    assertString(source.publishedAtUtc, `${product}/${file}.publishedAtUtc`);
+
+    if (!CHANNELS.includes(source.channel)) {
+      throw new Error(`Unsupported channel "${source.channel}" in ${product}/${file}`);
+    }
+
+    if (source.requiredRuntimeId && !runtimeIds.has(source.requiredRuntimeId)) {
+      throw new Error(
+        `Unknown requiredRuntimeId "${source.requiredRuntimeId}" in ${product}/${file}`
+      );
+    }
+
+    const changelogs = {};
+    for (const locale of siteConfig.supportedLocales) {
+      const mdName = `${source.tag}.${locale}.md`;
+      const mdSourcePath = path.join(dir, mdName);
+      const mdContent = normalizeLf(await readFile(mdSourcePath, 'utf8'));
+      await writeFile(path.join(productChangelogsDir, mdName), mdContent, 'utf8');
+      changelogs[locale] = `${apiBaseUrl}/changelogs/${product}/${mdName}`;
+    }
+
+    const entry = {
+      version: source.version,
+      tag: source.tag,
+      channel: source.channel,
+      published: Boolean(source.published),
+      publishedAtUtc: source.publishedAtUtc,
+      requiredRuntimeId: source.requiredRuntimeId ?? null,
+      title: source.title ?? { ru: source.tag, en: source.tag },
+      summary: source.summary ?? { ru: '', en: '' },
+      changelogs,
+    };
+
+    if (product === 'game') {
+      if (!source.binPack) {
+        throw new Error(`Game release ${file} must define "binPack"`);
+      }
+      if (!Array.isArray(source.assetPacks) || source.assetPacks.length === 0) {
+        throw new Error(`Game release ${file} must define a non-empty "assetPacks" array`);
+      }
+
+      entry.minLauncherVersion = source.minLauncherVersion ?? null;
+      entry.binPack = resolvePack(
+        source.binPack,
+        source.tag,
+        siteConfig.releasesDownloadBase,
+        `game/${file}.binPack`
+      );
+      entry.assetPacks = source.assetPacks.map((pack, idx) =>
+        resolvePack(
+          pack,
+          source.tag,
+          siteConfig.releasesDownloadBase,
+          `game/${file}.assetPacks[${idx}]`
+        )
+      );
+      entry.assetIndex = source.assetIndex
+        ? resolvePack(
+            source.assetIndex,
+            source.tag,
+            siteConfig.releasesDownloadBase,
+            `game/${file}.assetIndex`
+          )
+        : null;
+    } else {
+      if (!Array.isArray(source.artifacts) || source.artifacts.length === 0) {
+        throw new Error(`Launcher release ${file} must define at least one artifact`);
+      }
+      entry.mandatory = Boolean(source.mandatory);
+      entry.minSupportedVersion = source.minSupportedVersion ?? null;
+      entry.artifacts = source.artifacts.map((artifact, idx) => {
+        assertString(artifact.rid, `launcher/${file}.artifacts[${idx}].rid`);
+        assertString(artifact.fileName, `launcher/${file}.artifacts[${idx}].fileName`);
+        assertString(artifact.sha256, `launcher/${file}.artifacts[${idx}].sha256`);
+
+        const releaseTag = artifact.releaseTag || source.tag;
+        const size = Number(artifact.size ?? artifact.sizeBytes ?? 0);
+
+        return {
+          rid: artifact.rid,
+          releaseTag,
+          fileName: artifact.fileName,
+          url:
+            artifact.url ||
+            `${siteConfig.releasesDownloadBase}/${releaseTag}/${artifact.fileName}`,
+          sha256: artifact.sha256,
+          size,
+          sizeBytes: size,
+          archiveFormat: artifact.archiveFormat ?? 'zip',
+          entryPoint: artifact.entryPoint ?? null,
+          placeholder: Boolean(artifact.placeholder ?? !source.published),
+        };
+      });
+    }
+
+    releases.push(entry);
+    changelogItems.push({
+      product,
+      version: source.version,
+      tag: source.tag,
+      channel: source.channel,
+      published: Boolean(source.published),
+      publishedAtUtc: source.publishedAtUtc,
+      locales: changelogs,
+    });
+  }
+
+  releases.sort(sortReleasesDesc);
+  changelogItems.sort(sortReleasesDesc);
+
+  const channels = { alpha: null, beta: null, stable: null };
+  for (const ch of CHANNELS) {
+    const publishedMatch = releases.find((r) => r.channel === ch && r.published);
+    const anyMatch = releases.find((r) => r.channel === ch);
+    channels[ch] = publishedMatch ? publishedMatch.version : anyMatch ? anyMatch.version : null;
+  }
+
+  return { releases, channels, changelogItems };
+}
+
+async function writeJson(filePath, data) {
+  const json = `${JSON.stringify(data, null, 2)}\n`;
+  await writeFile(filePath, json, 'utf8');
+}
+
+async function main() {
+  const siteConfig = await readJson(path.join(ROOT_DIR, 'site.config.json'));
+  const apiVersion = siteConfig.apiVersion || 'v1';
+  const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/$/, '')}/api/${apiVersion}`;
+  const outDir = path.join(OUTPUT_API_ROOT, apiVersion);
+  const outChangelogsDir = path.join(outDir, 'changelogs');
+  const generatedAtUtc = new Date().toISOString();
+
+  await rm(OUTPUT_API_ROOT, { recursive: true, force: true });
+  await mkdir(outChangelogsDir, { recursive: true });
+
+  const runtimes = await loadRuntimes();
+  const runtimeIds = new Set(runtimes.map((r) => r.id));
+
+  const game = await loadProductReleases(
+    'game',
+    siteConfig,
+    runtimeIds,
+    apiBaseUrl,
+    outChangelogsDir
+  );
+  const launcher = await loadProductReleases(
+    'launcher',
+    siteConfig,
+    runtimeIds,
+    apiBaseUrl,
+    outChangelogsDir
+  );
+
+  await writeJson(path.join(outDir, 'runtimes.json'), {
+    schemaVersion: '1.0',
+    generatedAtUtc,
+    runtimes,
+  });
+
+  await writeJson(path.join(outDir, 'game-manifest.json'), {
+    schemaVersion: '1.0',
+    product: 'game',
+    generatedAtUtc,
+    apiBaseUrl,
+    releasesRepo: siteConfig.releasesRepo,
+    channels: game.channels,
+    releases: game.releases,
+  });
+
+  await writeJson(path.join(outDir, 'launcher-manifest.json'), {
+    schemaVersion: '1.0',
+    product: 'launcher',
+    generatedAtUtc,
+    apiBaseUrl,
+    releasesRepo: siteConfig.releasesRepo,
+    channels: launcher.channels,
+    releases: launcher.releases,
+  });
+
+  await writeJson(path.join(outChangelogsDir, 'index.json'), {
+    schemaVersion: '1.0',
+    generatedAtUtc,
+    items: [...game.changelogItems, ...launcher.changelogItems].sort(sortReleasesDesc),
+  });
+
+  console.log(
+    `[generate-api] Generated /api/${apiVersion}/*: ` +
+      `${game.releases.length} game release(s), ` +
+      `${launcher.releases.length} launcher release(s), ` +
+      `${runtimes.length} runtime(s).`
+  );
+}
+
+main().catch((err) => {
+  console.error('[generate-api] Failed:', err.message);
+  process.exit(1);
+});

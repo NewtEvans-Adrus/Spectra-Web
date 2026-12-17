@@ -1,0 +1,182 @@
+# VoxelEvolution Static API Contract (`/api/v1/*`)
+
+Документ описывает стабильный JSON/Markdown контракт статического API, публикуемого на GitHub Pages и потребляемого клиентом **VoxelEvolutionLauncher**.
+
+Базовый URL берётся из `site.config.json`:
+```text
+<siteBaseUrl>/api/v1/
+```
+По умолчанию для `NewtEvans-Adrus/VoxelEvolution-Web`:
+```text
+https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
+```
+
+---
+
+## 1. Эндпоинты `/api/v1/*`
+
+| Путь | Тип | Назначение |
+| --- | --- | --- |
+| `/api/v1/game-manifest.json` | `application/json` | Каталог релизов игры `VoxelEvolution` и актуальные версии по каналам |
+| `/api/v1/launcher-manifest.json` | `application/json` | Каталог релизов `VoxelEvolutionLauncher` для самообновления |
+| `/api/v1/runtimes.json` | `application/json` | Список требуемых рантаймов (например, `.NET 10.0 win-x64`) |
+| `/api/v1/changelogs/index.json` | `application/json` | Индекс всех доступных файлов чейнджлогов |
+| `/api/v1/changelogs/game/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза игры (`ru`, `en`) |
+| `/api/v1/changelogs/launcher/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза лаунчера (`ru`, `en`) |
+
+Все ответы отдаются в кодировке `UTF-8` без BOM.
+
+---
+
+## 2. Схема `game-manifest.json`
+
+```json
+{
+  "schemaVersion": "1.0",
+  "product": "game",
+  "generatedAtUtc": "2026-12-18T00:00:00.000Z",
+  "apiBaseUrl": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1",
+  "releasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
+  "channels": {
+    "alpha": "0.4.6.1.8.0-alpha",
+    "beta": null,
+    "stable": null
+  },
+  "releases": [
+    {
+      "version": "0.4.6.1.8.0-alpha",
+      "tag": "v0.4.6.1.8.0-alpha",
+      "channel": "alpha",
+      "published": false,
+      "publishedAtUtc": "2026-12-18T00:00:00Z",
+      "requiredRuntimeId": "dotnet-10.0-win-x64",
+      "minLauncherVersion": "0.1.0.0.0.0-alpha",
+      "title": {
+        "ru": "VoxelEvolution 0.4.6.1.8.0-alpha",
+        "en": "VoxelEvolution 0.4.6.1.8.0-alpha"
+      },
+      "summary": {
+        "ru": "Краткое описание релиза.",
+        "en": "Short release summary."
+      },
+      "changelogs": {
+        "ru": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+      },
+      "binPack": {
+        "id": "bin-win-x64",
+        "rid": "win-x64",
+        "releaseTag": "v0.4.6.1.8.0-alpha",
+        "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
+        "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
+        "size": 0,
+        "sizeBytes": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "entryPoint": "VoxelEvolution.exe"
+      },
+      "assetPacks": [
+        {
+          "id": "assets-core",
+          "releaseTag": "v0.4.6.1.8.0-alpha",
+          "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
+          "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
+          "size": 0,
+          "sizeBytes": 0,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "assetIndex": {
+        "releaseTag": "v0.4.6.1.8.0-alpha",
+        "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
+        "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
+        "size": 0,
+        "sizeBytes": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}
+```
+
+### Поля `ReleaseEntry`
+- `version` (`string`, обязательное): версия без префикса `v`.
+- `tag` (`string`, обязательное): GitHub Release тег (например, `v0.4.6.1.8.0-alpha`).
+- `channel` (`"alpha" | "beta" | "stable"`, обязательное): канал распространения.
+- `published` (`boolean`, обязательное): `false`, если бинарники ещё готовятся к публикации в `VoxelEvolution-Releases`.
+- `publishedAtUtc` (`string`, обязательное): дата публикации в ISO-8601 UTC.
+- `requiredRuntimeId` (`string`, опционально): ссылка на `id` из `runtimes.json`.
+- `minLauncherVersion` (`string`, опционально): минимальная совместимая версия лаунчера.
+- `changelogs` (`Record<"ru" | "en", string>`, обязательное): прямые URL к Markdown-файлам чейнджлогов.
+- `binPack`, `assetPacks[]`, `assetIndex` (для игры): каждый пак поддерживает индивидуальный `releaseTag`, что позволяет неизменным пакам (`assets-audio`, `assets-textures`) ссылаться на предыдущий тег без перезагрузки.
+
+---
+
+## 3. Схема `launcher-manifest.json`
+
+Структура идентична `game-manifest.json`, с отличиями:
+- `product`: `"launcher"`.
+- В каждом релизе дополнительно доступны поля:
+  - `mandatory` (`boolean`): требуется ли принудительное обновление лаунчера.
+  - `minSupportedVersion` (`string | null`): минимальная версия лаунчера, способная обновиться автоматически.
+
+---
+
+## 4. Схема `runtimes.json`
+
+```json
+{
+  "schemaVersion": "1.0",
+  "generatedAtUtc": "2026-12-18T00:00:00.000Z",
+  "runtimes": [
+    {
+      "id": "dotnet-10.0-win-x64",
+      "name": ".NET 10.0 Desktop Runtime (win-x64)",
+      "runtimeFamily": "dotnet",
+      "majorMinor": "10.0",
+      "version": "10.0.0",
+      "rid": "win-x64",
+      "downloadUrl": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.0/windowsdesktop-runtime-10.0.0-win-x64.exe",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sizeBytes": 0,
+      "installArgs": ["/install", "/quiet", "/norestart"],
+      "detection": {
+        "command": "dotnet",
+        "args": ["--list-runtimes"],
+        "expectedPrefix": "Microsoft.WindowsDesktop.App 10.0."
+      },
+      "placeholder": true
+    }
+  ]
+}
+```
+
+---
+
+## 5. Схема `changelogs/index.json`
+
+```json
+{
+  "schemaVersion": "1.0",
+  "generatedAtUtc": "2026-12-18T00:00:00.000Z",
+  "items": [
+    {
+      "product": "game",
+      "version": "0.4.6.1.8.0-alpha",
+      "tag": "v0.4.6.1.8.0-alpha",
+      "channel": "alpha",
+      "publishedAtUtc": "2026-12-18T00:00:00Z",
+      "locales": {
+        "ru": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+      }
+    }
+  ]
+}
+```
+
+---
+
+## 6. Правила совместимости
+1. Новые опциональные поля могут добавляться в `/api/v1/*` без смены версии; `VoxelEvolutionLauncher` должен игнорировать неизвестные свойства JSON.
+2. Удаление или переименование существующих полей допускается только в новой версии `/api/v2/*`.
+3. Массивы `releases` всегда отсортированы от новых релизов к старым (по `publishedAtUtc` по убыванию, при равенстве — по `version` лексикографически по убыванию).

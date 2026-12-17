@@ -1,0 +1,24 @@
+:root {
+  --bg-page: #111620;
+  --bg-surface: #181f2c;
+  --bg-surface-elevated: #1f2838;
+  --border-subtle: #2a3548;
+  --border-accent: #4c3f26;
+
+  --text-primary: #e8edf5;
+  --text-secondary: #9ba7bc;
+  --text-muted: #76849d;
+
+  --accent-gold: #d9a441;
+  --accent-gold-hover: #e8b85b;
+  --accent-info: #6ea8fe;
+  --accent-ok: #52c48c;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --max-width: 1080px;
+}

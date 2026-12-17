@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site-config';
+---
+
+<BaseLayout
+  titleRu="Аккаунт"
+  titleEn="Account"
+  description="Аккаунт VoxelEvolution (Фаза 2: Neon Managed Better Auth и облачная синхронизация)."
+  currentPath="/account"
+>
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge badge-alpha">
+        <span data-i18n="ru">Фаза 2 · В разработке</span>
+        <span data-i18n="en">Phase 2 · Planned</span>
+      </span>
+      <span class="badge badge-runtime">Neon Managed Better Auth</span>
+    </div>
+    <h1>
+      <span data-i18n="ru">Аккаунт VoxelEvolution</span>
+      <span data-i18n="en">VoxelEvolution Account</span>
+    </h1>
+    <p>
+      <span data-i18n="ru">
+        В Фазе 2 здесь появится единый профиль игрока на базе Neon PostgreSQL и Managed Better Auth
+        с опциональной облачной синхронизацией.
+      </span>
+      <span data-i18n="en">
+        Phase 2 will introduce an optional unified player profile powered by Neon PostgreSQL and
+        Managed Better Auth with cloud synchronization.
+      </span>
+    </p>
+  </section>
+
+  <div class="notice">
+    <strong data-i18n="ru">Оффлайн-режим всегда первичен:</strong>
+    <strong data-i18n="en">Offline-first guarantee:</strong>{' '}
+    <span data-i18n="ru">
+      игра <strong>VoxelEvolution</strong> и лаунчер <strong>VoxelEvolutionLauncher</strong>
+      всегда полностью работают без аккаунта, регистрации и подключения к интернету.
+    </span>
+    <span data-i18n="en">
+      both <strong>VoxelEvolution</strong> and <strong>VoxelEvolutionLauncher</strong> always work
+      fully offline without an account or sign-in.
+    </span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-accent">
+      <h2>
+        <span data-i18n="ru">Вход и регистрация (скоро)</span>
+        <span data-i18n="en">Sign In &amp; Sign Up (Coming Soon)</span>
+      </h2>
+      <p class="muted">
+        <span data-i18n="ru">
+          Аутентификация через <strong>Neon Managed Better Auth</strong> (email + OAuth) и единая
+          сессия между веб-порталом и лаунчером.
+        </span>
+        <span data-i18n="en">
+          Authentication via <strong>Neon Managed Better Auth</strong> (email + OAuth) with seamless
+          session handoff between the web portal and launcher.
+        </span>
+      </p>
+      <div class="actions">
+        <span class="btn btn-primary btn-disabled">
+          <span data-i18n="ru">Войти через Neon Auth</span>
+          <span data-i18n="en">Sign in with Neon Auth</span>
+        </span>
+        <a class="btn" href={withBase('/downloads')}>
+          <span data-i18n="ru">К загрузкам</span>
+          <span data-i18n="en">Go to Downloads</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span data-i18n="ru">Что даст облачный профиль</span>
+        <span data-i18n="en">Planned Cloud Features</span>
+      </h2>
+      <ul class="muted" style="padding-left: 1.2rem; margin: 0;">
+        <li>
+          <span data-i18n="ru">Облачные настройки игры и профили управления.</span>
+          <span data-i18n="en">Cloud-synced game settings and control profiles.</span>
+        </li>
+        <li>
+          <span data-i18n="ru">Хранение и обмен чертежами <code>.vestruct</code> в Object Storage.</span>
+          <span data-i18n="en">Storage and sharing of <code>.vestruct</code> blueprints in Object Storage.</span>
+        </li>
+        <li>
+          <span data-i18n="ru">Синхронизация аватаров <code>.veavatar</code> между устройствами.</span>
+          <span data-i18n="en">Syncing <code>.veavatar</code> avatars across devices.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

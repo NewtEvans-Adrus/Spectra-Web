@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReleaseCard from '../components/ReleaseCard.astro';
+import { getReleases } from '../lib/content';
+import { apiUrl, siteConfig, withBase } from '../lib/site-config';
+
+const latestGame = getReleases('game')[0];
+const latestLauncher = getReleases('launcher')[0];
+---
+
+<BaseLayout titleRu="Главная" titleEn="Home" currentPath="/">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge badge-alpha">
+        <span data-i18n="ru">Фаза 1 · v0.1.0.0.0.0</span>
+        <span data-i18n="en">Phase 1 · v0.1.0.0.0.0</span>
+      </span>
+      <span class="badge badge-runtime">Static API /api/v1/*</span>
+    </div>
+    <h1>{siteConfig.brand.name}</h1>
+    <p>
+      <span data-i18n="ru">
+        {siteConfig.brand.taglineRu}. Официальный портал релизов, документации и статического API
+        для <strong>VoxelEvolutionLauncher</strong>.
+      </span>
+      <span data-i18n="en">
+        {siteConfig.brand.taglineEn}. Official release portal, documentation, and static API hub for{' '}
+        <strong>VoxelEvolutionLauncher</strong>.
+      </span>
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href={withBase('/downloads')}>
+        <span data-i18n="ru">Перейти к загрузкам</span>
+        <span data-i18n="en">Go to Downloads</span>
+      </a>
+      <a class="btn" href={withBase('/changelogs')}>
+        <span data-i18n="ru">Чейнджлоги</span>
+        <span data-i18n="en">Changelogs</span>
+      </a>
+      <a class="btn" href={apiUrl('game-manifest.json')}>game-manifest.json</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">
+    <span data-i18n="ru">Актуальные сборки</span>
+    <span data-i18n="en">Latest Builds</span>
+  </h2>
+  <div class="grid-2">
+    {latestGame && <ReleaseCard release={latestGame} />}
+    {latestLauncher && <ReleaseCard release={latestLauncher} />}
+  </div>
+
+  <h2 class="section-title">
+    <span data-i18n="ru">Дорожная карта веб-платформы</span>
+    <span data-i18n="en">Web Platform Roadmap</span>
+  </h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>
+        <span data-i18n="ru">Фаза 1 — Сайт и статический API</span>
+        <span data-i18n="en">Phase 1 — Website &amp; Static API</span>
+      </h3>
+      <p class="muted">
+        <span data-i18n="ru">
+          Astro + TypeScript на GitHub Pages, единый источник правды <code>content/</code> и
+          контракт <code>/api/v1/*</code> для лаунчера.
+        </span>
+        <span data-i18n="en">
+          Astro + TypeScript on GitHub Pages, single source of truth in <code>content/</code>, and
+          the <code>/api/v1/*</code> launcher contract.
+        </span>
+      </p>
+    </div>
+    <div class="card">
+      <h3>
+        <span data-i18n="ru">Фаза 2 — Аккаунты и облако (Neon)</span>
+        <span data-i18n="en">Phase 2 — Accounts &amp; Cloud (Neon)</span>
+      </h3>
+      <p class="muted">
+        <span data-i18n="ru">
+          Neon PostgreSQL, Managed Better Auth и Object Storage для настроек, чертежей
+          <code>.vestruct</code> и аватаров <code>.veavatar</code>.
+        </span>
+        <span data-i18n="en">
+          Neon PostgreSQL, Managed Better Auth, and Object Storage for settings,{' '}
+          <code>.vestruct</code> blueprints, and <code>.veavatar</code> avatars.
+        </span>
+      </p>
+    </div>
+    <div class="card">
+      <h3>
+        <span data-i18n="ru">Фаза 3 — Сквозная публикация релизов</span>
+        <span data-i18n="en">Phase 3 — End-to-End Release Publishing</span>
+      </h3>
+      <p class="muted">
+        <span data-i18n="ru">
+          Автоматическая публикация сборок в <code>{siteConfig.releasesRepo}</code> и импорт через
+          <code>import-release.mjs</code>.
+        </span>
+        <span data-i18n="en">
+          Automated release publishing to <code>{siteConfig.releasesRepo}</code> and import via{' '}
+          <code>import-release.mjs</code>.
+        </span>
+      </p>
+    </div>
+    <div class="card">
+      <h3>
+        <span data-i18n="ru">Фаза 4 — Онлайн-энциклопедия</span>
+        <span data-i18n="en">Phase 4 — Online Encyclopedia</span>
+      </h3>
+      <p class="muted">
+        <span data-i18n="ru">
+          Генерация веб-энциклопедии напрямую из игровых данных <code>Assets/Encyclopedia/</code>.
+        </span>
+        <span data-i18n="en">
+          Generating the web encyclopedia directly from game data in{' '}
+          <code>Assets/Encyclopedia/</code>.
+        </span>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

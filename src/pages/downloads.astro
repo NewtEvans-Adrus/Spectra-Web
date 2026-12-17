@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReleaseCard from '../components/ReleaseCard.astro';
+import { getReleases, getRuntimes } from '../lib/content';
+
+const gameReleases = getReleases('game');
+const launcherReleases = getReleases('launcher');
+const runtimes = getRuntimes();
+---
+
+<BaseLayout
+  titleRu="Загрузки"
+  titleEn="Downloads"
+  description="Сборки VoxelEvolution, VoxelEvolutionLauncher и необходимые рантаймы."
+  currentPath="/downloads"
+>
+  <h1>
+    <span data-i18n="ru">Загрузки</span>
+    <span data-i18n="en">Downloads</span>
+  </h1>
+  <p class="muted">
+    <span data-i18n="ru">
+      Все данные формируются из единого источника правды <code>content/</code> и совпадают с
+      манифестами <code>/api/v1/*</code>. Для сборок со статусом «Готовится к публикации» ссылки на
+      скачивание появятся сразу после загрузки пакетов в GitHub Releases.
+    </span>
+    <span data-i18n="en">
+      All entries are generated from the single source of truth in <code>content/</code> and match
+      the <code>/api/v1/*</code> manifests. Builds marked as “Preparing for release” will expose
+      download links once packages are uploaded to GitHub Releases.
+    </span>
+  </p>
+
+  <h2 class="section-title">VoxelEvolutionLauncher</h2>
+  <div class="grid-2">
+    {launcherReleases.map((release) => <ReleaseCard release={release} />)}
+  </div>
+
+  <h2 class="section-title">
+    <span data-i18n="ru">VoxelEvolution (Игра)</span>
+    <span data-i18n="en">VoxelEvolution (Game)</span>
+  </h2>
+  <div class="grid-2">
+    {gameReleases.map((release) => <ReleaseCard release={release} />)}
+  </div>
+
+  <h2 class="section-title">
+    <span data-i18n="ru">Требуемые рантаймы</span>
+    <span data-i18n="en">Required Runtimes</span>
+  </h2>
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>
+            <span data-i18n="ru">Название</span>
+            <span data-i18n="en">Name</span>
+          </th>
+          <th>
+            <span data-i18n="ru">Версия</span>
+            <span data-i18n="en">Version</span>
+          </th>
+          <th>RID</th>
+          <th>
+            <span data-i18n="ru">Ссылка</span>
+            <span data-i18n="en">Link</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          runtimes.map((rt) => (
+            <tr>
+              <td><code>{rt.id}</code></td>
+              <td>{rt.name}</td>
+              <td><code>{rt.version}</code></td>
+              <td><code>{rt.rid}</code></td>
+              <td>
+                <a href={rt.downloadUrl} rel="noopener noreferrer">
+                  <span data-i18n="ru">Скачать</span>
+                  <span data-i18n="en">Download</span>
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>

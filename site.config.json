@@ -1,0 +1,17 @@
+{
+  "githubOwner": "NewtEvans-Adrus",
+  "webRepo": "VoxelEvolution-Web",
+  "siteOrigin": "https://newtevans-adrus.github.io",
+  "basePath": "/VoxelEvolution-Web",
+  "siteBaseUrl": "https://newtevans-adrus.github.io/VoxelEvolution-Web",
+  "releasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
+  "releasesDownloadBase": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download",
+  "apiVersion": "v1",
+  "defaultLocale": "ru",
+  "supportedLocales": ["ru", "en"],
+  "brand": {
+    "name": "VoxelEvolution",
+    "taglineRu": "Воксельная эволюционная песочница",
+    "taglineEn": "Voxel Evolution Sandbox"
+  }
+}

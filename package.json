@@ -1,0 +1,26 @@
+{
+  "name": "voxelevolution-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Official website and static /api/v1/* distribution hub for VoxelEvolution and VoxelEvolutionLauncher.",
+  "scripts": {
+    "generate:api": "node scripts/generate-api.mjs",
+    "verify:api": "node scripts/verify-api.mjs",
+    "check:limits": "node scripts/check-limits.mjs",
+    "import-release": "node scripts/import-release.mjs",
+    "predev": "npm run generate:api",
+    "dev": "astro dev",
+    "build": "npm run generate:api && astro check && astro build && npm run verify:api",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.0"
+  }
+}

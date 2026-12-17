@@ -1,0 +1,18 @@
+{
+  "id": "dotnet-10.0-win-x64",
+  "name": ".NET 10.0 Desktop Runtime (win-x64)",
+  "runtimeFamily": "dotnet",
+  "majorMinor": "10.0",
+  "version": "10.0.0",
+  "rid": "win-x64",
+  "downloadUrl": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.0/windowsdesktop-runtime-10.0.0-win-x64.exe",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "sizeBytes": 0,
+  "installArgs": ["/install", "/quiet", "/norestart"],
+  "detection": {
+    "command": "dotnet",
+    "args": ["--list-runtimes"],
+    "expectedPrefix": "Microsoft.WindowsDesktop.App 10.0."
+  },
+  "placeholder": true
+}
