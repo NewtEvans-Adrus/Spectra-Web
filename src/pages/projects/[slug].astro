@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/projects.css';
+import {
+  getProjects,
+  getProjectStatusLabel,
+  getProjectTypeLabel,
+  type ProjectDescriptor,
+} from '../../lib/projects';
+import { siteConfig, withBase } from '../../lib/site-config';
+
+export function getStaticPaths() {
+  return getProjects().map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectDescriptor;
+}
+
+const { project } = Astro.props;
+const typeLabel = getProjectTypeLabel(project.type);
+const statusLabel = getProjectStatusLabel(project.status);
+const repoUrl = `https://github.com/${project.releasesRepo}`;
+---
+
+<BaseLayout
+  titleRu={project.ru.name}
+  titleEn={project.en.name}
+  description={project.ru.summary}
+  currentPath={`/projects/${project.slug}`}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href={withBase('/')}>
+      <span data-i18n="ru">Главная</span>
+      <span data-i18n="en">Home</span>
+    </a>
+    <span>/</span>
+    <a href={withBase('/projects')}>
+      <span data-i18n="ru">Проекты</span>
+      <span data-i18n="en">Projects</span>
+    </a>
+    <span>/</span>
+    <span data-i18n="ru">{project.ru.name}</span>
+    <span data-i18n="en">{project.en.name}</span>
+  </nav>
+
+  <section class="hero">
+    <div class="badge-row">
+      <span class="badge badge-runtime">
+        <span data-i18n="ru">{typeLabel.ru}</span>
+        <span data-i18n="en">{typeLabel.en}</span>
+      </span>
+      <span class="badge badge-alpha">
+        <span data-i18n="ru">{statusLabel.ru}</span>
+        <span data-i18n="en">{statusLabel.en}</span>
+      </span>
+      {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
+    </div>
+    <h1>
+      <span data-i18n="ru">{project.ru.name}</span>
+      <span data-i18n="en">{project.en.name}</span>
+    </h1>
+    <p>
+      <span data-i18n="ru">{project.ru.summary}</span>
+      <span data-i18n="en">{project.en.summary}</span>
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href={withBase('/downloads')}>
+        <span data-i18n="ru">Перейти к загрузкам</span>
+        <span data-i18n="en">Go to Downloads</span>
+      </a>
+      <a class="btn" href={withBase('/changelogs')}>
+        <span data-i18n="ru">Чейнджлоги</span>
+        <span data-i18n="en">Changelogs</span>
+      </a>
+      <a class="btn" href={withBase(project.manifestPath)}>
+        <code>{project.manifestPath}</code>
+      </a>
+      <a class="btn" href={repoUrl}>
+        <span data-i18n="ru">Репозиторий релизов</span>
+        <span data-i18n="en">Releases Repo</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span data-i18n="ru">Ключевые возможности</span>
+        <span data-i18n="en">Key Features</span>
+      </h2>
+      <ul class="project-detail-list muted" data-i18n="ru">
+        {project.ru.features.map((item) => <li>{item}</li>)}
+      </ul>
+      <ul class="project-detail-list muted" data-i18n="en">
+        {project.en.features.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span data-i18n="ru">Системные требования</span>
+        <span data-i18n="en">System Requirements</span>
+      </h2>
+      <ul class="project-detail-list muted" data-i18n="ru">
+        {project.ru.systemRequirements.map((item) => <li>{item}</li>)}
+      </ul>
+      <ul class="project-detail-list muted" data-i18n="en">
+        {project.en.systemRequirements.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h3 style="margin-top: 1.25rem; margin-bottom: 0.4rem;">
+        <span data-i18n="ru">Стек технологий</span>
+        <span data-i18n="en">Tech Stack</span>
+      </h3>
+      <div class="project-platforms" data-i18n="ru">
+        {project.ru.techStack.map((tech) => <span class="badge">{tech}</span>)}
+      </div>
+      <div class="project-platforms" data-i18n="en">
+        {project.en.techStack.map((tech) => <span class="badge">{tech}</span>)}
+      </div>
+    </div>
+  </div>
+
+  {
+    project.encyclopediaEnabled && (
+      <div id="encyclopedia" class="encyclopedia-banner">
+        <div>
+          <strong data-i18n="ru">Энциклопедия (Фаза 4 — скоро)</strong>
+          <strong data-i18n="en">Encyclopedia (Phase 4 — Coming Soon)</strong>
+          <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.92rem;">
+            <span data-i18n="ru">
+              Онлайн-база блоков, рецептов и механик для {project.ru.name} будет генерироваться
+              напрямую из игровых данных <code>Assets/Encyclopedia/</code>.
+            </span>
+            <span data-i18n="en">
+              The online blocks, recipes, and mechanics wiki for {project.en.name} will be generated
+              directly from <code>Assets/Encyclopedia/</code> game data.
+            </span>
+          </p>
+        </div>
+        <span class="badge badge-runtime">
+          <span data-i18n="ru">{siteConfig.brandName} · Фаза 4</span>
+          <span data-i18n="en">{siteConfig.brandName} · Phase 4</span>
+        </span>
+      </div>
+    )
+  }
+</BaseLayout>

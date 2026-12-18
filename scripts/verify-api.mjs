@@ -127,11 +127,13 @@ async function main() {
   const gameManifestPath = path.join(apiDir, 'game-manifest.json');
   const launcherManifestPath = path.join(apiDir, 'launcher-manifest.json');
   const changelogIndexPath = path.join(apiDir, 'changelogs', 'index.json');
+  const catalogPath = path.join(apiDir, 'catalog.json');
 
   await assertExists(runtimesPath);
   await assertExists(gameManifestPath);
   await assertExists(launcherManifestPath);
   await assertExists(changelogIndexPath);
+  await assertExists(catalogPath);
 
   const runtimesDoc = await readJson(runtimesPath);
   if (!Array.isArray(runtimesDoc.runtimes) || runtimesDoc.runtimes.length === 0) {
@@ -169,6 +171,34 @@ async function main() {
   const changelogIndex = await readJson(changelogIndexPath);
   if (!Array.isArray(changelogIndex.items) || changelogIndex.items.length === 0) {
     throw new Error('changelogs/index.json must contain at least one item');
+  }
+
+  const catalog = await readJson(catalogPath);
+  if (catalog.schemaVersion !== '1.0') {
+    throw new Error(`Unexpected schemaVersion in ${catalogPath}`);
+  }
+  if (!Array.isArray(catalog.projects) || catalog.projects.length === 0) {
+    throw new Error('catalog.json must contain at least one project');
+  }
+  const siteBaseUrl = siteConfig.siteBaseUrl.replace(/\/+$/, '');
+  const seenSlugs = new Set();
+  for (const project of catalog.projects) {
+    if (!project.slug || seenSlugs.has(project.slug)) {
+      throw new Error(`Invalid or duplicate project slug in catalog.json: "${project.slug}"`);
+    }
+    seenSlugs.add(project.slug);
+    if (!['game', 'app'].includes(project.type)) {
+      throw new Error(`Invalid project type "${project.type}" for "${project.slug}"`);
+    }
+    if (!project.manifestUrl || !project.manifestUrl.startsWith(`${siteBaseUrl}/`)) {
+      throw new Error(
+        `Project "${project.slug}" manifestUrl "${project.manifestUrl}" must start with "${siteBaseUrl}/"`
+      );
+    }
+    assertNoDoubleSlashes(project.manifestUrl, `catalog.${project.slug}.manifestUrl`);
+    if (project.pageUrl) {
+      assertNoDoubleSlashes(project.pageUrl, `catalog.${project.slug}.pageUrl`);
+    }
   }
 
   console.log(`[verify-api] All /api/${apiVersion}/* artifacts in ${targetDirName}/ are valid.`);

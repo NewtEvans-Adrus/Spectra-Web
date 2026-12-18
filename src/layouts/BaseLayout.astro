@@ -19,6 +19,7 @@ const {
 
 const navItems = [
   { href: withBase('/'), labelRu: 'Главная', labelEn: 'Home', key: '/' },
+  { href: withBase('/projects'), labelRu: 'Проекты', labelEn: 'Projects', key: '/projects' },
   { href: withBase('/downloads'), labelRu: 'Загрузки', labelEn: 'Downloads', key: '/downloads' },
   { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
   { href: withBase('/api-docs'), labelRu: 'API v1', labelEn: 'API v1', key: '/api-docs' },
@@ -59,7 +60,12 @@ const navItems = [
                   <li>
                     <a
                       href={item.href}
-                      aria-current={currentPath === item.key ? 'page' : undefined}
+                      aria-current={
+                        currentPath === item.key ||
+                        (item.key !== '/' && currentPath.startsWith(`${item.key}/`))
+                          ? 'page'
+                          : undefined
+                      }
                     >
                       <span data-i18n="ru">{item.labelRu}</span>
                       <span data-i18n="en">{item.labelEn}</span>

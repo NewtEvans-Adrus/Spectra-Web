@@ -31,6 +31,7 @@ export interface AuthResult<T> {
   data: T | null;
   error?: string;
   code?: 'NOT_CONFIGURED' | 'NETWORK_ERROR' | 'HTTP_ERROR';
+  serverCode?: string;
   status?: number;
 }
 
@@ -157,10 +158,17 @@ export async function authFetch<T>(
     }
 
     if (!response.ok) {
+      const serverCode =
+        payload &&
+        typeof payload === 'object' &&
+        typeof (payload as Record<string, unknown>).code === 'string'
+          ? String((payload as Record<string, unknown>).code)
+          : undefined;
       return {
         ok: false,
         data: null,
         code: 'HTTP_ERROR',
+        serverCode,
         status: response.status,
         error: extractErrorMessage(payload, `HTTP ${response.status}`),
       };
@@ -212,6 +220,7 @@ export async function signInWithEmail(
       ok: false,
       data: null,
       code: res.code,
+      serverCode: res.serverCode,
       status: res.status,
       error: res.error,
     };
@@ -225,6 +234,7 @@ export async function signInWithEmail(
     ok: refreshed.ok && Boolean(refreshed.data),
     data: refreshed.data,
     code: refreshed.code,
+    serverCode: refreshed.serverCode,
     status: refreshed.status,
     error: refreshed.error,
   };
@@ -234,7 +244,7 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   name: string
-): Promise<AuthResult<SessionData>> {
+): Promise<AuthResult<SessionData | null>> {
   const res = await authFetch<unknown>('/sign-up/email', {
     method: 'POST',
     body: JSON.stringify({
@@ -248,6 +258,7 @@ export async function signUpWithEmail(
       ok: false,
       data: null,
       code: res.code,
+      serverCode: res.serverCode,
       status: res.status,
       error: res.error,
     };
@@ -258,11 +269,9 @@ export async function signUpWithEmail(
   }
   const refreshed = await getSession();
   return {
-    ok: refreshed.ok && Boolean(refreshed.data),
-    data: refreshed.data,
-    code: refreshed.code,
-    status: refreshed.status,
-    error: refreshed.error,
+    ok: true,
+    data: refreshed.ok ? refreshed.data : null,
+    status: res.status,
   };
 }
 

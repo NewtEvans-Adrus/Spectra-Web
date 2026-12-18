@@ -23,6 +23,7 @@ https://spectralabgames.github.io/api/v1/
 
 | Путь | Тип | Назначение |
 | --- | --- | --- |
+| `/api/v1/catalog.json` | `application/json` | Каталог игр и приложений экосистемы Spectra (`content/projects/*.json`) |
 | `/api/v1/game-manifest.json` | `application/json` | Каталог релизов игры `VoxelEvolution` (ссылки на `VoxelEvolution-Releases`) |
 | `/api/v1/launcher-manifest.json` | `application/json` | Каталог релизов `SpectraHub` для самообновления (ссылки на `SpectraHub-Releases`) |
 | `/api/v1/runtimes.json` | `application/json` | Список требуемых рантаймов (`dotnet-10.0-win-x64.zip` из `SpectraHub-Releases`, тег `runtime-dotnet10`) |
@@ -189,7 +190,50 @@ https://spectralabgames.github.io/api/v1/
 
 ---
 
-## 6. Правила совместимости
+## 6. Схема `catalog.json`
+
+```json
+{
+  "schemaVersion": "1.0",
+  "generatedAtUtc": "2026-12-18T00:00:00.000Z",
+  "siteBaseUrl": "https://spectralabgames.github.io",
+  "projects": [
+    {
+      "slug": "voxelevolution",
+      "type": "game",
+      "status": "alpha",
+      "featured": true,
+      "order": 1,
+      "releasesRepo": "SpectraLabGames/VoxelEvolution-Releases",
+      "manifestPath": "/api/v1/game-manifest.json",
+      "manifestUrl": "https://spectralabgames.github.io/api/v1/game-manifest.json",
+      "pageUrl": "https://spectralabgames.github.io/projects/voxelevolution",
+      "platforms": ["Windows x64"],
+      "encyclopediaEnabled": true,
+      "ru": {
+        "name": "VoxelEvolution",
+        "tagline": "...",
+        "summary": "...",
+        "features": ["..."],
+        "techStack": ["..."],
+        "systemRequirements": ["..."]
+      },
+      "en": {
+        "name": "VoxelEvolution",
+        "tagline": "...",
+        "summary": "...",
+        "features": ["..."],
+        "techStack": ["..."],
+        "systemRequirements": ["..."]
+      }
+    }
+  ]
+}
+```
+
+---
+
+## 7. Правила совместимости
 1. Новые опциональные поля могут добавляться в `/api/v1/*` без смены версии; **SpectraHub** должен игнорировать неизвестные свойства JSON.
 2. Удаление или переименование существующих полей допускается только в новой версии `/api/v2/*`.
 3. Массивы `releases` всегда отсортированы от новых релизов к старым (по `publishedAtUtc` по убыванию, при равенстве — по `version` лексикографически по убыванию).

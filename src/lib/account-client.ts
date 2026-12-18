@@ -8,6 +8,7 @@ import {
   type SessionData,
 } from './neon-auth';
 import { initAccountSecurity } from './account-security';
+import { initGuestVerifyPanel, isEmailNotVerifiedError } from './account-guest-verify';
 import {
   bindPasswordConfirmCheck,
   bindPasswordStrengthMeter,
@@ -17,7 +18,7 @@ import {
   showMessage,
 } from './account-ui';
 
-type AuthPanelMode = 'signin' | 'signup' | 'forgot' | 'reset';
+type AuthPanelMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 
 export function initAccountPage() {
   const config = getNeonConfig();
@@ -30,9 +31,13 @@ export function initAccountPage() {
   const formSignup = document.getElementById('panel-signup') as HTMLFormElement | null;
   const formForgot = document.getElementById('panel-forgot') as HTMLFormElement | null;
   const formReset = document.getElementById('panel-reset') as HTMLFormElement | null;
+  const formVerifyGuest = document.getElementById('panel-verify-guest') as HTMLFormElement | null;
   const btnForgotToggle = document.getElementById('btn-forgot-toggle');
+  const btnVerifyToggle = document.getElementById('btn-verify-toggle');
   const btnBackToSignin = document.getElementById('btn-back-signin');
+  const btnGuestBackSignin = document.getElementById('btn-guest-back-signin');
   const btnCancelReset = document.getElementById('btn-cancel-reset');
+  const signinEmailInput = document.getElementById('signin-email') as HTMLInputElement | null;
 
   const feedbackEl = document.getElementById('auth-feedback');
   const dashFeedbackEl = document.getElementById('dashboard-feedback');
@@ -67,8 +72,42 @@ export function initAccountPage() {
     formSignup?.classList.toggle('is-hidden', mode !== 'signup');
     formForgot?.classList.toggle('is-hidden', mode !== 'forgot');
     formReset?.classList.toggle('is-hidden', mode !== 'reset');
+    formVerifyGuest?.classList.toggle('is-hidden', mode !== 'verify');
+    guestVerify.hideErrorVerifyCta();
     clearMessage(feedbackEl);
   }
+
+  function openGuestVerify(email?: string) {
+    const prefill = (email || signinEmailInput?.value || '').trim();
+    guestVerify.prefillEmail(prefill);
+    switchMode('verify');
+  }
+
+  const guestVerify = initGuestVerifyPanel({
+    config,
+    feedbackEl,
+    onOpenVerify: (email) => openGuestVerify(email),
+    onVerified: (email, session) => {
+      if (session && session.user.emailVerified) {
+        if (returnTo) {
+          window.location.assign(returnTo);
+          return;
+        }
+        renderSession(session);
+        return;
+      }
+      if (signinEmailInput && email) {
+        signinEmailInput.value = email;
+      }
+      switchMode('signin');
+      showMessage(
+        feedbackEl,
+        'success',
+        'Email подтверждён! Теперь можно войти в аккаунт.',
+        'Email verified! You can sign in now.'
+      );
+    },
+  });
 
   async function refreshSession() {
     if (!config.isAuthConfigured) return;
@@ -123,7 +162,9 @@ export function initAccountPage() {
   tabSignin?.addEventListener('click', () => switchMode('signin'));
   tabSignup?.addEventListener('click', () => switchMode('signup'));
   btnForgotToggle?.addEventListener('click', () => switchMode('forgot'));
+  btnVerifyToggle?.addEventListener('click', () => openGuestVerify());
   btnBackToSignin?.addEventListener('click', () => switchMode('signin'));
+  btnGuestBackSignin?.addEventListener('click', () => switchMode('signin'));
   btnCancelReset?.addEventListener('click', () => {
     const cleanUrl = `${window.location.pathname}${window.location.hash}`;
     window.history.replaceState({}, document.title, cleanUrl);
@@ -151,12 +192,23 @@ export function initAccountPage() {
     const password = String(formData.get('password') || '');
     const submitBtn = document.getElementById('btn-signin-submit') as HTMLButtonElement | null;
     setButtonLoading(submitBtn, true);
+    guestVerify.hideErrorVerifyCta();
     clearMessage(feedbackEl);
 
     const res = await signInWithEmail(email, password);
     setButtonLoading(submitBtn, false);
 
     if (!res.ok || !res.data) {
+      if (isEmailNotVerifiedError(res)) {
+        showMessage(
+          feedbackEl,
+          'warning',
+          'Email ещё не подтверждён. Нажмите «Пройти верификацию» ниже и введите код из письма.',
+          'Email is not verified yet. Click "Verify Email" below and enter the code from your inbox.'
+        );
+        guestVerify.showErrorVerifyCta(email);
+        return;
+      }
       showMessage(
         feedbackEl,
         'error',
@@ -217,12 +269,23 @@ export function initAccountPage() {
     const res = await signUpWithEmail(email, password, name);
     setButtonLoading(submitBtn, false);
 
-    if (!res.ok || !res.data) {
+    if (!res.ok) {
       showMessage(
         feedbackEl,
         'error',
         `Не удалось создать аккаунт: ${res.error || 'проверьте введённые данные.'}`,
         `Registration failed: ${res.error || 'please check the entered fields.'}`
+      );
+      return;
+    }
+
+    if (!res.data || !res.data.user.emailVerified) {
+      openGuestVerify(email);
+      showMessage(
+        feedbackEl,
+        'success',
+        'Аккаунт создан! Проверьте почту и введите код подтверждения.',
+        'Account created! Check your inbox and enter the verification code.'
       );
       return;
     }

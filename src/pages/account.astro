@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PasswordField from '../components/account/PasswordField.astro';
+import GuestVerifyPanel from '../components/account/GuestVerifyPanel.astro';
 import AccountSecurityCard from '../components/account/AccountSecurityCard.astro';
 import CloudStatusCard from '../components/account/CloudStatusCard.astro';
 import '../styles/account.css';
@@ -125,6 +126,10 @@ const neonConfig = getNeonConfig();
           autocomplete="current-password"
         />
         <div class="auth-form-aux">
+          <button type="button" class="auth-link-btn" id="btn-verify-toggle">
+            <span data-i18n="ru">Подтвердить Email</span>
+            <span data-i18n="en">Verify Email</span>
+          </button>
           <button type="button" class="auth-link-btn" id="btn-forgot-toggle">
             <span data-i18n="ru">Забыли пароль?</span>
             <span data-i18n="en">Forgot password?</span>
@@ -264,7 +269,15 @@ const neonConfig = getNeonConfig();
         </div>
       </form>
 
+      <GuestVerifyPanel />
+
       <div id="auth-feedback" class="auth-feedback is-hidden" role="status" aria-live="polite"></div>
+      <div id="auth-verify-cta" class="auth-verify-cta is-hidden">
+        <button type="button" class="btn btn-primary" id="btn-open-verify-from-error">
+          <span data-i18n="ru">Пройти верификацию</span>
+          <span data-i18n="en">Verify Email</span>
+        </button>
+      </div>
     </div>
 
     <div class="card">

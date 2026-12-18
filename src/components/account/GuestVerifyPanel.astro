@@ -1,0 +1,58 @@
+---
+---
+
+<form id="panel-verify-guest" class="auth-form is-hidden">
+  <h3 style="margin: 0;">
+    <span data-i18n="ru">Подтверждение Email</span>
+    <span data-i18n="en">Verify Email</span>
+  </h3>
+  <p class="muted" style="margin: 0; font-size: 0.9rem;">
+    <span data-i18n="ru">
+      Введите Email и код подтверждения из письма, чтобы активировать аккаунт перед входом.
+    </span>
+    <span data-i18n="en">
+      Enter your email and the verification code from your inbox to activate your account before
+      signing in.
+    </span>
+  </p>
+  <div class="auth-field">
+    <label for="guest-verify-email">Email</label>
+    <input
+      id="guest-verify-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      placeholder="player@example.com"
+    />
+  </div>
+  <div class="auth-field">
+    <label for="guest-verify-otp">
+      <span data-i18n="ru">Код подтверждения (OTP)</span>
+      <span data-i18n="en">Verification Code (OTP)</span>
+    </label>
+    <input
+      id="guest-verify-otp"
+      name="otp"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      required
+      placeholder="123456"
+    />
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" id="btn-guest-verify-submit">
+      <span data-i18n="ru">Подтвердить Email</span>
+      <span data-i18n="en">Verify Email</span>
+    </button>
+    <button type="button" class="btn" id="btn-guest-resend-otp">
+      <span data-i18n="ru">Отправить код повторно</span>
+      <span data-i18n="en">Resend code</span>
+    </button>
+    <button type="button" class="btn" id="btn-guest-back-signin">
+      <span data-i18n="ru">Назад ко входу</span>
+      <span data-i18n="en">Back to Sign In</span>
+    </button>
+  </div>
+</form>

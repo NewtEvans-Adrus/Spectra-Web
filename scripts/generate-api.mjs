@@ -6,6 +6,8 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const CONTENT_DIR = path.join(ROOT_DIR, 'content');
 const OUTPUT_API_ROOT = path.join(ROOT_DIR, 'public', 'api');
 const CHANNELS = ['alpha', 'beta', 'stable'];
+const PROJECT_TYPES = ['game', 'app'];
+const PROJECT_STATUSES = ['alpha', 'beta', 'released', 'planned'];
 
 function normalizeLf(text) {
   return text.replace(/\r\n/g, '\n');
@@ -86,6 +88,53 @@ async function loadRuntimes(siteConfig) {
   }
 
   return runtimes;
+}
+
+async function loadProjects(siteConfig) {
+  const dir = path.join(CONTENT_DIR, 'projects');
+  const entries = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
+  const siteBaseUrl = siteConfig.siteBaseUrl.replace(/\/+$/, '');
+  const projects = [];
+
+  for (const file of entries) {
+    const data = await readJson(path.join(dir, file));
+    assertString(data.slug, `projects/${file}.slug`);
+    assertString(data.type, `projects/${file}.type`);
+    assertString(data.status, `projects/${file}.status`);
+    assertString(data.releasesRepo, `projects/${file}.releasesRepo`);
+    assertString(data.manifestPath, `projects/${file}.manifestPath`);
+
+    if (!PROJECT_TYPES.includes(data.type)) {
+      throw new Error(`Unsupported project type "${data.type}" in projects/${file}`);
+    }
+    if (!PROJECT_STATUSES.includes(data.status)) {
+      throw new Error(`Unsupported project status "${data.status}" in projects/${file}`);
+    }
+    if (!Array.isArray(data.platforms) || data.platforms.length === 0) {
+      throw new Error(`Project projects/${file} must define a non-empty "platforms" array`);
+    }
+
+    const cleanManifestPath = `/${data.manifestPath.replace(/^\/+/, '')}`;
+    const cleanSlug = data.slug.trim();
+
+    projects.push({
+      slug: cleanSlug,
+      type: data.type,
+      status: data.status,
+      featured: Boolean(data.featured),
+      order: Number.isFinite(Number(data.order)) ? Number(data.order) : 999,
+      releasesRepo: data.releasesRepo.trim(),
+      manifestPath: cleanManifestPath,
+      manifestUrl: `${siteBaseUrl}${cleanManifestPath}`,
+      pageUrl: `${siteBaseUrl}/projects/${cleanSlug}`,
+      platforms: data.platforms,
+      encyclopediaEnabled: Boolean(data.encyclopediaEnabled),
+      ru: data.ru,
+      en: data.en,
+    });
+  }
+
+  return projects.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug, 'en'));
 }
 
 async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, outChangelogsDir) {
@@ -242,6 +291,7 @@ async function main() {
 
   const runtimes = await loadRuntimes(siteConfig);
   const runtimeIds = new Set(runtimes.map((r) => r.id));
+  const projects = await loadProjects(siteConfig);
 
   const game = await loadProductReleases(
     'game',
@@ -291,11 +341,19 @@ async function main() {
     items: [...game.changelogItems, ...launcher.changelogItems].sort(sortReleasesDesc),
   });
 
+  await writeJson(path.join(outDir, 'catalog.json'), {
+    schemaVersion: '1.0',
+    generatedAtUtc,
+    siteBaseUrl: siteConfig.siteBaseUrl.replace(/\/+$/, ''),
+    projects,
+  });
+
   console.log(
     `[generate-api] Generated /api/${apiVersion}/*: ` +
       `${game.releases.length} game release(s), ` +
       `${launcher.releases.length} launcher release(s), ` +
-      `${runtimes.length} runtime(s).`
+      `${runtimes.length} runtime(s), ` +
+      `${projects.length} project(s).`
   );
 }
 

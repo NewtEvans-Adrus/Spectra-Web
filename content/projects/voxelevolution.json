@@ -1,0 +1,57 @@
+{
+  "slug": "voxelevolution",
+  "type": "game",
+  "status": "alpha",
+  "featured": true,
+  "order": 1,
+  "releasesRepo": "SpectraLabGames/VoxelEvolution-Releases",
+  "manifestPath": "/api/v1/game-manifest.json",
+  "platforms": ["Windows x64"],
+  "encyclopediaEnabled": true,
+  "ru": {
+    "name": "VoxelEvolution",
+    "tagline": "Флагманская воксельная песочница-выживание и эволюция мира",
+    "summary": "Воксельная 3D-песочница на собственном движке с процедурным миром, физикой, строительством, чертежами .vestruct, редактором аватаров .veavatar и полной поддержкой оффлайн-игры.",
+    "features": [
+      "Процедурная генерация биомов, рельефа и динамической погоды",
+      "Система чертежей строений (.vestruct) и кастомных аватаров (.veavatar)",
+      "Полный оффлайн-режим без привязки к интернету и аккаунту",
+      "Модульная доставка контента через SpectraHub (binPack + assetPacks)"
+    ],
+    "techStack": [
+      ".NET 10 / C#",
+      "OpenGL / собственный воксельный рендер",
+      "Spectra Static API v1"
+    ],
+    "systemRequirements": [
+      "ОС: Windows 10 / 11 (64-bit)",
+      "Процессор: 4-ядерный x64 (от 2.5 ГГц)",
+      "ОЗУ: от 8 ГБ",
+      "Видеокарта: с поддержкой OpenGL 4.5+",
+      "Среда выполнения: .NET 10.0 Desktop Runtime (устанавливается через SpectraHub)"
+    ]
+  },
+  "en": {
+    "name": "VoxelEvolution",
+    "tagline": "Flagship voxel survival sandbox and world evolution game",
+    "summary": "A custom-engine 3D voxel sandbox featuring procedural worlds, building, .vestruct blueprints, .veavatar avatar customization, and full offline-first gameplay.",
+    "features": [
+      "Procedural biome, terrain, and dynamic weather generation",
+      "Blueprint sharing (.vestruct) and custom voxel avatars (.veavatar)",
+      "Full offline-first gameplay without requiring an account or internet",
+      "Modular content delivery via SpectraHub (binPack + assetPacks)"
+    ],
+    "techStack": [
+      ".NET 10 / C#",
+      "OpenGL / custom voxel renderer",
+      "Spectra Static API v1"
+    ],
+    "systemRequirements": [
+      "OS: Windows 10 / 11 (64-bit)",
+      "CPU: Quad-core x64 (2.5 GHz+)",
+      "RAM: 8 GB minimum",
+      "GPU: OpenGL 4.5+ compatible graphics card",
+      "Runtime: .NET 10.0 Desktop Runtime (auto-installed via SpectraHub)"
+    ]
+  }
+}

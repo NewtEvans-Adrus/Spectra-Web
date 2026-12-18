@@ -1,0 +1,55 @@
+{
+  "slug": "spectrahub",
+  "type": "app",
+  "status": "alpha",
+  "featured": true,
+  "order": 2,
+  "releasesRepo": "SpectraLabGames/SpectraHub-Releases",
+  "manifestPath": "/api/v1/launcher-manifest.json",
+  "platforms": ["Windows x64"],
+  "encyclopediaEnabled": false,
+  "ru": {
+    "name": "SpectraHub",
+    "tagline": "Единый лаунчер и менеджер сборок экосистемы Spectra",
+    "summary": "Лёгкое десктопное приложение для установки, обновления, проверки целостности SHA-256 и запуска игр платформы Spectra с автоматической установкой .NET 10 Runtime и поддержкой Spectra Account.",
+    "features": [
+      "Установка и инкрементальное обновление игр по статическому API /api/v1/*",
+      "Автоматическая проверка SHA-256 всех загружаемых архивов и рантаймов",
+      "Автономный запуск установленных игр без подключения к интернету",
+      "Безопасная авторизация Spectra Account через локальный callback 127.0.0.1"
+    ],
+    "techStack": [
+      ".NET 10 / C#",
+      "Desktop UI",
+      "Spectra Static API v1 + Neon Better Auth"
+    ],
+    "systemRequirements": [
+      "ОС: Windows 10 / 11 (64-bit)",
+      "ОЗУ: от 2 ГБ",
+      "Диск: ~200 МБ для лаунчера и кэша манифестов",
+      "Интернет: только для загрузки и обновления сборок"
+    ]
+  },
+  "en": {
+    "name": "SpectraHub",
+    "tagline": "Unified launcher and build manager for the Spectra ecosystem",
+    "summary": "A lightweight desktop launcher for installing, updating, SHA-256 verifying, and launching Spectra platform games with automated .NET 10 Runtime provisioning and optional Spectra Account sign-in.",
+    "features": [
+      "Installs and incrementally updates games via static /api/v1/* manifests",
+      "Automatic SHA-256 integrity verification for all packs and runtimes",
+      "Offline launching of installed games without internet access",
+      "Secure Spectra Account sign-in via local 127.0.0.1 loopback callback"
+    ],
+    "techStack": [
+      ".NET 10 / C#",
+      "Desktop UI",
+      "Spectra Static API v1 + Neon Better Auth"
+    ],
+    "systemRequirements": [
+      "OS: Windows 10 / 11 (64-bit)",
+      "RAM: 2 GB minimum",
+      "Storage: ~200 MB for the launcher and manifest cache",
+      "Network: required only for downloading or updating builds"
+    ]
+  }
+}

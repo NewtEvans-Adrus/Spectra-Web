@@ -4,6 +4,12 @@ import { apiUrl, siteConfig } from '../lib/site-config';
 
 const endpoints = [
   {
+    path: 'catalog.json',
+    href: apiUrl('catalog.json'),
+    descRu: 'Каталог игр и приложений экосистемы Spectra (генерируется из content/projects/*.json).',
+    descEn: 'Catalog of Spectra ecosystem games and applications (generated from content/projects/*.json).',
+  },
+  {
     path: 'game-manifest.json',
     href: apiUrl('game-manifest.json'),
     descRu: 'Манифест релизов игры VoxelEvolution (binPack, assetPacks с индивидуальным releaseTag, assetIndex).',

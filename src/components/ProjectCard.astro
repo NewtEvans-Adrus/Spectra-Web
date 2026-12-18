@@ -1,0 +1,63 @@
+---
+import {
+  getProjectStatusLabel,
+  getProjectTypeLabel,
+  type ProjectDescriptor,
+} from '../lib/projects';
+import { withBase } from '../lib/site-config';
+
+interface Props {
+  project: ProjectDescriptor;
+}
+
+const { project } = Astro.props;
+const typeLabel = getProjectTypeLabel(project.type);
+const statusLabel = getProjectStatusLabel(project.status);
+---
+
+<article class="card project-card">
+  <div class="project-card-head">
+    <div class="badge-row">
+      <span class="badge badge-runtime">
+        <span data-i18n="ru">{typeLabel.ru}</span>
+        <span data-i18n="en">{typeLabel.en}</span>
+      </span>
+      <span class="badge badge-alpha">
+        <span data-i18n="ru">{statusLabel.ru}</span>
+        <span data-i18n="en">{statusLabel.en}</span>
+      </span>
+      {
+        project.encyclopediaEnabled && (
+          <span class="badge">
+            <span data-i18n="ru">Энциклопедия (Фаза 4)</span>
+            <span data-i18n="en">Encyclopedia (Phase 4)</span>
+          </span>
+        )
+      }
+    </div>
+    <h3>
+      <span data-i18n="ru">{project.ru.name}</span>
+      <span data-i18n="en">{project.en.name}</span>
+    </h3>
+    <p class="project-tagline muted">
+      <span data-i18n="ru">{project.ru.tagline}</span>
+      <span data-i18n="en">{project.en.tagline}</span>
+    </p>
+  </div>
+
+  <div>
+    <div class="project-platforms" style="margin-bottom: 0.85rem;">
+      {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
+    </div>
+    <div class="actions" style="margin: 0;">
+      <a class="btn btn-primary" href={withBase(`/projects/${project.slug}`)}>
+        <span data-i18n="ru">Подробнее</span>
+        <span data-i18n="en">Details</span>
+      </a>
+      <a class="btn" href={withBase('/downloads')}>
+        <span data-i18n="ru">Загрузки</span>
+        <span data-i18n="en">Downloads</span>
+      </a>
+    </div>
+  </div>
+</article>
