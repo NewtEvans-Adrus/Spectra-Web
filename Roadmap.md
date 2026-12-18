@@ -2,35 +2,42 @@
 
 Дорожная карта развития веб-инфраструктуры инди-платформы **Spectra** (флагманская игра **VoxelEvolution**, единый лаунчер **SpectraHub**, единый профиль **Spectra Account**).
 
-## Фаза 1 — Сайт + статический API GitHub Pages (`v0.1.0.0.0.0` — `v0.1.1.0.0.0`) `[x]`
-- [x] Инициализация проекта Astro + TypeScript (`output: 'static'`, `trailingSlash: 'ignore'`).
-- [x] Единый конфиг доменов и репозиториев `site.config.json`.
-- [x] Документация проекта (`GEMINI.md`, `Roadmap.md`, `Docs/API_CONTRACT.md`, `Devlog/`).
-- [x] Единый источник правды `content/` для релизов игры, лаунчера, рантаймов и чейнджлогов (`ru`/`en`).
-- [x] Генератор и валидатор статического API `/api/v1/*` (`game-manifest.json`, `launcher-manifest.json`, `runtimes.json`, `changelogs/*`).
-- [x] Статический сайт (главная, загрузки, чейнджлоги, статус API, Spectra Account) с модульным CSS.
-- [x] Ребрендинг портала в **Spectra** / **SpectraHub**, разделение репозиториев релизов (`VoxelEvolution-Releases` и `SpectraHub-Releases`) и HTML-рендеринг Markdown-чейнджлогов (`v0.1.1.0.0.0`).
-- [x] GitHub Actions автодеплой на GitHub Pages (`https://newtevans-adrus.github.io/Spectra-Web`).
+- **Актуальная версия:** `v0.2.5.0.0.0`
+- **Публичный домен:** `https://spectralabgames.github.io/`
 
-## Фаза 2 — Spectra Account и облако на Neon `[ ]`
-### Фаза 2.1 — Схема БД Neon, клиент Better Auth, `/account` и callback для SpectraHub (`v0.2.0.0.0.0`) `[x]`
-- [x] Выравнивание пака ассетов `assets-data` (`VoxelEvolution-v0.4.6.1.8.0-alpha-assets-data.zip`) с `Tools/PackageRelease.ps1` и проверка `scripts/import-release.mjs`.
-- [x] Идемпотентная SQL-миграция `database/migrations/001_spectra_schema.sql` для Neon PostgreSQL (`spectra_profiles`, `spectra_cloud_settings`, `spectra_cloud_blueprints`, `spectra_cloud_avatars`).
-- [x] Шаблон `.env.example`, проброс `PUBLIC_NEON_AUTH_URL` / `PUBLIC_NEON_API_URL` в GitHub Actions и памятка `Docs/NEON_SETUP.md`.
-- [x] Клиентский модуль `src/lib/neon-auth.ts`, рабочий интерфейс `/account` (Вход / Регистрация / Личный кабинет) и защищённая страница `/auth/launcher-callback` для входа из **SpectraHub**.
+## Фаза 1 — Основа портала и статический API `[x]`
+- [x] Инициализация проекта Astro + TypeScript (`output: 'static'`, `trailingSlash: 'ignore'`), мультиязычность (`ru`/`en`) и модульный CSS.
+- [x] Единый источник контента `content/` для релизов игры, лаунчера, рантаймов, проектов и чейнджлогов (`ru`/`en`) и единый конфиг `site.config.json`.
+- [x] Генерация и валидация статического API `/api/v1/*` (`game-manifest.json`, `launcher-manifest.json`, `runtimes.json`, `catalog.json`, `changelogs/*`).
+- [x] Переезд в организацию GitHub `SpectraLabGames`, публикация на корневом домене `https://spectralabgames.github.io/` и автодеплой через GitHub Pages Actions.
 
-### Фаза 2.2 — Привязка живого Neon Auth URL + Neon Functions API для облачных данных `[ ]`
-- [ ] Привязка живого `PUBLIC_NEON_AUTH_URL` и проверка сквозной авторизации на GitHub Pages и в **SpectraHub**.
-- [ ] Реализация и подключение **Neon Functions API** (`PUBLIC_NEON_API_URL`) для чтения/записи `spectra_cloud_settings`, `spectra_cloud_blueprints` и `spectra_cloud_avatars`.
-- [ ] Подключение **Neon Object Storage** для загрузки и обмена чертежами `.vestruct` и аватарами `.veavatar` (лимит 2 МБ).
+## Каталог проектов `/projects` `[x]`
+- [x] Масштабируемая схема проектов `content/projects/*.json` с генерацией статического эндпоинта `/api/v1/catalog.json`.
+- [x] Якорные секции каталога `#games` / `#apps` / `#upcoming` и отдельные страницы проектов `/projects/[slug]`.
 
-## Фаза 3 — Сквозная публикация релизов и интеграция со SpectraHub `[ ]`
-- [ ] Автоматический CI-пайплайн публикации релизов из `VoxelEvolution` в `VoxelEvolution-Releases` и из `SpectraHub` в `SpectraHub-Releases`.
-- [ ] Автоматическое вычисление `sha256`, `sizeBytes` и PR-обновление `content/releases/*` в `Spectra-Web`.
-- [ ] Подпись манифестов и проверка целостности обновлений в **SpectraHub**.
-- [ ] Поддержка каналов обновлений `alpha`, `beta`, `stable` и дельта-патчей.
+## Фаза 2 — Spectra Account и облачный профиль `[ ]`
+### Фаза 2.1 — Spectra Account (Neon Managed Better Auth) `[x]`
+- [x] Идемпотентная SQL-миграция `database/migrations/001_spectra_schema.sql` для Neon PostgreSQL.
+- [x] Регистрация и вход через Neon Managed Better Auth, подтверждение Email по OTP-коду (как до входа, так и в личном кабинете).
+- [x] Подтверждение пароля, переключатели видимости, индикатор надёжности пароля, восстановление и смена пароля.
+- [x] Управление активными сессиями, копирование User ID и защищённый `/auth/launcher-callback` для входа из **SpectraHub**.
 
-## Фаза 4 — Онлайн-энциклопедия из `Assets/Encyclopedia/` `[ ]`
+### Публичная полировка и репозитории `[x]`
+- [x] Убраны внутренние dev-блоки, плашка оффлайн-режима и технические подписи с публичных страниц (главная и `/account`).
+- [x] Добавлены ссылки на публичные репозитории (`SpectraLabGames.github.io`, `VoxelEvolution-Releases`, `SpectraHub-Releases`).
+- [x] Созданы двуязычный `README.md` и `LICENSE` (`All Rights Reserved`).
+
+### Фаза 2.2 — Облачный профиль и настройки (Neon API / Functions) `[ ]`
+- [ ] Подключение Neon API / Functions (`PUBLIC_NEON_API_URL`) для редактирования публичного профиля (`spectra_profiles`).
+- [ ] Лёгкая облачная синхронизация настроек *VoxelEvolution* и *SpectraHub* (`spectra_cloud_settings`) между устройствами.
+- *Отложено:* синхронизация чертежей (`.vestruct`) и аватаров (`.veavatar`) — будет рассмотрена позже, после готовности форматов в игре и оценки стратегии хранения.
+
+## Фаза 3 — Сквозная публикация релизов `[ ]`
+- [ ] Автоматизация импорта сборок (`scripts/import-release.mjs`) и публикация в `SpectraLabGames/VoxelEvolution-Releases` и `SpectraLabGames/SpectraHub-Releases`.
+- [ ] Автоматическое вычисление `sha256`, `sizeBytes` и PR-обновление `content/releases/*`.
+- [ ] Подпись манифестов, проверка целостности обновлений в **SpectraHub** и поддержка каналов (`alpha`, `beta`, `stable`).
+
+## Фаза 4 — Онлайн-энциклопедия `[ ]`
 - [ ] Импорт и сборка структурированных статей из `Assets/Encyclopedia/` игрового репозитория.
-- [ ] Поиск, фильтрация по категориям (биомы, организмы, гены, материалы, механики) и мультиязычность (`ru`/`en`).
+- [ ] Поиск, фильтрация по категориям (биомы, организмы, гены, материалы, механики) и поддержка `ru`/`en`.
 - [ ] Интерактивные карточки сущностей и перекрёстные ссылки с версиями игры.
