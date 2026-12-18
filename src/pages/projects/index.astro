@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import '../../styles/projects.css';
 import { getProjects } from '../../lib/projects';
-import { apiUrl, siteConfig } from '../../lib/site-config';
+import { siteConfig } from '../../lib/site-config';
 
 const projects = getProjects();
 const games = projects.filter((p) => p.type === 'game' && p.status !== 'planned');
@@ -23,9 +23,6 @@ const upcoming = projects.filter((p) => p.status === 'planned');
         <span data-i18n="ru">Экосистема {siteConfig.brandName}</span>
         <span data-i18n="en">{siteConfig.brandName} Ecosystem</span>
       </span>
-      <a class="badge" href={apiUrl('catalog.json')} style="text-decoration: none;">
-        /api/v1/catalog.json
-      </a>
     </div>
     <h1>
       <span data-i18n="ru">Проекты {siteConfig.brandName}</span>
@@ -33,12 +30,11 @@ const upcoming = projects.filter((p) => p.status === 'planned');
     </h1>
     <p>
       <span data-i18n="ru">
-        Масштабируемый каталог игр, лаунчеров и инструментов платформы <strong>{siteConfig.brandName}</strong>.
-        Все проекты синхронизированы со статическим API <code>/api/v1/catalog.json</code>.
+        Каталог игр, лаунчеров и инструментов экосистемы <strong>{siteConfig.brandName}</strong>.
       </span>
       <span data-i18n="en">
-        Scalable catalog of games, launchers, and tools in the <strong>{siteConfig.brandName}</strong>{' '}
-        ecosystem. Automatically synced with the static <code>/api/v1/catalog.json</code> endpoint.
+        Catalog of games, launchers, and tools in the <strong>{siteConfig.brandName}</strong>{' '}
+        ecosystem.
       </span>
     </p>
   </section>
@@ -98,14 +94,14 @@ const upcoming = projects.filter((p) => p.status === 'planned');
         </h3>
         <p class="muted" style="margin-bottom: 0;">
           <span data-i18n="ru">
-            Каталог готов к добавлению новых игр, SDK и утилит: достаточно добавить JSON-описание
-            в <code>content/projects/</code>, и проект автоматически появится на портале и в{' '}
-            <code>/api/v1/catalog.json</code>.
+            Мы работаем над новыми играми и инструментами экосистемы {siteConfig.brandName}. По мере
+            анонсов новые проекты будут появляться в этом разделе и сразу становиться доступны в{' '}
+            <strong>{siteConfig.launcherName}</strong>.
           </span>
           <span data-i18n="en">
-            The catalog is built for effortless expansion: drop a new JSON manifest into{' '}
-            <code>content/projects/</code> and the project automatically appears on the portal and in{' '}
-            <code>/api/v1/catalog.json</code>.
+            We are working on new games and tools for the {siteConfig.brandName} ecosystem. Upcoming
+            projects will appear here as they are announced and become available in{' '}
+            <strong>{siteConfig.launcherName}</strong>.
           </span>
         </p>
       </article>

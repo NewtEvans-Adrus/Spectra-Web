@@ -7,7 +7,7 @@ import {
   getProjectTypeLabel,
   type ProjectDescriptor,
 } from '../../lib/projects';
-import { siteConfig, withBase } from '../../lib/site-config';
+import { withBase } from '../../lib/site-config';
 
 export function getStaticPaths() {
   return getProjects().map((project) => ({
@@ -76,9 +76,6 @@ const repoUrl = `https://github.com/${project.releasesRepo}`;
         <span data-i18n="ru">Чейнджлоги</span>
         <span data-i18n="en">Changelogs</span>
       </a>
-      <a class="btn" href={withBase(project.manifestPath)}>
-        <code>{project.manifestPath}</code>
-      </a>
       <a class="btn" href={repoUrl} target="_blank" rel="noopener noreferrer">
         <span data-i18n="ru">Репозиторий релизов на GitHub</span>
         <span data-i18n="en">Releases on GitHub</span>
@@ -129,22 +126,22 @@ const repoUrl = `https://github.com/${project.releasesRepo}`;
     project.encyclopediaEnabled && (
       <div id="encyclopedia" class="encyclopedia-banner">
         <div>
-          <strong data-i18n="ru">Энциклопедия (Фаза 4 — скоро)</strong>
-          <strong data-i18n="en">Encyclopedia (Phase 4 — Coming Soon)</strong>
+          <strong data-i18n="ru">Энциклопедия — скоро</strong>
+          <strong data-i18n="en">Encyclopedia — Coming Soon</strong>
           <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.92rem;">
             <span data-i18n="ru">
-              Онлайн-база блоков, рецептов и механик для {project.ru.name} будет генерироваться
-              напрямую из игровых данных <code>Assets/Encyclopedia/</code>.
+              Онлайн-база блоков, биомов, рецептов и игровых механик для {project.ru.name} скоро
+              появится на портале.
             </span>
             <span data-i18n="en">
-              The online blocks, recipes, and mechanics wiki for {project.en.name} will be generated
-              directly from <code>Assets/Encyclopedia/</code> game data.
+              The online guide to blocks, biomes, recipes, and game mechanics for {project.en.name}{' '}
+              is coming soon to the portal.
             </span>
           </p>
         </div>
         <span class="badge badge-runtime">
-          <span data-i18n="ru">{siteConfig.brandName} · Фаза 4</span>
-          <span data-i18n="en">{siteConfig.brandName} · Phase 4</span>
+          <span data-i18n="ru">Скоро</span>
+          <span data-i18n="en">Coming Soon</span>
         </span>
       </div>
     )
