@@ -48,7 +48,7 @@ const endpoints = [
     </span>
   </p>
 
-  <pre><code>{`${siteConfig.siteBaseUrl}/api/${siteConfig.apiVersion}/`}</code></pre>
+  <pre><code>{`${siteConfig.siteBaseUrl.replace(/\/+$/, '')}/api/${siteConfig.apiVersion}/`}</code></pre>
 
   <div class="card">
     <table class="data-table">

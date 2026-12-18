@@ -94,9 +94,9 @@ const navItems = [
           <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
         </span>
         <span>
-          <a href={`https://github.com/${siteConfig.githubOwner}/${siteConfig.webRepo}`}>
-            GitHub
-          </a>
+          <a href={siteConfig.githubOrgUrl}>GitHub</a>
+          {' · '}
+          <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
           {' · '}
           <a href={withBase('/api-docs')}>API v1</a>
           {' · '}

@@ -17,6 +17,13 @@ async function assertExists(filePath) {
   }
 }
 
+function assertNoDoubleSlashes(url, label) {
+  const withoutProtocol = url.replace(/^https?:\/\//, '');
+  if (withoutProtocol.includes('//')) {
+    throw new Error(`URL "${url}" (${label}) contains unexpected double slashes`);
+  }
+}
+
 async function verifyManifest(
   manifestPath,
   expectedProduct,
@@ -90,6 +97,7 @@ async function verifyManifest(
       );
     }
     for (const [locale, url] of Object.entries(release.changelogs || {})) {
+      assertNoDoubleSlashes(url, `${release.tag}.changelogs.${locale}`);
       if (!url.startsWith(apiBaseUrl)) {
         throw new Error(`Changelog URL "${url}" does not match apiBaseUrl "${apiBaseUrl}"`);
       }
@@ -111,7 +119,8 @@ async function main() {
 
   const siteConfig = await readJson(path.join(ROOT_DIR, 'site.config.json'));
   const apiVersion = siteConfig.apiVersion || 'v1';
-  const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/$/, '')}/api/${apiVersion}`;
+  const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/+$/, '')}/api/${apiVersion}`;
+  assertNoDoubleSlashes(apiBaseUrl, 'apiBaseUrl');
   const apiDir = path.join(ROOT_DIR, targetDirName, 'api', apiVersion);
 
   const runtimesPath = path.join(apiDir, 'runtimes.json');

@@ -6,7 +6,7 @@
 - **Фреймворк**: Astro (`output: 'static'`, `trailingSlash: 'ignore'`) + TypeScript (`strict`).
 - **Стили**: чистый модульный CSS (`src/styles/`), без тяжёлых UI-фреймворков и клиентских бандлов.
 - **Сборка и генерация API**: Node.js (ESM `.mjs` скрипты в `scripts/`).
-- **Хостинг (Фаза 1)**: GitHub Pages (`https://newtevans-adrus.github.io/Spectra-Web`) с автодеплоем через GitHub Actions (`.github/workflows/deploy.yml`).
+- **Хостинг (Фаза 1)**: GitHub Pages (`https://spectralabgames.github.io`) с автодеплоем через GitHub Actions (`.github/workflows/deploy.yml`).
 
 ## 2. Инженерная дисциплина
 - **Лимит размера файла**: каждый исходный файл (`.ts`, `.mjs`, `.astro`, `.css`) строго `<= 500` строк. Проверяется командой `npm run check:limits`.
@@ -18,8 +18,8 @@
 - Все данные о релизах игры, лаунчера, рантаймах и чейнджлогах хранятся **только** в папке `content/`.
 - Папка `public/api/` является **генерируемым артефактом** (исключена из Git в `.gitignore`) и пересобирается скриптом `scripts/generate-api.mjs` перед `dev` и `build`.
 - Базовые домены, пути и репозитории релизов задаются в единственном файле `site.config.json`:
-  - `gameReleasesRepo`: `NewtEvans-Adrus/VoxelEvolution-Releases` (`game-manifest.json`);
-  - `launcherReleasesRepo`: `NewtEvans-Adrus/SpectraHub-Releases` (`launcher-manifest.json` и `runtimes.json`).
+  - `gameReleasesRepo`: `SpectraLabGames/VoxelEvolution-Releases` (`game-manifest.json`);
+  - `launcherReleasesRepo`: `SpectraLabGames/SpectraHub-Releases` (`launcher-manifest.json` и `runtimes.json`).
 - Спецификация JSON-контракта для **SpectraHub** зафиксирована в [Docs/API_CONTRACT.md](Docs/API_CONTRACT.md). Любые несовместимые изменения требуют повышения мажорной версии (`/api/v2/*`).
 
 ## 4. Команды сборки и проверки

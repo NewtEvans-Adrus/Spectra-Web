@@ -232,7 +232,7 @@ async function writeJson(filePath, data) {
 async function main() {
   const siteConfig = await readJson(path.join(ROOT_DIR, 'site.config.json'));
   const apiVersion = siteConfig.apiVersion || 'v1';
-  const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/$/, '')}/api/${apiVersion}`;
+  const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/+$/, '')}/api/${apiVersion}`;
   const outDir = path.join(OUTPUT_API_ROOT, apiVersion);
   const outChangelogsDir = path.join(outDir, 'changelogs');
   const generatedAtUtc = new Date().toISOString();

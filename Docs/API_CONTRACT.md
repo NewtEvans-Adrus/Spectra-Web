@@ -6,16 +6,16 @@
 ```text
 <siteBaseUrl>/api/v1/
 ```
-По умолчанию для `NewtEvans-Adrus/Spectra-Web`:
+По умолчанию для `SpectraLabGames/SpectraLabGames.github.io`:
 ```text
-https://newtevans-adrus.github.io/Spectra-Web/api/v1/
+https://spectralabgames.github.io/api/v1/
 ```
 
 Источники бинарных релизов разделены по репозиториям:
-- Релизы игры **VoxelEvolution** (`game-manifest.json`): `NewtEvans-Adrus/VoxelEvolution-Releases`
-  `https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/<tag>/<file>`
-- Релизы лаунчера **SpectraHub** (`launcher-manifest.json`) и рантаймы (`runtimes.json`): `NewtEvans-Adrus/SpectraHub-Releases`
-  `https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/<tag>/<file>`
+- Релизы игры **VoxelEvolution** (`game-manifest.json`): `SpectraLabGames/VoxelEvolution-Releases`
+  `https://github.com/SpectraLabGames/VoxelEvolution-Releases/releases/download/<tag>/<file>`
+- Релизы лаунчера **SpectraHub** (`launcher-manifest.json`) и рантаймы (`runtimes.json`): `SpectraLabGames/SpectraHub-Releases`
+  `https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/<tag>/<file>`
 
 ---
 
@@ -41,8 +41,8 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
   "schemaVersion": "1.0",
   "product": "game",
   "generatedAtUtc": "2026-12-18T00:00:00.000Z",
-  "apiBaseUrl": "https://newtevans-adrus.github.io/Spectra-Web/api/v1",
-  "releasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
+  "apiBaseUrl": "https://spectralabgames.github.io/api/v1",
+  "releasesRepo": "SpectraLabGames/VoxelEvolution-Releases",
   "channels": {
     "alpha": "0.4.6.1.8.0-alpha",
     "beta": null,
@@ -66,15 +66,15 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
         "en": "Short release summary."
       },
       "changelogs": {
-        "ru": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
-        "en": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+        "ru": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
       },
       "binPack": {
         "id": "bin-win-x64",
         "rid": "win-x64",
         "releaseTag": "v0.4.6.1.8.0-alpha",
         "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
-        "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
+        "url": "https://github.com/SpectraLabGames/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-bin-win-x64.zip",
         "size": 0,
         "sizeBytes": 0,
         "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -85,7 +85,7 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
           "id": "assets-core",
           "releaseTag": "v0.4.6.1.8.0-alpha",
           "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
-          "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
+          "url": "https://github.com/SpectraLabGames/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
           "size": 0,
           "sizeBytes": 0,
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
@@ -94,7 +94,7 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
       "assetIndex": {
         "releaseTag": "v0.4.6.1.8.0-alpha",
         "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
-        "url": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
+        "url": "https://github.com/SpectraLabGames/VoxelEvolution-Releases/releases/download/v0.4.6.1.8.0-alpha/VoxelEvolution-0.4.6.1.8.0-alpha-asset-index.json",
         "size": 0,
         "sizeBytes": 0,
         "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
@@ -121,8 +121,8 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
 
 Структура идентична `game-manifest.json`, с отличиями:
 - `product`: `"launcher"`.
-- `releasesRepo`: `"NewtEvans-Adrus/SpectraHub-Releases"`.
-- Все URL артефактов (`SpectraHub-<version>-<rid>.zip`) указывают на `https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/<releaseTag>/<fileName>`.
+- `releasesRepo`: `"SpectraLabGames/SpectraHub-Releases"`.
+- Все URL артефактов (`SpectraHub-<version>-<rid>.zip`) указывают на `https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/<releaseTag>/<fileName>`.
 - В каждом релизе дополнительно доступны поля:
   - `mandatory` (`boolean`): требуется ли принудительное обновление лаунчера.
   - `minSupportedVersion` (`string | null`): минимальная версия лаунчера, способная обновиться автоматически.
@@ -135,7 +135,7 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
 {
   "schemaVersion": "1.0",
   "generatedAtUtc": "2026-12-18T00:00:00.000Z",
-  "releasesRepo": "NewtEvans-Adrus/SpectraHub-Releases",
+  "releasesRepo": "SpectraLabGames/SpectraHub-Releases",
   "runtimes": [
     {
       "id": "dotnet-10.0-win-x64",
@@ -147,7 +147,7 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
       "releaseTag": "runtime-dotnet10",
       "fileName": "dotnet-10.0-win-x64.zip",
       "archiveFormat": "zip",
-      "downloadUrl": "https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/runtime-dotnet10/dotnet-10.0-win-x64.zip",
+      "downloadUrl": "https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/runtime-dotnet10/dotnet-10.0-win-x64.zip",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "sizeBytes": 0,
       "installArgs": ["/install", "/quiet", "/norestart"],
@@ -179,8 +179,8 @@ https://newtevans-adrus.github.io/Spectra-Web/api/v1/
       "published": false,
       "publishedAtUtc": "2026-12-18T00:00:00Z",
       "locales": {
-        "ru": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
-        "en": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+        "ru": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
       }
     }
   ]

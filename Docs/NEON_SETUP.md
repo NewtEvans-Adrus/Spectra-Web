@@ -25,7 +25,7 @@
 
 1. В консоли Neon откройте настройки **Auth (Better Auth)** вашего проекта.
 2. В разделе **Trusted Origins** добавьте оба адреса (без завершающего `/`):
-   - `https://newtevans-adrus.github.io`
+   - `https://spectralabgames.github.io`
    - `http://localhost:4321`
 3. Скопируйте публичный **Auth URL** эндпоинта Neon Managed Better Auth (например, `https://<project-auth-host>/neondb/auth`).
 
@@ -48,7 +48,7 @@
 
 ### Автодеплой на GitHub Pages (`Repository Variables`)
 
-1. Откройте репозиторий `Spectra-Web` на GitHub.
+1. Откройте репозиторий `SpectraLabGames/SpectraLabGames.github.io` на GitHub.
 2. Перейдите в **Settings → Secrets and variables → Actions → вкладка Variables**.
 3. Нажмите **New repository variable** и добавьте:
    - Name: `PUBLIC_NEON_AUTH_URL`
