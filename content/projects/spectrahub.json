@@ -8,6 +8,13 @@
   "manifestPath": "/api/v1/launcher-manifest.json",
   "platforms": ["Windows x64"],
   "encyclopediaEnabled": false,
+  "coverImage": "",
+  "accent": "amber",
+  "integrations": {
+    "discord": "",
+    "steam": "",
+    "epic": ""
+  },
   "ru": {
     "name": "SpectraHub",
     "tagline": "Единый лаунчер и менеджер сборок экосистемы Spectra",

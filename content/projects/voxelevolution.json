@@ -8,6 +8,13 @@
   "manifestPath": "/api/v1/game-manifest.json",
   "platforms": ["Windows x64"],
   "encyclopediaEnabled": true,
+  "coverImage": "",
+  "accent": "emerald",
+  "integrations": {
+    "discord": "",
+    "steam": "",
+    "epic": ""
+  },
   "ru": {
     "name": "VoxelEvolution",
     "tagline": "Флагманская воксельная песочница-выживание и эволюция мира",

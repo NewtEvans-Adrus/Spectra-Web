@@ -1,6 +1,8 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/polish.css';
+import { getActiveCommunityLinks } from '../lib/integrations';
 import { siteConfig, withBase } from '../lib/site-config';
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
   titleEn: string;
   description?: string;
   currentPath: string;
+  ogImage?: string;
 }
 
 const {
@@ -15,15 +18,32 @@ const {
   titleEn,
   description = siteConfig.brand.taglineRu,
   currentPath,
+  ogImage,
 } = Astro.props;
 
-const navItems = [
+const pageTitle = `${titleRu} — ${siteConfig.brandName}`;
+const siteOrigin = siteConfig.siteOrigin.replace(/\/+$/, '');
+const canonicalPath = withBase(currentPath);
+const canonicalUrl = `${siteOrigin}${canonicalPath === '/' ? '/' : canonicalPath}`;
+const ogImageUrl = ogImage
+  ? /^https?:\/\//i.test(ogImage)
+    ? ogImage
+    : `${siteOrigin}${withBase(ogImage)}`
+  : undefined;
+
+const primaryNavItems = [
   { href: withBase('/'), labelRu: 'Главная', labelEn: 'Home', key: '/' },
   { href: withBase('/projects'), labelRu: 'Проекты', labelEn: 'Projects', key: '/projects' },
-  { href: withBase('/downloads'), labelRu: 'Загрузки', labelEn: 'Downloads', key: '/downloads' },
   { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
-  { href: withBase('/account'), labelRu: 'Аккаунт', labelEn: 'Account', key: '/account' },
 ];
+
+const communityLinks = getActiveCommunityLinks();
+
+function isCurrent(key: string): 'page' | undefined {
+  return currentPath === key || (key !== '/' && currentPath.startsWith(`${key}/`))
+    ? 'page'
+    : undefined;
+}
 ---
 
 <!doctype html>
@@ -31,9 +51,21 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f17" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <title>{titleRu} — {siteConfig.brandName}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.brandName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <title>{pageTitle}</title>
     <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brandName }}>
       (() => {
         const stored = localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang');
@@ -51,30 +83,76 @@ const navItems = [
           <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
           <span>{siteConfig.brandName}</span>
         </a>
-        <div class="header-right">
+
+        <div id="site-nav-drawer" class="header-nav-wrap">
           <nav aria-label="Primary navigation">
             <ul class="nav-links">
               {
-                navItems.map((item) => (
+                primaryNavItems.map((item) => (
                   <li>
-                    <a
-                      href={item.href}
-                      aria-current={
-                        currentPath === item.key ||
-                        (item.key !== '/' && currentPath.startsWith(`${item.key}/`))
-                          ? 'page'
-                          : undefined
-                      }
-                    >
+                    <a href={item.href} aria-current={isCurrent(item.key)}>
                       <span data-i18n="ru">{item.labelRu}</span>
                       <span data-i18n="en">{item.labelEn}</span>
                     </a>
                   </li>
                 ))
               }
+              <li>
+                <a
+                  class="nav-download-pill"
+                  href={withBase('/downloads')}
+                  aria-current={isCurrent('/downloads')}
+                >
+                  <svg
+                    class="nav-download-icon"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 20h14" />
+                  </svg>
+                  <span data-i18n="ru">Скачать</span>
+                  <span data-i18n="en">Download</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="nav-account-btn"
+                  href={withBase('/account')}
+                  aria-current={isCurrent('/account')}
+                >
+                  <svg
+                    class="nav-account-icon"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c1.6-3.4 4.4-5 8-5s6.4 1.6 8 5" />
+                  </svg>
+                  <span data-i18n="ru">Аккаунт</span>
+                  <span data-i18n="en">Account</span>
+                </a>
+              </li>
             </ul>
           </nav>
+        </div>
 
+        <div class="header-controls">
           <div class="lang-switch" role="group" aria-label="Language switcher">
             <button type="button" class="lang-btn" data-set-lang="ru" aria-pressed="true">
               RU
@@ -83,6 +161,20 @@ const navItems = [
               EN
             </button>
           </div>
+          <button
+            type="button"
+            class="nav-toggle"
+            id="site-nav-toggle"
+            aria-expanded="false"
+            aria-controls="site-nav-drawer"
+            aria-label="Toggle navigation"
+          >
+            <span class="nav-toggle-bars" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
         </div>
       </div>
     </header>
@@ -92,51 +184,119 @@ const navItems = [
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <span>
-          {siteConfig.brandName} ·{' '}
-          <span data-i18n="ru">{siteConfig.brand.taglineRu}</span>
-          <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
-        </span>
-        <span>
-          <a href={siteConfig.githubOrgUrl} target="_blank" rel="noopener noreferrer">
-            GitHub ({siteConfig.githubOwner})
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href={withBase('/')}>
+            <img src={withBase('/favicon.svg')} alt="" width="26" height="26" />
+            <span>{siteConfig.brandName}</span>
           </a>
-          {' · '}
-          <a
-            href={`${siteConfig.githubOrgUrl}/${siteConfig.webRepo}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span data-i18n="ru">Репозиторий сайта</span>
-            <span data-i18n="en">Website Repo</span>
-          </a>
-          {' · '}
-          <a
-            href={`https://github.com/${siteConfig.gameReleasesRepo}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            VoxelEvolution Releases
-          </a>
-          {' · '}
-          <a
-            href={`https://github.com/${siteConfig.launcherReleasesRepo}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            SpectraHub Releases
-          </a>
-          {' · '}
-          <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-          {' · '}
-          <a href={withBase('/versions')}>
-            <span data-i18n="ru">Архив версий</span>
-            <span data-i18n="en">Versions</span>
-          </a>
-          {' · '}
-          <a href={withBase('/account')}>Spectra Account</a>
-        </span>
+          <p class="footer-tagline">
+            <span data-i18n="ru">{siteConfig.brand.taglineRu}</span>
+            <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
+          </p>
+          <p class="footer-copy">© 2026 {siteConfig.brandName}</p>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">
+            <span data-i18n="ru">Портал</span>
+            <span data-i18n="en">Portal</span>
+          </h3>
+          <ul class="footer-list">
+            <li>
+              <a href={withBase('/projects')}>
+                <span data-i18n="ru">Проекты</span>
+                <span data-i18n="en">Projects</span>
+              </a>
+            </li>
+            <li>
+              <a href={withBase('/downloads')}>
+                <span data-i18n="ru">Загрузки</span>
+                <span data-i18n="en">Downloads</span>
+              </a>
+            </li>
+            <li>
+              <a href={withBase('/changelogs')}>
+                <span data-i18n="ru">Чейнджлоги</span>
+                <span data-i18n="en">Changelogs</span>
+              </a>
+            </li>
+            <li>
+              <a href={withBase('/versions')}>
+                <span data-i18n="ru">Архив версий</span>
+                <span data-i18n="en">Versions Archive</span>
+              </a>
+            </li>
+            <li>
+              <a href={withBase('/account')}>
+                <span data-i18n="ru">Аккаунт</span>
+                <span data-i18n="en">Account</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">
+            <span data-i18n="ru">Сообщество и релизы</span>
+            <span data-i18n="en">Community &amp; Releases</span>
+          </h3>
+          <ul class="footer-list">
+            <li>
+              <a href={siteConfig.githubOrgUrl} target="_blank" rel="noopener noreferrer">
+                GitHub ({siteConfig.githubOwner})
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${siteConfig.githubOrgUrl}/${siteConfig.webRepo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span data-i18n="ru">Репозиторий сайта</span>
+                <span data-i18n="en">Website Repository</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`https://github.com/${siteConfig.gameReleasesRepo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                VoxelEvolution Releases
+              </a>
+            </li>
+            <li>
+              <a
+                href={`https://github.com/${siteConfig.launcherReleasesRepo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                SpectraHub Releases
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
+            </li>
+          </ul>
+          {
+            communityLinks.length > 0 && (
+              <div class="footer-community-slot" data-integration-anchor="footer-community">
+                {communityLinks.map((link) => (
+                  <a
+                    class="footer-community-pill"
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="ru">{link.actionRu}</span>
+                    <span data-i18n="en">{link.actionEn}</span>
+                  </a>
+                ))}
+              </div>
+            )
+          }
+        </div>
       </div>
     </footer>
 
@@ -157,6 +317,25 @@ const navItems = [
         buttons.forEach((btn) => {
           btn.addEventListener('click', () => applyLang(btn.getAttribute('data-set-lang')));
         });
+
+        const toggle = document.getElementById('site-nav-toggle');
+        const drawer = document.getElementById('site-nav-drawer');
+        if (toggle && drawer) {
+          const closeDrawer = () => {
+            drawer.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+          };
+          toggle.addEventListener('click', () => {
+            const isOpen = drawer.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+          drawer.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', closeDrawer);
+          });
+          document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeDrawer();
+          });
+        }
       })();
     </script>
   </body>

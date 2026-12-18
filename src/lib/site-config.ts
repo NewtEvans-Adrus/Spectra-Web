@@ -1,9 +1,11 @@
 import rawConfig from '../../site.config.json';
+import type { SiteIntegrationsConfig } from './integrations';
 
 export interface SiteConfig {
   githubOwner: string;
   githubOrgUrl: string;
   webRepo: string;
+  webRepoUrl?: string;
   contactEmail: string;
   brandName: string;
   launcherName: string;
@@ -11,8 +13,10 @@ export interface SiteConfig {
   basePath: string;
   siteBaseUrl: string;
   gameReleasesRepo: string;
+  gameReleasesRepoUrl?: string;
   gameReleasesDownloadBase: string;
   launcherReleasesRepo: string;
+  launcherReleasesRepoUrl?: string;
   launcherReleasesDownloadBase: string;
   apiVersion: string;
   defaultLocale: 'ru' | 'en';
@@ -23,6 +27,7 @@ export interface SiteConfig {
     taglineRu: string;
     taglineEn: string;
   };
+  integrations?: SiteIntegrationsConfig;
 }
 
 export const siteConfig = rawConfig as SiteConfig;

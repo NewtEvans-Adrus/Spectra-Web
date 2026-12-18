@@ -2,6 +2,7 @@
 
 Хронологический журнал изменений веб-инфраструктуры **Spectra-Web**.
 
+- [v0.3.2.0.0.0](v0.3.2.0.0.0.md) — Визуальная полировка портала SpectraLabGames (`favicon.svg`, Open Graph / Twitter Card, атмосферный двухколоночный Hero с превью SpectraHub, обложки 16:9 на карточках проектов, мобильное меню, 3-колоночный футер) и чистые архитектурные якоря под будущие интеграции Discord / Steam / Epic Games.
 - [v0.3.1.0.0.0](v0.3.1.0.0.0.md) — Полировка публичных текстов: убраны оставшиеся технические dev-упоминания (`content/`, `/api/v1/*`, `Markdown`, `Assets/Encyclopedia/`, «Фаза 4») со страниц `/changelogs`, `/projects` и `/projects/[slug]`.
 - [v0.3.0.0.0.0](v0.3.0.0.0.0.md) — Фаза 2.2 (завершение Фазы 2): подключение Neon Data API с RLS (`002_spectra_rls.sql`), клиент `neon-data-api.ts` и `account-cloud.ts`, редактирование публичного профиля (`spectra_profiles`) и управление облачными настройками *VoxelEvolution* и *SpectraHub* (`spectra_cloud_settings`) на `/account`.
 - [v0.2.6.0.0.0](v0.2.6.0.0.0.md) — Ребрендинг портала в **SpectraLabGames**, удаление публичной страницы `API v1` (`/api-docs`) с сохранением `/api/v1/*`, фокус на скачивании **SpectraHub** на `/` и `/downloads`, компактная плашка «Последние обновления» на главной и отдельная страница `/versions`.

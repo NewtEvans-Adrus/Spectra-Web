@@ -13,51 +13,72 @@ interface Props {
 const { project } = Astro.props;
 const typeLabel = getProjectTypeLabel(project.type);
 const statusLabel = getProjectStatusLabel(project.status);
+const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber');
+const coverImage = project.coverImage?.trim() || '';
 ---
 
-<article class="card project-card">
-  <div class="project-card-head">
-    <div class="badge-row">
-      <span class="badge badge-runtime">
+<article class="card project-card" data-accent={accent}>
+  <a
+    class="project-cover"
+    href={withBase(`/projects/${project.slug}`)}
+    aria-label={project.ru.name}
+  >
+    {
+      coverImage ? (
+        <img class="project-cover-img" src={coverImage} alt={project.ru.name} loading="lazy" />
+      ) : (
+        <div class="project-cover-placeholder" aria-hidden="true">
+          <div class="project-cover-emblem">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <polygon points="18,4 31,11.5 18,19 5,11.5" fill="currentColor" fill-opacity="0.92" />
+              <polygon points="5,11.5 18,19 18,32 5,24.5" fill="currentColor" fill-opacity="0.48" />
+              <polygon points="31,11.5 18,19 18,32 31,24.5" fill="currentColor" fill-opacity="0.7" />
+            </svg>
+          </div>
+          <span class="project-cover-wordmark">{project.ru.name}</span>
+        </div>
+      )
+    }
+    <div class="project-cover-badges">
+      <span class="badge badge-cover-type">
         <span data-i18n="ru">{typeLabel.ru}</span>
         <span data-i18n="en">{typeLabel.en}</span>
       </span>
-      <span class="badge badge-alpha">
+      <span class="badge badge-cover-status">
         <span data-i18n="ru">{statusLabel.ru}</span>
         <span data-i18n="en">{statusLabel.en}</span>
       </span>
-      {
-        project.encyclopediaEnabled && (
-          <span class="badge">
-            <span data-i18n="ru">Энциклопедия (Фаза 4)</span>
-            <span data-i18n="en">Encyclopedia (Phase 4)</span>
-          </span>
-        )
-      }
     </div>
-    <h3>
-      <span data-i18n="ru">{project.ru.name}</span>
-      <span data-i18n="en">{project.en.name}</span>
-    </h3>
-    <p class="project-tagline muted">
-      <span data-i18n="ru">{project.ru.tagline}</span>
-      <span data-i18n="en">{project.en.tagline}</span>
-    </p>
-  </div>
+  </a>
 
-  <div>
-    <div class="project-platforms" style="margin-bottom: 0.85rem;">
-      {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
+  <div class="project-card-body">
+    <div class="project-card-head">
+      <h3>
+        <a class="project-title-link" href={withBase(`/projects/${project.slug}`)}>
+          <span data-i18n="ru">{project.ru.name}</span>
+          <span data-i18n="en">{project.en.name}</span>
+        </a>
+      </h3>
+      <p class="project-tagline muted">
+        <span data-i18n="ru">{project.ru.tagline}</span>
+        <span data-i18n="en">{project.en.tagline}</span>
+      </p>
     </div>
-    <div class="actions" style="margin: 0;">
-      <a class="btn btn-primary" href={withBase(`/projects/${project.slug}`)}>
-        <span data-i18n="ru">Подробнее</span>
-        <span data-i18n="en">Details</span>
-      </a>
-      <a class="btn" href={withBase('/downloads')}>
-        <span data-i18n="ru">Загрузки</span>
-        <span data-i18n="en">Downloads</span>
-      </a>
+
+    <div class="project-card-foot">
+      <div class="project-platforms">
+        {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
+      </div>
+      <div class="actions" style="margin: 0;">
+        <a class="btn btn-primary" href={withBase(`/projects/${project.slug}`)}>
+          <span data-i18n="ru">Подробнее</span>
+          <span data-i18n="en">Details</span>
+        </a>
+        <a class="btn" href={withBase('/downloads')}>
+          <span data-i18n="ru">Загрузки</span>
+          <span data-i18n="en">Downloads</span>
+        </a>
+      </div>
     </div>
   </div>
 </article>

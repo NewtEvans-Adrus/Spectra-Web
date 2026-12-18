@@ -31,43 +31,91 @@ const recentUpdates = [
 ---
 
 <BaseLayout titleRu="Главная" titleEn="Home" currentPath="/">
-  <section class="hero">
-    <div class="badge-row">
-      <span class="badge badge-alpha">
-        <span data-i18n="ru">Официальный портал</span>
-        <span data-i18n="en">Official Portal</span>
-      </span>
-    </div>
-    <h1>{siteConfig.brandName}</h1>
-    <p>
-      <span data-i18n="ru">
-        {siteConfig.brand.taglineRu}. Флагманская игра — <em>VoxelEvolution</em>, единый лаунчер —{' '}
-        <strong>{siteConfig.launcherName}</strong>, единый аккаунт — <strong>Spectra Account</strong>.
-      </span>
-      <span data-i18n="en">
-        {siteConfig.brand.taglineEn}. Flagship game — <em>VoxelEvolution</em>, unified launcher —{' '}
-        <strong>{siteConfig.launcherName}</strong>, unified profile — <strong>Spectra Account</strong>.
-      </span>
-    </p>
-    <div class="actions">
-      <a class="btn btn-primary" href={launcherDirectUrl}>
-        <span data-i18n="ru">
-          Скачать {siteConfig.launcherName}
-          {latestLauncher ? ` (${latestLauncher.tag})` : ''}
-        </span>
-        <span data-i18n="en">
-          Download {siteConfig.launcherName}
-          {latestLauncher ? ` (${latestLauncher.tag})` : ''}
-        </span>
-      </a>
-      <a class="btn" href={withBase('/projects')}>
-        <span data-i18n="ru">Проекты</span>
-        <span data-i18n="en">Projects</span>
-      </a>
-      <a class="btn" href={withBase('/changelogs')}>
-        <span data-i18n="ru">Чейнджлоги</span>
-        <span data-i18n="en">Changelogs</span>
-      </a>
+  <section class="hero hero-home">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="badge-row">
+          <span class="badge badge-alpha">
+            <span data-i18n="ru">Официальный портал</span>
+            <span data-i18n="en">Official Portal</span>
+          </span>
+        </div>
+        <h1>{siteConfig.brandName}</h1>
+        <p>
+          <span data-i18n="ru">
+            {siteConfig.brand.taglineRu}. Флагманская игра — <em>VoxelEvolution</em>, единый
+            лаунчер — <strong>{siteConfig.launcherName}</strong>, единый аккаунт —{' '}
+            <strong>Spectra Account</strong>.
+          </span>
+          <span data-i18n="en">
+            {siteConfig.brand.taglineEn}. Flagship game — <em>VoxelEvolution</em>, unified launcher
+            — <strong>{siteConfig.launcherName}</strong>, unified profile —{' '}
+            <strong>Spectra Account</strong>.
+          </span>
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href={launcherDirectUrl}>
+            <span data-i18n="ru">
+              Скачать {siteConfig.launcherName}
+              {latestLauncher ? ` (${latestLauncher.tag})` : ''}
+            </span>
+            <span data-i18n="en">
+              Download {siteConfig.launcherName}
+              {latestLauncher ? ` (${latestLauncher.tag})` : ''}
+            </span>
+          </a>
+          <a class="btn btn-lg" href={withBase('/projects')}>
+            <span data-i18n="ru">Смотреть проекты</span>
+            <span data-i18n="en">Explore Projects</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="launcher-mockup" aria-label="SpectraHub preview">
+        <div class="launcher-mockup-bar">
+          <div class="launcher-mockup-dots" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span class="launcher-mockup-title">{siteConfig.launcherName}</span>
+          <span class="badge badge-alpha">{latestLauncher?.tag ?? 'alpha'}</span>
+        </div>
+
+        <div class="launcher-mockup-body">
+          <div class="launcher-game-card">
+            <div class="launcher-game-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <polygon points="12,3 20,7.5 12,12 4,7.5" fill="#6ee7b7" />
+                <polygon points="4,7.5 12,12 12,21 4,16.5" fill="#10b981" />
+                <polygon points="20,7.5 12,12 12,21 20,16.5" fill="#34d399" />
+              </svg>
+            </div>
+            <div class="launcher-game-meta">
+              <div class="launcher-game-row">
+                <span class="launcher-game-name">VoxelEvolution</span>
+                <span class="badge">{latestGame?.tag ?? 'alpha'}</span>
+              </div>
+              <div class="launcher-status-pill">
+                <span class="launcher-status-dot" aria-hidden="true"></span>
+                <span data-i18n="ru">Готово к запуску</span>
+                <span data-i18n="en">Ready to Launch</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="launcher-mockup-footer">
+            <span>
+              <span data-i18n="ru">Windows x64 · Проверка SHA-256</span>
+              <span data-i18n="en">Windows x64 · SHA-256 Verified</span>
+            </span>
+            <span class="launcher-play-pill" aria-hidden="true">
+              <span data-i18n="ru">Запустить</span>
+              <span data-i18n="en">Play</span>
+            </span>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 

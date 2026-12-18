@@ -23,5 +23,15 @@
     "launcherName": "SpectraHub",
     "taglineRu": "Инди-платформа и экосистема игр",
     "taglineEn": "Indie gaming platform and ecosystem"
+  },
+  "integrations": {
+    "community": {
+      "discord": ""
+    },
+    "accountProviders": {
+      "discord": { "enabled": false },
+      "steam": { "enabled": false },
+      "epic": { "enabled": false }
+    }
   }
 }

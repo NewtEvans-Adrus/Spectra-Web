@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { ProjectIntegrationsConfig } from './integrations';
 import { siteConfig } from './site-config';
 
 export type ProjectType = 'game' | 'app';
 export type ProjectStatus = 'alpha' | 'beta' | 'released' | 'planned';
+export type ProjectAccent = 'emerald' | 'amber' | 'sky';
 
 export interface ProjectLocaleContent {
   name: string;
@@ -25,6 +27,9 @@ export interface ProjectDescriptor {
   manifestUrl: string;
   platforms: string[];
   encyclopediaEnabled: boolean;
+  coverImage?: string;
+  accent?: ProjectAccent;
+  integrations?: ProjectIntegrationsConfig;
   ru: ProjectLocaleContent;
   en: ProjectLocaleContent;
 }

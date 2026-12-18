@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/projects.css';
+import { getActiveProjectIntegrations } from '../../lib/integrations';
 import {
   getProjects,
   getProjectStatusLabel,
@@ -24,6 +25,8 @@ const { project } = Astro.props;
 const typeLabel = getProjectTypeLabel(project.type);
 const statusLabel = getProjectStatusLabel(project.status);
 const repoUrl = `https://github.com/${project.releasesRepo}`;
+const projectIntegrations = getActiveProjectIntegrations(project.integrations);
+const ogImage = project.coverImage?.trim() || undefined;
 ---
 
 <BaseLayout
@@ -31,6 +34,7 @@ const repoUrl = `https://github.com/${project.releasesRepo}`;
   titleEn={project.en.name}
   description={project.ru.summary}
   currentPath={`/projects/${project.slug}`}
+  ogImage={ogImage}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href={withBase('/')}>
@@ -81,6 +85,24 @@ const repoUrl = `https://github.com/${project.releasesRepo}`;
         <span data-i18n="en">Releases on GitHub</span>
       </a>
     </div>
+    {
+      projectIntegrations.length > 0 && (
+        <div class="project-integrations-row" data-integration-anchor="project-platforms">
+          {projectIntegrations.map((platform) => (
+            <a
+              class="btn"
+              href={platform.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-platform={platform.id}
+            >
+              <span data-i18n="ru">{platform.actionRu}</span>
+              <span data-i18n="en">{platform.actionEn}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
   </section>
 
   <div class="grid-2">

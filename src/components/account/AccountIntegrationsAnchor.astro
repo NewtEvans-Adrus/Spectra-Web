@@ -1,0 +1,34 @@
+---
+import { getEnabledAccountProviders } from '../../lib/integrations';
+
+const enabledProviders = getEnabledAccountProviders();
+---
+
+<div
+  id="account-integrations-anchor"
+  data-integration-anchor="account-providers"
+  class={enabledProviders.length === 0 ? 'is-hidden' : 'card account-integrations-card'}
+>
+  {
+    enabledProviders.length > 0 && (
+      <>
+        <h3 style="margin: 0 0 0.35rem;">
+          <span data-i18n="ru">Связанные платформы</span>
+          <span data-i18n="en">Linked Platforms</span>
+        </h3>
+        <div class="account-providers-list">
+          {enabledProviders.map((provider) => (
+            <button
+              type="button"
+              class="btn"
+              data-account-provider={provider.id}
+            >
+              <span data-i18n="ru">{provider.labelRu}</span>
+              <span data-i18n="en">{provider.labelEn}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    )
+  }
+</div>

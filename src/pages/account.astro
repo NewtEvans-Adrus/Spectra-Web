@@ -5,6 +5,7 @@ import GuestVerifyPanel from '../components/account/GuestVerifyPanel.astro';
 import AccountSecurityCard from '../components/account/AccountSecurityCard.astro';
 import ProfileEditorCard from '../components/account/ProfileEditorCard.astro';
 import CloudStatusCard from '../components/account/CloudStatusCard.astro';
+import AccountIntegrationsAnchor from '../components/account/AccountIntegrationsAnchor.astro';
 import '../styles/account.css';
 import '../styles/account-cloud.css';
 import { siteConfig, withBase } from '../lib/site-config';
@@ -411,6 +412,8 @@ const neonConfig = getNeonConfig();
     <ProfileEditorCard isApiConfigured={neonConfig.isApiConfigured} />
 
     <CloudStatusCard isApiConfigured={neonConfig.isApiConfigured} />
+
+    <AccountIntegrationsAnchor />
 
     <AccountSecurityCard />
   </section>
