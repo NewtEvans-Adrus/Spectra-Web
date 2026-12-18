@@ -100,7 +100,34 @@ const navItems = [
           <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
         </span>
         <span>
-          <a href={siteConfig.githubOrgUrl}>GitHub</a>
+          <a href={siteConfig.githubOrgUrl} target="_blank" rel="noopener noreferrer">
+            GitHub ({siteConfig.githubOwner})
+          </a>
+          {' · '}
+          <a
+            href={`${siteConfig.githubOrgUrl}/${siteConfig.webRepo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="ru">Репозиторий сайта</span>
+            <span data-i18n="en">Website Repo</span>
+          </a>
+          {' · '}
+          <a
+            href={`https://github.com/${siteConfig.gameReleasesRepo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            VoxelEvolution Releases
+          </a>
+          {' · '}
+          <a
+            href={`https://github.com/${siteConfig.launcherReleasesRepo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            SpectraHub Releases
+          </a>
           {' · '}
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
           {' · '}
