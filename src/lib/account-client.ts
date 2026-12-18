@@ -7,37 +7,33 @@ import {
   signUpWithEmail,
   type SessionData,
 } from './neon-auth';
+import { initAccountSecurity } from './account-security';
+import {
+  bindPasswordConfirmCheck,
+  bindPasswordStrengthMeter,
+  clearMessage,
+  initPasswordToggles,
+  setButtonLoading,
+  showMessage,
+} from './account-ui';
 
-function isEn(): boolean {
-  return document.documentElement.dataset.lang === 'en';
-}
-
-function showMessage(
-  el: HTMLElement | null,
-  tone: 'error' | 'success' | 'warning',
-  ru: string,
-  en: string
-) {
-  if (!el) return;
-  el.dataset.tone = tone;
-  el.textContent = isEn() ? en : ru;
-  el.classList.remove('is-hidden');
-}
-
-function clearMessage(el: HTMLElement | null) {
-  if (!el) return;
-  el.classList.add('is-hidden');
-  el.textContent = '';
-}
+type AuthPanelMode = 'signin' | 'signup' | 'forgot' | 'reset';
 
 export function initAccountPage() {
   const config = getNeonConfig();
   const authView = document.getElementById('account-auth-view');
   const dashboardView = document.getElementById('account-dashboard-view');
+  const authTabsEl = document.getElementById('auth-tabs');
   const tabSignin = document.getElementById('tab-signin');
   const tabSignup = document.getElementById('tab-signup');
   const formSignin = document.getElementById('panel-signin') as HTMLFormElement | null;
   const formSignup = document.getElementById('panel-signup') as HTMLFormElement | null;
+  const formForgot = document.getElementById('panel-forgot') as HTMLFormElement | null;
+  const formReset = document.getElementById('panel-reset') as HTMLFormElement | null;
+  const btnForgotToggle = document.getElementById('btn-forgot-toggle');
+  const btnBackToSignin = document.getElementById('btn-back-signin');
+  const btnCancelReset = document.getElementById('btn-cancel-reset');
+
   const feedbackEl = document.getElementById('auth-feedback');
   const dashFeedbackEl = document.getElementById('dashboard-feedback');
   const profileNameEl = document.getElementById('profile-name');
@@ -48,18 +44,59 @@ export function initAccountPage() {
     'btn-return-launcher'
   ) as HTMLAnchorElement | null;
 
-  const returnTo = sanitizeReturnPath(new URLSearchParams(window.location.search).get('returnTo'));
+  const params = new URLSearchParams(window.location.search);
+  const returnTo = sanitizeReturnPath(params.get('returnTo'));
+  const resetToken = params.get('token')?.trim() || '';
 
-  function switchTab(mode: 'signin' | 'signup') {
-    const isSignin = mode === 'signin';
-    tabSignin?.setAttribute('aria-selected', String(isSignin));
-    tabSignup?.setAttribute('aria-selected', String(!isSignin));
-    formSignin?.classList.toggle('is-hidden', !isSignin);
-    formSignup?.classList.toggle('is-hidden', isSignin);
+  let currentSession: SessionData | null = null;
+
+  initPasswordToggles();
+  bindPasswordStrengthMeter('signup-password', 'signup-password-strength');
+  const validateSignupConfirm = bindPasswordConfirmCheck(
+    'signup-password',
+    'signup-password-confirm',
+    'signup-confirm-hint'
+  );
+
+  function switchMode(mode: AuthPanelMode) {
+    const showTabs = mode === 'signin' || mode === 'signup';
+    authTabsEl?.classList.toggle('is-hidden', !showTabs);
+    tabSignin?.setAttribute('aria-selected', String(mode === 'signin'));
+    tabSignup?.setAttribute('aria-selected', String(mode === 'signup'));
+    formSignin?.classList.toggle('is-hidden', mode !== 'signin');
+    formSignup?.classList.toggle('is-hidden', mode !== 'signup');
+    formForgot?.classList.toggle('is-hidden', mode !== 'forgot');
+    formReset?.classList.toggle('is-hidden', mode !== 'reset');
     clearMessage(feedbackEl);
   }
 
+  async function refreshSession() {
+    if (!config.isAuthConfigured) return;
+    const res = await getSession();
+    if (res.ok) {
+      renderSession(res.data);
+    }
+  }
+
+  const security = initAccountSecurity({
+    config,
+    getCurrentSession: () => currentSession,
+    onSessionRefresh: refreshSession,
+    onResetSuccess: () => {
+      switchMode('signin');
+      showMessage(
+        feedbackEl,
+        'success',
+        'Пароль успешно сброшен. Теперь вы можете войти с новым паролем.',
+        'Password has been reset. You can now sign in with your new password.'
+      );
+    },
+  });
+
   function renderSession(sessionData: SessionData | null) {
+    currentSession = sessionData;
+    security.onSessionChanged(sessionData);
+
     if (sessionData) {
       if (profileNameEl) {
         profileNameEl.textContent =
@@ -83,8 +120,19 @@ export function initAccountPage() {
     }
   }
 
-  tabSignin?.addEventListener('click', () => switchTab('signin'));
-  tabSignup?.addEventListener('click', () => switchTab('signup'));
+  tabSignin?.addEventListener('click', () => switchMode('signin'));
+  tabSignup?.addEventListener('click', () => switchMode('signup'));
+  btnForgotToggle?.addEventListener('click', () => switchMode('forgot'));
+  btnBackToSignin?.addEventListener('click', () => switchMode('signin'));
+  btnCancelReset?.addEventListener('click', () => {
+    const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+    window.history.replaceState({}, document.title, cleanUrl);
+    switchMode('signin');
+  });
+
+  if (resetToken) {
+    switchMode('reset');
+  }
 
   formSignin?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -102,11 +150,11 @@ export function initAccountPage() {
     const email = String(formData.get('email') || '');
     const password = String(formData.get('password') || '');
     const submitBtn = document.getElementById('btn-signin-submit') as HTMLButtonElement | null;
-    if (submitBtn) submitBtn.disabled = true;
+    setButtonLoading(submitBtn, true);
     clearMessage(feedbackEl);
 
     const res = await signInWithEmail(email, password);
-    if (submitBtn) submitBtn.disabled = false;
+    setButtonLoading(submitBtn, false);
 
     if (!res.ok || !res.data) {
       showMessage(
@@ -141,12 +189,33 @@ export function initAccountPage() {
     const name = String(formData.get('name') || '');
     const email = String(formData.get('email') || '');
     const password = String(formData.get('password') || '');
+
+    if (password.length < 8) {
+      showMessage(
+        feedbackEl,
+        'error',
+        'Пароль должен содержать минимум 8 символов.',
+        'Password must be at least 8 characters long.'
+      );
+      return;
+    }
+
+    if (!validateSignupConfirm()) {
+      showMessage(
+        feedbackEl,
+        'error',
+        'Пароли не совпадают. Проверьте поле «Повторить пароль».',
+        'Passwords do not match. Please check the Confirm Password field.'
+      );
+      return;
+    }
+
     const submitBtn = document.getElementById('btn-signup-submit') as HTMLButtonElement | null;
-    if (submitBtn) submitBtn.disabled = true;
+    setButtonLoading(submitBtn, true);
     clearMessage(feedbackEl);
 
     const res = await signUpWithEmail(email, password, name);
-    if (submitBtn) submitBtn.disabled = false;
+    setButtonLoading(submitBtn, false);
 
     if (!res.ok || !res.data) {
       showMessage(
@@ -167,9 +236,9 @@ export function initAccountPage() {
 
   signoutBtn?.addEventListener('click', async () => {
     if (!config.isAuthConfigured) return;
-    signoutBtn.disabled = true;
+    setButtonLoading(signoutBtn, true);
     const res = await signOut();
-    signoutBtn.disabled = false;
+    setButtonLoading(signoutBtn, false);
     if (!res.ok) {
       showMessage(
         dashFeedbackEl,
@@ -188,11 +257,7 @@ export function initAccountPage() {
     );
   });
 
-  if (config.isAuthConfigured) {
-    getSession().then((res) => {
-      if (res.ok && res.data) {
-        renderSession(res.data);
-      }
-    });
+  if (config.isAuthConfigured && !resetToken) {
+    void refreshSession();
   }
 }

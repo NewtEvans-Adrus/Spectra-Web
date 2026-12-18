@@ -119,7 +119,7 @@ function extractErrorMessage(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-async function authFetch<T>(
+export async function authFetch<T>(
   endpointPath: string,
   init: RequestInit = {}
 ): Promise<AuthResult<T>> {
@@ -347,3 +347,15 @@ export function sanitizeReturnPath(raw: string | null): string | null {
     return null;
   }
 }
+
+export {
+  changePassword,
+  listSessions,
+  requestPasswordReset,
+  resetPassword,
+  revokeOtherSessions,
+  revokeSession,
+  sendVerificationOtp,
+  verifyEmailOtp,
+  type NeonSessionItem,
+} from './neon-auth-security';

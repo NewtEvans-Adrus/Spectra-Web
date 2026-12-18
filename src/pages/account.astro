@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PasswordField from '../components/account/PasswordField.astro';
+import AccountSecurityCard from '../components/account/AccountSecurityCard.astro';
+import CloudStatusCard from '../components/account/CloudStatusCard.astro';
 import '../styles/account.css';
 import { siteConfig, withBase } from '../lib/site-config';
 import { getNeonConfig } from '../lib/neon-auth';
@@ -77,7 +80,7 @@ const neonConfig = getNeonConfig();
 
   <div id="account-auth-view" class="grid-2">
     <div class="card card-accent">
-      <div class="auth-tabs" role="tablist" aria-label="Account authentication mode">
+      <div id="auth-tabs" class="auth-tabs" role="tablist" aria-label="Account authentication mode">
         <button
           type="button"
           class="auth-tab"
@@ -114,20 +117,18 @@ const neonConfig = getNeonConfig();
             placeholder="player@example.com"
           />
         </div>
-        <div class="auth-field">
-          <label for="signin-password">
-            <span data-i18n="ru">Пароль</span>
-            <span data-i18n="en">Password</span>
-          </label>
-          <input
-            id="signin-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            minlength="8"
-            required
-            placeholder="••••••••"
-          />
+        <PasswordField
+          id="signin-password"
+          name="password"
+          labelRu="Пароль"
+          labelEn="Password"
+          autocomplete="current-password"
+        />
+        <div class="auth-form-aux">
+          <button type="button" class="auth-link-btn" id="btn-forgot-toggle">
+            <span data-i18n="ru">Забыли пароль?</span>
+            <span data-i18n="en">Forgot password?</span>
+          </button>
         </div>
         <div class="actions">
           <button type="submit" class="btn btn-primary" id="btn-signin-submit">
@@ -170,25 +171,95 @@ const neonConfig = getNeonConfig();
             placeholder="player@example.com"
           />
         </div>
-        <div class="auth-field">
-          <label for="signup-password">
-            <span data-i18n="ru">Пароль (от 8 символов)</span>
-            <span data-i18n="en">Password (min 8 characters)</span>
-          </label>
-          <input
-            id="signup-password"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            minlength="8"
-            required
-            placeholder="••••••••"
-          />
-        </div>
+        <PasswordField
+          id="signup-password"
+          name="password"
+          labelRu="Пароль (от 8 символов)"
+          labelEn="Password (min 8 characters)"
+          autocomplete="new-password"
+          strengthMeterId="signup-password-strength"
+        />
+        <PasswordField
+          id="signup-password-confirm"
+          name="confirmPassword"
+          labelRu="Повторить пароль"
+          labelEn="Confirm Password"
+          autocomplete="new-password"
+          hintId="signup-confirm-hint"
+        />
         <div class="actions">
           <button type="submit" class="btn btn-primary" id="btn-signup-submit">
             <span data-i18n="ru">Создать Spectra Account</span>
             <span data-i18n="en">Create Spectra Account</span>
+          </button>
+        </div>
+      </form>
+
+      <form id="panel-forgot" class="auth-form is-hidden">
+        <h3 style="margin: 0;">
+          <span data-i18n="ru">Восстановление пароля</span>
+          <span data-i18n="en">Password Recovery</span>
+        </h3>
+        <p class="muted" style="margin: 0; font-size: 0.9rem;">
+          <span data-i18n="ru">
+            Введите Email вашего аккаунта — мы отправим ссылку для сброса пароля.
+          </span>
+          <span data-i18n="en">
+            Enter your account email and we will send a password reset link.
+          </span>
+        </p>
+        <div class="auth-field">
+          <label for="forgot-email">Email</label>
+          <input
+            id="forgot-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="player@example.com"
+          />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btn-forgot-submit">
+            <span data-i18n="ru">Отправить ссылку</span>
+            <span data-i18n="en">Send Reset Link</span>
+          </button>
+          <button type="button" class="btn" id="btn-back-signin">
+            <span data-i18n="ru">Назад ко входу</span>
+            <span data-i18n="en">Back to Sign In</span>
+          </button>
+        </div>
+      </form>
+
+      <form id="panel-reset" class="auth-form is-hidden">
+        <h3 style="margin: 0;">
+          <span data-i18n="ru">Установка нового пароля</span>
+          <span data-i18n="en">Set a New Password</span>
+        </h3>
+        <PasswordField
+          id="reset-password"
+          name="newPassword"
+          labelRu="Новый пароль (от 8 символов)"
+          labelEn="New Password (min 8 characters)"
+          autocomplete="new-password"
+          strengthMeterId="reset-password-strength"
+        />
+        <PasswordField
+          id="reset-password-confirm"
+          name="confirmNewPassword"
+          labelRu="Повторить новый пароль"
+          labelEn="Confirm New Password"
+          autocomplete="new-password"
+          hintId="reset-password-confirm-hint"
+        />
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btn-reset-submit">
+            <span data-i18n="ru">Сохранить новый пароль</span>
+            <span data-i18n="en">Save New Password</span>
+          </button>
+          <button type="button" class="btn" id="btn-cancel-reset">
+            <span data-i18n="ru">Отмена</span>
+            <span data-i18n="en">Cancel</span>
           </button>
         </div>
       </form>
@@ -281,105 +352,73 @@ const neonConfig = getNeonConfig();
         </div>
         <div class="profile-meta-item">
           <span class="profile-meta-label">Email</span>
-          <span class="profile-meta-value" id="profile-email">—</span>
+          <div class="profile-email-wrap">
+            <span class="profile-meta-value" id="profile-email">—</span>
+            <span id="profile-email-badge" class="badge badge-email-status" data-verified="false">
+              —
+            </span>
+          </div>
         </div>
         <div class="profile-meta-item">
           <span class="profile-meta-label">User ID</span>
-          <span class="profile-meta-value" id="profile-id">—</span>
+          <div class="profile-id-row">
+            <code class="profile-id-code" id="profile-id">—</code>
+            <button type="button" class="btn btn-mini" id="btn-copy-id">
+              <span data-i18n="ru">Копировать ID</span>
+              <span data-i18n="en">Copy ID</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="email-verify-box" class="verify-box is-hidden">
+        <div class="verify-box-head">
+          <strong data-i18n="ru">Подтвердите ваш Email</strong>
+          <strong data-i18n="en">Verify your Email</strong>
+          <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.88rem;">
+            <span data-i18n="ru">
+              Введите код из письма или отправьте код подтверждения повторно.
+            </span>
+            <span data-i18n="en">
+              Enter the verification code from your email or request a new code.
+            </span>
+          </p>
+        </div>
+        <form id="form-verify-email" class="verify-row">
+          <input
+            id="verify-otp-code"
+            name="otp"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            required
+            placeholder="123456"
+            aria-label="Email verification code"
+          />
+          <button type="submit" class="btn btn-primary" id="btn-verify-otp-submit">
+            <span data-i18n="ru">Подтвердить</span>
+            <span data-i18n="en">Verify</span>
+          </button>
+          <button type="button" class="btn" id="btn-resend-otp">
+            <span data-i18n="ru">Отправить код повторно</span>
+            <span data-i18n="en">Resend Code</span>
+          </button>
+        </form>
+        <div
+          id="verify-email-feedback"
+          class="auth-feedback is-hidden"
+          role="status"
+          aria-live="polite"
+        >
         </div>
       </div>
 
       <div id="dashboard-feedback" class="auth-feedback is-hidden" role="status"></div>
     </div>
 
-    <div class="card">
-      <h2>
-        <span data-i18n="ru">Статус облачных данных</span>
-        <span data-i18n="en">Cloud Sync Status</span>
-      </h2>
-      <div class="cloud-status-list">
-        <div class="cloud-status-item">
-          <div>
-            <strong>
-              <span data-i18n="ru">Облачные настройки</span>
-              <span data-i18n="en">Cloud Settings</span>
-            </strong>
-            <div class="muted" style="font-size: 0.88rem;">
-              <code>spectra_cloud_settings</code> (VoxelEvolution · SpectraHub)
-            </div>
-          </div>
-          <span class="badge badge-runtime">
-            {
-              neonConfig.isApiConfigured ? (
-                <>
-                  <span data-i18n="ru">API подключён</span>
-                  <span data-i18n="en">API Connected</span>
-                </>
-              ) : (
-                <>
-                  <span data-i18n="ru">Ожидает Neon API (Фаза 2.2)</span>
-                  <span data-i18n="en">Awaiting Neon API (Phase 2.2)</span>
-                </>
-              )
-            }
-          </span>
-        </div>
+    <AccountSecurityCard />
 
-        <div class="cloud-status-item">
-          <div>
-            <strong>
-              <span data-i18n="ru">Чертежи .vestruct</span>
-              <span data-i18n="en">.vestruct Blueprints</span>
-            </strong>
-            <div class="muted" style="font-size: 0.88rem;">
-              <code>spectra_cloud_blueprints</code> · max 2 MB
-            </div>
-          </div>
-          <span class="badge badge-runtime">
-            {
-              neonConfig.isApiConfigured ? (
-                <>
-                  <span data-i18n="ru">Готово к синхронизации</span>
-                  <span data-i18n="en">Ready to Sync</span>
-                </>
-              ) : (
-                <>
-                  <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
-                  <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
-                </>
-              )
-            }
-          </span>
-        </div>
-
-        <div class="cloud-status-item">
-          <div>
-            <strong>
-              <span data-i18n="ru">Аватар .veavatar</span>
-              <span data-i18n="en">.veavatar Avatar</span>
-            </strong>
-            <div class="muted" style="font-size: 0.88rem;">
-              <code>spectra_cloud_avatars</code> · max 2 MB
-            </div>
-          </div>
-          <span class="badge badge-runtime">
-            {
-              neonConfig.isApiConfigured ? (
-                <>
-                  <span data-i18n="ru">Готово к синхронизации</span>
-                  <span data-i18n="en">Ready to Sync</span>
-                </>
-              ) : (
-                <>
-                  <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
-                  <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
-                </>
-              )
-            }
-          </span>
-        </div>
-      </div>
-    </div>
+    <CloudStatusCard isApiConfigured={neonConfig.isApiConfigured} />
   </section>
 </BaseLayout>
 

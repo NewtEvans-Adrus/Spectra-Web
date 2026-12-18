@@ -1,0 +1,96 @@
+---
+interface Props {
+  isApiConfigured: boolean;
+}
+
+const { isApiConfigured } = Astro.props;
+---
+
+<div class="card">
+  <h2>
+    <span data-i18n="ru">Статус облачных данных</span>
+    <span data-i18n="en">Cloud Sync Status</span>
+  </h2>
+  <div class="cloud-status-list">
+    <div class="cloud-status-item">
+      <div>
+        <strong>
+          <span data-i18n="ru">Облачные настройки</span>
+          <span data-i18n="en">Cloud Settings</span>
+        </strong>
+        <div class="muted" style="font-size: 0.88rem;">
+          <code>spectra_cloud_settings</code> (VoxelEvolution · SpectraHub)
+        </div>
+      </div>
+      <span class="badge badge-runtime">
+        {
+          isApiConfigured ? (
+            <>
+              <span data-i18n="ru">API подключён</span>
+              <span data-i18n="en">API Connected</span>
+            </>
+          ) : (
+            <>
+              <span data-i18n="ru">Ожидает Neon API (Фаза 2.2)</span>
+              <span data-i18n="en">Awaiting Neon API (Phase 2.2)</span>
+            </>
+          )
+        }
+      </span>
+    </div>
+
+    <div class="cloud-status-item">
+      <div>
+        <strong>
+          <span data-i18n="ru">Чертежи .vestruct</span>
+          <span data-i18n="en">.vestruct Blueprints</span>
+        </strong>
+        <div class="muted" style="font-size: 0.88rem;">
+          <code>spectra_cloud_blueprints</code> · max 2 MB
+        </div>
+      </div>
+      <span class="badge badge-runtime">
+        {
+          isApiConfigured ? (
+            <>
+              <span data-i18n="ru">Готово к синхронизации</span>
+              <span data-i18n="en">Ready to Sync</span>
+            </>
+          ) : (
+            <>
+              <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
+              <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
+            </>
+          )
+        }
+      </span>
+    </div>
+
+    <div class="cloud-status-item">
+      <div>
+        <strong>
+          <span data-i18n="ru">Аватар .veavatar</span>
+          <span data-i18n="en">.veavatar Avatar</span>
+        </strong>
+        <div class="muted" style="font-size: 0.88rem;">
+          <code>spectra_cloud_avatars</code> · max 2 MB
+        </div>
+      </div>
+      <span class="badge badge-runtime">
+        {
+          isApiConfigured ? (
+            <>
+              <span data-i18n="ru">Готово к синхронизации</span>
+              <span data-i18n="en">Ready to Sync</span>
+            </>
+          ) : (
+            <>
+              <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
+              <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
+            </>
+          )
+        }
+      </span>
+    </div>
+  </div>
+</div>

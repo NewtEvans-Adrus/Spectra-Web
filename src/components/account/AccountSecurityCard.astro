@@ -1,0 +1,95 @@
+---
+import PasswordField from './PasswordField.astro';
+---
+
+<div class="card security-card" style="margin-bottom: 1.25rem;">
+  <h2>
+    <span data-i18n="ru">Безопасность аккаунта</span>
+    <span data-i18n="en">Account Security</span>
+  </h2>
+
+  <div class="security-grid">
+    <div class="security-panel">
+      <h3>
+        <span data-i18n="ru">Смена пароля</span>
+        <span data-i18n="en">Change Password</span>
+      </h3>
+      <form id="form-change-password" class="auth-form">
+        <PasswordField
+          id="change-current-password"
+          name="currentPassword"
+          labelRu="Текущий пароль"
+          labelEn="Current Password"
+          autocomplete="current-password"
+        />
+        <PasswordField
+          id="change-new-password"
+          name="newPassword"
+          labelRu="Новый пароль (от 8 символов)"
+          labelEn="New Password (min 8 characters)"
+          autocomplete="new-password"
+          strengthMeterId="change-password-strength"
+        />
+        <PasswordField
+          id="change-confirm-password"
+          name="confirmNewPassword"
+          labelRu="Повторить новый пароль"
+          labelEn="Confirm New Password"
+          autocomplete="new-password"
+          hintId="change-confirm-hint"
+        />
+        <label class="auth-checkbox">
+          <input id="change-revoke-others" name="revokeOtherSessions" type="checkbox" checked />
+          <span data-i18n="ru">Завершить все остальные сессии</span>
+          <span data-i18n="en">Sign out of all other sessions</span>
+        </label>
+        <div class="actions" style="margin-top: 0.25rem;">
+          <button type="submit" class="btn btn-primary" id="btn-change-password-submit">
+            <span data-i18n="ru">Обновить пароль</span>
+            <span data-i18n="en">Update Password</span>
+          </button>
+        </div>
+      </form>
+      <div
+        id="change-password-feedback"
+        class="auth-feedback is-hidden"
+        role="status"
+        aria-live="polite"
+      >
+      </div>
+    </div>
+
+    <div class="security-panel">
+      <h3>
+        <span data-i18n="ru">Активные сессии (устройства)</span>
+        <span data-i18n="en">Active Sessions (Devices)</span>
+      </h3>
+      <p class="muted" style="margin: 0 0 0.75rem; font-size: 0.9rem;">
+        <span data-i18n="ru">
+          Просмотрите активные входы и завершите ненужные устройства.
+        </span>
+        <span data-i18n="en">
+          Inspect active sign-ins and revoke devices you no longer use.
+        </span>
+      </p>
+      <div class="actions" style="margin: 0 0 0.75rem;">
+        <button type="button" class="btn" id="btn-load-sessions">
+          <span data-i18n="ru">Показать сессии</span>
+          <span data-i18n="en">Load Sessions</span>
+        </button>
+        <button type="button" class="btn" id="btn-revoke-other-sessions">
+          <span data-i18n="ru">Выйти со всех других устройств</span>
+          <span data-i18n="en">Sign Out Other Devices</span>
+        </button>
+      </div>
+      <div id="sessions-list" class="sessions-list" aria-live="polite"></div>
+      <div
+        id="sessions-feedback"
+        class="auth-feedback is-hidden"
+        role="status"
+        aria-live="polite"
+      >
+      </div>
+    </div>
+  </div>
+</div>

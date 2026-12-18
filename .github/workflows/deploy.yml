@@ -1,4 +1,4 @@
-name: Deploy VoxelEvolution-Web to GitHub Pages
+name: Deploy Spectra Website to GitHub Pages
 
 on:
   push:
