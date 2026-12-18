@@ -14,7 +14,7 @@ const upcoming = projects.filter((p) => p.status === 'planned');
 <BaseLayout
   titleRu="Проекты"
   titleEn="Projects"
-  description="Каталог игр и приложений экосистемы Spectra: VoxelEvolution, SpectraHub и будущие проекты."
+  description="Каталог игр и приложений экосистемы SpectraLabGames: VoxelEvolution, SpectraHub и будущие проекты."
   currentPath="/projects"
 >
   <section class="hero">
@@ -93,8 +93,8 @@ const upcoming = projects.filter((p) => p.status === 'planned');
           </span>
         </div>
         <h3 style="margin-top: 0;">
-          <span data-i18n="ru">Будущие игры и инструменты Spectra</span>
-          <span data-i18n="en">Upcoming Spectra Games &amp; Tools</span>
+          <span data-i18n="ru">Будущие игры и инструменты {siteConfig.brandName}</span>
+          <span data-i18n="en">Upcoming {siteConfig.brandName} Games &amp; Tools</span>
         </h3>
         <p class="muted" style="margin-bottom: 0;">
           <span data-i18n="ru">

@@ -1,15 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ReleaseCard from '../components/ReleaseCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import '../styles/projects.css';
-import { getReleases } from '../lib/content';
+import { formatDateUtc, getReleases } from '../lib/content';
 import { getProjects } from '../lib/projects';
-import { apiUrl, siteConfig, withBase } from '../lib/site-config';
+import { siteConfig, withBase } from '../lib/site-config';
 
 const latestGame = getReleases('game')[0];
 const latestLauncher = getReleases('launcher')[0];
+const latestLauncherArtifact = latestLauncher?.artifacts[0];
+const launcherDirectUrl =
+  latestLauncher?.published && latestLauncherArtifact?.url
+    ? latestLauncherArtifact.url
+    : withBase('/downloads');
 const featuredProjects = getProjects().filter((p) => p.featured);
+const recentUpdates = [
+  latestLauncher
+    ? {
+        name: siteConfig.launcherName,
+        release: latestLauncher,
+      }
+    : null,
+  latestGame
+    ? {
+        name: 'VoxelEvolution',
+        release: latestGame,
+      }
+    : null,
+].filter((item): item is NonNullable<typeof item> => item !== null);
 ---
 
 <BaseLayout titleRu="Главная" titleEn="Home" currentPath="/">
@@ -19,7 +37,6 @@ const featuredProjects = getProjects().filter((p) => p.featured);
         <span data-i18n="ru">Официальный портал</span>
         <span data-i18n="en">Official Portal</span>
       </span>
-      <span class="badge badge-runtime">Static API /api/v1/*</span>
     </div>
     <h1>{siteConfig.brandName}</h1>
     <p>
@@ -33,15 +50,24 @@ const featuredProjects = getProjects().filter((p) => p.featured);
       </span>
     </p>
     <div class="actions">
-      <a class="btn btn-primary" href={withBase('/downloads')}>
-        <span data-i18n="ru">Перейти к загрузкам</span>
-        <span data-i18n="en">Go to Downloads</span>
+      <a class="btn btn-primary" href={launcherDirectUrl}>
+        <span data-i18n="ru">
+          Скачать {siteConfig.launcherName}
+          {latestLauncher ? ` (${latestLauncher.tag})` : ''}
+        </span>
+        <span data-i18n="en">
+          Download {siteConfig.launcherName}
+          {latestLauncher ? ` (${latestLauncher.tag})` : ''}
+        </span>
+      </a>
+      <a class="btn" href={withBase('/projects')}>
+        <span data-i18n="ru">Проекты</span>
+        <span data-i18n="en">Projects</span>
       </a>
       <a class="btn" href={withBase('/changelogs')}>
         <span data-i18n="ru">Чейнджлоги</span>
         <span data-i18n="en">Changelogs</span>
       </a>
-      <a class="btn" href={apiUrl('game-manifest.json')}>game-manifest.json</a>
     </div>
   </section>
 
@@ -71,12 +97,36 @@ const featuredProjects = getProjects().filter((p) => p.featured);
     {featuredProjects.map((project) => <ProjectCard project={project} />)}
   </div>
 
-  <h2 class="section-title">
-    <span data-i18n="ru">Актуальные сборки</span>
-    <span data-i18n="en">Latest Builds</span>
-  </h2>
-  <div class="grid-2">
-    {latestGame && <ReleaseCard release={latestGame} />}
-    {latestLauncher && <ReleaseCard release={latestLauncher} />}
-  </div>
+  {
+    recentUpdates.length > 0 && (
+      <section class="updates-bar" aria-label="Latest updates">
+        <div class="updates-bar-head">
+          <span>
+            <span data-i18n="ru">Последние обновления</span>
+            <span data-i18n="en">Latest Updates</span>
+          </span>
+          <a href={withBase('/changelogs')}>
+            <span data-i18n="ru">Все изменения →</span>
+            <span data-i18n="en">All Changelogs →</span>
+          </a>
+        </div>
+        <div class="updates-list">
+          {recentUpdates.map(({ name, release }) => (
+            <div class="update-row">
+              <div class="update-row-main">
+                <strong>{name}</strong>
+                <span class="badge">{release.tag}</span>
+                <span class={`badge badge-${release.channel}`}>{release.channel}</span>
+                <span class="muted">{formatDateUtc(release.publishedAtUtc)}</span>
+              </div>
+              <a href={withBase('/changelogs')}>
+                <span data-i18n="ru">Патчноуты</span>
+                <span data-i18n="en">Release Notes</span>
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

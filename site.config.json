@@ -4,7 +4,7 @@
   "webRepo": "SpectraLabGames.github.io",
   "webRepoUrl": "https://github.com/SpectraLabGames/SpectraLabGames.github.io",
   "contactEmail": "spectralabgames@gmail.com",
-  "brandName": "Spectra",
+  "brandName": "SpectraLabGames",
   "launcherName": "SpectraHub",
   "siteOrigin": "https://spectralabgames.github.io",
   "basePath": "",
@@ -19,7 +19,7 @@
   "defaultLocale": "ru",
   "supportedLocales": ["ru", "en"],
   "brand": {
-    "name": "Spectra",
+    "name": "SpectraLabGames",
     "launcherName": "SpectraHub",
     "taglineRu": "Инди-платформа и экосистема игр",
     "taglineEn": "Indie gaming platform and ecosystem"

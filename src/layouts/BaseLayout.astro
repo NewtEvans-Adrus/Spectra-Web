@@ -22,7 +22,6 @@ const navItems = [
   { href: withBase('/projects'), labelRu: 'Проекты', labelEn: 'Projects', key: '/projects' },
   { href: withBase('/downloads'), labelRu: 'Загрузки', labelEn: 'Downloads', key: '/downloads' },
   { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
-  { href: withBase('/api-docs'), labelRu: 'API v1', labelEn: 'API v1', key: '/api-docs' },
   { href: withBase('/account'), labelRu: 'Аккаунт', labelEn: 'Account', key: '/account' },
 ];
 ---
@@ -131,7 +130,10 @@ const navItems = [
           {' · '}
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
           {' · '}
-          <a href={withBase('/api-docs')}>API v1</a>
+          <a href={withBase('/versions')}>
+            <span data-i18n="ru">Архив версий</span>
+            <span data-i18n="en">Versions</span>
+          </a>
           {' · '}
           <a href={withBase('/account')}>Spectra Account</a>
         </span>

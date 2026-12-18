@@ -1,115 +1,119 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ReleaseCard from '../components/ReleaseCard.astro';
-import { getReleases, getRuntimes } from '../lib/content';
-import { siteConfig } from '../lib/site-config';
+import { formatDateUtc, getReleases } from '../lib/content';
+import { siteConfig, withBase } from '../lib/site-config';
 
-const gameReleases = getReleases('game');
-const launcherReleases = getReleases('launcher');
-const runtimes = getRuntimes();
+const latestLauncher = getReleases('launcher')[0];
+const primaryArtifact = latestLauncher?.artifacts[0];
+const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
 ---
 
 <BaseLayout
-  titleRu="Загрузки"
-  titleEn="Downloads"
-  description="Сборки VoxelEvolution, единого лаунчера SpectraHub и необходимые рантаймы."
+  titleRu={`Скачать ${siteConfig.launcherName}`}
+  titleEn={`Download ${siteConfig.launcherName}`}
+  description={`Скачать ${siteConfig.launcherName} — единый лаунчер для всех игр и приложений ${siteConfig.brandName}.`}
   currentPath="/downloads"
 >
-  <h1>
-    <span data-i18n="ru">Загрузки</span>
-    <span data-i18n="en">Downloads</span>
-  </h1>
-  <p class="muted">
+  <section class="download-spotlight">
+    <div class="badge-row">
+      <span class="badge badge-alpha">
+        <span data-i18n="ru">Единый лаунчер</span>
+        <span data-i18n="en">Unified Launcher</span>
+      </span>
+      <span class="badge">Windows x64</span>
+      {latestLauncher && <span class="badge">{latestLauncher.tag}</span>}
+      {latestLauncher && <span class="badge">{formatDateUtc(latestLauncher.publishedAtUtc)}</span>}
+      {
+        isPublished ? (
+          <span class="badge badge-ready">
+            <span data-i18n="ru">Доступно</span>
+            <span data-i18n="en">Available</span>
+          </span>
+        ) : (
+          <span class="badge badge-alpha">
+            <span data-i18n="ru">Готовится к публикации</span>
+            <span data-i18n="en">Preparing for release</span>
+          </span>
+        )
+      }
+    </div>
+
+    <h1>
+      <span data-i18n="ru">Скачать {siteConfig.launcherName}</span>
+      <span data-i18n="en">Download {siteConfig.launcherName}</span>
+    </h1>
+    <p class="muted">
+      <span data-i18n="ru">
+        Устанавливайте и обновляйте все игры и приложения {siteConfig.brandName} в одном месте через{' '}
+        <strong>{siteConfig.launcherName}</strong>.
+      </span>
+      <span data-i18n="en">
+        Install and update all {siteConfig.brandName} games and apps in one place with{' '}
+        <strong>{siteConfig.launcherName}</strong>.
+      </span>
+    </p>
+
+    {
+      !isPublished && (
+        <div class="notice">
+          <span data-i18n="ru">
+            Сборка <code>{latestLauncher?.version}</code> (Windows x64) готовится к публикации —
+            прямая кнопка скачивания активируется сразу после загрузки архива в GitHub Releases.
+          </span>
+          <span data-i18n="en">
+            Build <code>{latestLauncher?.version}</code> (Windows x64) is being prepared for
+            release — direct download will activate as soon as the archive is uploaded to GitHub
+            Releases.
+          </span>
+        </div>
+      )
+    }
+
+    <div class="actions">
+      {
+        isPublished && primaryArtifact ? (
+          <a class="btn btn-primary btn-lg" href={primaryArtifact.url} rel="noopener noreferrer">
+            <span data-i18n="ru">
+              Скачать {siteConfig.launcherName} ({latestLauncher.version})
+            </span>
+            <span data-i18n="en">
+              Download {siteConfig.launcherName} ({latestLauncher.version})
+            </span>
+          </a>
+        ) : (
+          <span class="btn btn-primary btn-lg btn-disabled" aria-disabled="true">
+            <span data-i18n="ru">
+              Скачать {siteConfig.launcherName} ({latestLauncher?.version ?? 'alpha'}) · Windows x64
+            </span>
+            <span data-i18n="en">
+              Download {siteConfig.launcherName} ({latestLauncher?.version ?? 'alpha'}) · Windows x64
+            </span>
+          </span>
+        )
+      }
+      <a class="btn" href={withBase('/changelogs')}>
+        <span data-i18n="ru">Что нового</span>
+        <span data-i18n="en">Release Notes</span>
+      </a>
+      <a
+        class="btn"
+        href={`https://github.com/${siteConfig.launcherReleasesRepo}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub · SpectraHub-Releases
+      </a>
+    </div>
+  </section>
+
+  <p class="subtle-versions-link">
     <span data-i18n="ru">
-      Все данные формируются из единого источника правды <code>content/</code> и совпадают с
-      манифестами <code>/api/v1/*</code>. Для сборок со статусом «Готовится к публикации» ссылки на
-      скачивание появятся сразу после загрузки пакетов в GitHub Releases.
+      Нужна конкретная версия или ручная установка?{' '}
+      <a href={withBase('/versions')}>Посмотреть все версии →</a>
     </span>
     <span data-i18n="en">
-      All entries are generated from the single source of truth in <code>content/</code> and match
-      the <code>/api/v1/*</code> manifests. Builds marked as “Preparing for release” will expose
-      download links once packages are uploaded to GitHub Releases.
+      Need a specific version or manual installation?{' '}
+      <a href={withBase('/versions')}>View all versions →</a>
     </span>
   </p>
-  <div class="actions" style="margin-top: 0.75rem;">
-    <a
-      class="btn"
-      href={`https://github.com/${siteConfig.launcherReleasesRepo}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span data-i18n="ru">GitHub · SpectraHub-Releases</span>
-      <span data-i18n="en">GitHub · SpectraHub-Releases</span>
-    </a>
-    <a
-      class="btn"
-      href={`https://github.com/${siteConfig.gameReleasesRepo}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span data-i18n="ru">GitHub · VoxelEvolution-Releases</span>
-      <span data-i18n="en">GitHub · VoxelEvolution-Releases</span>
-    </a>
-  </div>
-
-  <h2 class="section-title">
-    <span data-i18n="ru">{siteConfig.launcherName} (Лаунчер)</span>
-    <span data-i18n="en">{siteConfig.launcherName} (Launcher)</span>
-  </h2>
-  <div class="grid-2">
-    {launcherReleases.map((release) => <ReleaseCard release={release} />)}
-  </div>
-
-  <h2 class="section-title">
-    <span data-i18n="ru">VoxelEvolution (Игра)</span>
-    <span data-i18n="en">VoxelEvolution (Game)</span>
-  </h2>
-  <div class="grid-2">
-    {gameReleases.map((release) => <ReleaseCard release={release} />)}
-  </div>
-
-  <h2 class="section-title">
-    <span data-i18n="ru">Требуемые рантаймы</span>
-    <span data-i18n="en">Required Runtimes</span>
-  </h2>
-  <div class="card">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>
-            <span data-i18n="ru">Название</span>
-            <span data-i18n="en">Name</span>
-          </th>
-          <th>
-            <span data-i18n="ru">Версия</span>
-            <span data-i18n="en">Version</span>
-          </th>
-          <th>RID</th>
-          <th>
-            <span data-i18n="ru">Ссылка</span>
-            <span data-i18n="en">Link</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          runtimes.map((rt) => (
-            <tr>
-              <td><code>{rt.id}</code></td>
-              <td>{rt.name}</td>
-              <td><code>{rt.version}</code></td>
-              <td><code>{rt.rid}</code></td>
-              <td>
-                <a href={rt.downloadUrl} rel="noopener noreferrer">
-                  <span data-i18n="ru">Скачать</span>
-                  <span data-i18n="en">Download</span>
-                </a>
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
 </BaseLayout>
