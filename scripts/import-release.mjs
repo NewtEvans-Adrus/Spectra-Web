@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GAME_RELEASES_DIR = path.join(ROOT_DIR, 'content', 'releases', 'game');
 const ALLOWED_CHANNELS = new Set(['alpha', 'beta', 'stable']);
+const EXPECTED_ASSET_PACK_IDS = ['assets-data', 'assets-textures', 'assets-audio'];
 
 function printUsage() {
   console.error(
@@ -76,8 +77,9 @@ function normalizePack(pack, fallbackTag, fallbackId) {
     sha256: pack.sha256.trim().toLowerCase(),
   };
 
-  if (pack.id || fallbackId) {
-    normalized.id = String(pack.id ?? fallbackId);
+  const resolvedId = pack.id ?? pack.packId ?? fallbackId;
+  if (resolvedId) {
+    normalized.id = String(resolvedId);
   }
   if (pack.rid) {
     normalized.rid = String(pack.rid);
@@ -141,8 +143,19 @@ async function main() {
     throw new Error('Input JSON must define a non-empty "assetPacks" array.');
   }
   const assetPacks = raw.assetPacks.map((pack, idx) =>
-    normalizePack(pack, tag, pack.id || `assets-${idx + 1}`)
+    normalizePack(
+      pack,
+      tag,
+      pack.id || pack.packId || EXPECTED_ASSET_PACK_IDS[idx] || `assets-${idx + 1}`
+    )
   );
+  const foundPackIds = new Set(assetPacks.map((pack) => pack.id));
+  const missingStandardPacks = EXPECTED_ASSET_PACK_IDS.filter((id) => !foundPackIds.has(id));
+  if (missingStandardPacks.length > 0) {
+    console.warn(
+      `[import-release] Notice: standard asset pack(s) not present: ${missingStandardPacks.join(', ')}`
+    );
+  }
 
   const assetIndex = raw.assetIndex
     ? (() => {

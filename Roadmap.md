@@ -13,10 +13,16 @@
 - [x] GitHub Actions автодеплой на GitHub Pages (`https://newtevans-adrus.github.io/Spectra-Web`).
 
 ## Фаза 2 — Spectra Account и облако на Neon `[ ]`
-- [ ] Подключение **Neon PostgreSQL** для профилей игроков, телеметрии и сохранений.
-- [ ] Интеграция **Managed Better Auth** (регистрация, вход, сессии, OAuth для веб-портала и **SpectraHub**).
-- [ ] Подключение **Object Storage** для аватаров, миров, пресетов и пользовательских ассетов.
-- [ ] Единый профиль **Spectra Account** и синхронизация настроек между лаунчером и сайтом.
+### Фаза 2.1 — Схема БД Neon, клиент Better Auth, `/account` и callback для SpectraHub (`v0.2.0.0.0.0`) `[x]`
+- [x] Выравнивание пака ассетов `assets-data` (`VoxelEvolution-v0.4.6.1.8.0-alpha-assets-data.zip`) с `Tools/PackageRelease.ps1` и проверка `scripts/import-release.mjs`.
+- [x] Идемпотентная SQL-миграция `database/migrations/001_spectra_schema.sql` для Neon PostgreSQL (`spectra_profiles`, `spectra_cloud_settings`, `spectra_cloud_blueprints`, `spectra_cloud_avatars`).
+- [x] Шаблон `.env.example`, проброс `PUBLIC_NEON_AUTH_URL` / `PUBLIC_NEON_API_URL` в GitHub Actions и памятка `Docs/NEON_SETUP.md`.
+- [x] Клиентский модуль `src/lib/neon-auth.ts`, рабочий интерфейс `/account` (Вход / Регистрация / Личный кабинет) и защищённая страница `/auth/launcher-callback` для входа из **SpectraHub**.
+
+### Фаза 2.2 — Привязка живого Neon Auth URL + Neon Functions API для облачных данных `[ ]`
+- [ ] Привязка живого `PUBLIC_NEON_AUTH_URL` и проверка сквозной авторизации на GitHub Pages и в **SpectraHub**.
+- [ ] Реализация и подключение **Neon Functions API** (`PUBLIC_NEON_API_URL`) для чтения/записи `spectra_cloud_settings`, `spectra_cloud_blueprints` и `spectra_cloud_avatars`.
+- [ ] Подключение **Neon Object Storage** для загрузки и обмена чертежами `.vestruct` и аватарами `.veavatar` (лимит 2 МБ).
 
 ## Фаза 3 — Сквозная публикация релизов и интеграция со SpectraHub `[ ]`
 - [ ] Автоматический CI-пайплайн публикации релизов из `VoxelEvolution` в `VoxelEvolution-Releases` и из `SpectraHub` в `SpectraHub-Releases`.

@@ -36,6 +36,9 @@ jobs:
         run: npm run check:limits
 
       - name: Build static site and verify /api/v1/*
+        env:
+          PUBLIC_NEON_AUTH_URL: ${{ vars.PUBLIC_NEON_AUTH_URL }}
+          PUBLIC_NEON_API_URL: ${{ vars.PUBLIC_NEON_API_URL }}
         run: npm run build
 
       - name: Configure GitHub Pages

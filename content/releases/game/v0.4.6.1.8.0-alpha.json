@@ -25,9 +25,9 @@
   },
   "assetPacks": [
     {
-      "id": "assets-core",
+      "id": "assets-data",
       "releaseTag": "v0.4.6.1.8.0-alpha",
-      "fileName": "VoxelEvolution-0.4.6.1.8.0-alpha-assets-core.zip",
+      "fileName": "VoxelEvolution-v0.4.6.1.8.0-alpha-assets-data.zip",
       "size": 0,
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
     },

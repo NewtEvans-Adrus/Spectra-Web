@@ -1,33 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/account.css';
 import { siteConfig, withBase } from '../lib/site-config';
+import { getNeonConfig } from '../lib/neon-auth';
+
+const neonConfig = getNeonConfig();
 ---
 
 <BaseLayout
   titleRu="Spectra Account"
   titleEn="Spectra Account"
-  description="Spectra Account — единый аккаунт экосистемы Spectra (Фаза 2: Neon Managed Better Auth и облачная синхронизация)."
+  description="Spectra Account — единый аккаунт экосистемы Spectra на базе Neon Managed Better Auth."
   currentPath="/account"
 >
   <section class="hero">
     <div class="badge-row">
       <span class="badge badge-alpha">
-        <span data-i18n="ru">Фаза 2 · В разработке</span>
-        <span data-i18n="en">Phase 2 · Planned</span>
+        <span data-i18n="ru">Фаза 2.1 · Spectra Account</span>
+        <span data-i18n="en">Phase 2.1 · Spectra Account</span>
       </span>
       <span class="badge badge-runtime">Neon Managed Better Auth</span>
     </div>
     <h1>Spectra Account</h1>
     <p>
       <span data-i18n="ru">
-        В Фазе 2 здесь появится единый профиль экосистемы <strong>{siteConfig.brandName}</strong> на
-        базе Neon PostgreSQL и Managed Better Auth с опциональной облачной синхронизацией для{' '}
-        <em>VoxelEvolution</em> и <strong>{siteConfig.launcherName}</strong>.
+        Единый профиль экосистемы <strong>{siteConfig.brandName}</strong> на базе Neon PostgreSQL и
+        Managed Better Auth для веб-портала, <em>VoxelEvolution</em> и лаунчера{' '}
+        <strong>{siteConfig.launcherName}</strong>.
       </span>
       <span data-i18n="en">
-        Phase 2 will introduce a unified <strong>{siteConfig.brandName}</strong> ecosystem profile
-        powered by Neon PostgreSQL and Managed Better Auth with optional cloud sync for{' '}
-        <em>VoxelEvolution</em> and <strong>{siteConfig.launcherName}</strong>.
+        Unified <strong>{siteConfig.brandName}</strong> ecosystem profile powered by Neon PostgreSQL
+        and Managed Better Auth for the web portal, <em>VoxelEvolution</em>, and{' '}
+        <strong>{siteConfig.launcherName}</strong>.
       </span>
     </p>
   </section>
@@ -45,53 +49,342 @@ import { siteConfig, withBase } from '../lib/site-config';
     </span>
   </div>
 
-  <div class="grid-2">
+  {
+    !neonConfig.isAuthConfigured && (
+      <div class="auth-status-banner" data-state="pending" role="status">
+        <div>
+          <strong data-i18n="ru">Подключение Neon Auth: ожидается URL</strong>
+          <strong data-i18n="en">Neon Auth Connection: URL Pending</strong>
+          <p class="muted" style="margin: 0.3rem 0 0;">
+            <span data-i18n="ru">
+              Переменная <code>PUBLIC_NEON_AUTH_URL</code> ещё не задана. Интерфейс доступен для
+              просмотра, но отправка форм заработает после привязки эндпоинта Neon Managed Better
+              Auth.
+            </span>
+            <span data-i18n="en">
+              <code>PUBLIC_NEON_AUTH_URL</code> is not set yet. Forms are visible for preview, and
+              sign-in will activate once the Neon Managed Better Auth endpoint is linked.
+            </span>
+          </p>
+        </div>
+        <span class="badge badge-alpha">
+          <span data-i18n="ru">Ожидание конфигурации</span>
+          <span data-i18n="en">Awaiting Config</span>
+        </span>
+      </div>
+    )
+  }
+
+  <div id="account-auth-view" class="grid-2">
     <div class="card card-accent">
+      <div class="auth-tabs" role="tablist" aria-label="Account authentication mode">
+        <button
+          type="button"
+          class="auth-tab"
+          role="tab"
+          id="tab-signin"
+          aria-selected="true"
+          aria-controls="panel-signin"
+        >
+          <span data-i18n="ru">Вход</span>
+          <span data-i18n="en">Sign In</span>
+        </button>
+        <button
+          type="button"
+          class="auth-tab"
+          role="tab"
+          id="tab-signup"
+          aria-selected="false"
+          aria-controls="panel-signup"
+        >
+          <span data-i18n="ru">Регистрация</span>
+          <span data-i18n="en">Sign Up</span>
+        </button>
+      </div>
+
+      <form id="panel-signin" class="auth-form" role="tabpanel" aria-labelledby="tab-signin">
+        <div class="auth-field">
+          <label for="signin-email">Email</label>
+          <input
+            id="signin-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="player@example.com"
+          />
+        </div>
+        <div class="auth-field">
+          <label for="signin-password">
+            <span data-i18n="ru">Пароль</span>
+            <span data-i18n="en">Password</span>
+          </label>
+          <input
+            id="signin-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            required
+            placeholder="••••••••"
+          />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btn-signin-submit">
+            <span data-i18n="ru">Войти в Spectra Account</span>
+            <span data-i18n="en">Sign in to Spectra Account</span>
+          </button>
+        </div>
+      </form>
+
+      <form
+        id="panel-signup"
+        class="auth-form is-hidden"
+        role="tabpanel"
+        aria-labelledby="tab-signup"
+      >
+        <div class="auth-field">
+          <label for="signup-name">
+            <span data-i18n="ru">Имя профиля</span>
+            <span data-i18n="en">Display Name</span>
+          </label>
+          <input
+            id="signup-name"
+            name="name"
+            type="text"
+            autocomplete="nickname"
+            minlength="2"
+            maxlength="48"
+            required
+            placeholder="VoxelExplorer"
+          />
+        </div>
+        <div class="auth-field">
+          <label for="signup-email">Email</label>
+          <input
+            id="signup-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="player@example.com"
+          />
+        </div>
+        <div class="auth-field">
+          <label for="signup-password">
+            <span data-i18n="ru">Пароль (от 8 символов)</span>
+            <span data-i18n="en">Password (min 8 characters)</span>
+          </label>
+          <input
+            id="signup-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+            placeholder="••••••••"
+          />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btn-signup-submit">
+            <span data-i18n="ru">Создать Spectra Account</span>
+            <span data-i18n="en">Create Spectra Account</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="auth-feedback" class="auth-feedback is-hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
       <h2>
-        <span data-i18n="ru">Вход и регистрация (скоро)</span>
-        <span data-i18n="en">Sign In &amp; Sign Up (Coming Soon)</span>
+        <span data-i18n="ru">Возможности облачного профиля</span>
+        <span data-i18n="en">Cloud Profile Capabilities</span>
       </h2>
-      <p class="muted">
-        <span data-i18n="ru">
-          Аутентификация через <strong>Neon Managed Better Auth</strong> (email + OAuth) и единая
-          сессия между веб-порталом и лаунчером.
-        </span>
-        <span data-i18n="en">
-          Authentication via <strong>Neon Managed Better Auth</strong> (email + OAuth) with seamless
-          session handoff between the web portal and launcher.
-        </span>
-      </p>
+      <ul class="muted" style="padding-left: 1.2rem; margin: 0 0 1rem;">
+        <li>
+          <span data-i18n="ru">
+            Облачные настройки игры и лаунчера (<code>spectra_cloud_settings</code>).
+          </span>
+          <span data-i18n="en">
+            Cloud-synced game and launcher settings (<code>spectra_cloud_settings</code>).
+          </span>
+        </li>
+        <li>
+          <span data-i18n="ru">
+            Хранение и обмен чертежами <code>.vestruct</code> в Object Storage (до 2 МБ).
+          </span>
+          <span data-i18n="en">
+            Storage and sharing of <code>.vestruct</code> blueprints in Object Storage (up to 2 MB).
+          </span>
+        </li>
+        <li>
+          <span data-i18n="ru">
+            Синхронизация аватаров <code>.veavatar</code> между устройствами (до 2 МБ).
+          </span>
+          <span data-i18n="en">
+            Syncing <code>.veavatar</code> avatars across devices (up to 2 MB).
+          </span>
+        </li>
+        <li>
+          <span data-i18n="ru">
+            Безопасный вход в <strong>{siteConfig.launcherName}</strong> через локальный callback на{' '}
+            <code>127.0.0.1</code>.
+          </span>
+          <span data-i18n="en">
+            Secure sign-in for <strong>{siteConfig.launcherName}</strong> via local{' '}
+            <code>127.0.0.1</code> callback.
+          </span>
+        </li>
+      </ul>
       <div class="actions">
-        <span class="btn btn-primary btn-disabled">
-          <span data-i18n="ru">Войти через Neon Auth</span>
-          <span data-i18n="en">Sign in with Neon Auth</span>
-        </span>
         <a class="btn" href={withBase('/downloads')}>
           <span data-i18n="ru">К загрузкам</span>
           <span data-i18n="en">Go to Downloads</span>
         </a>
       </div>
     </div>
+  </div>
+
+  <section id="account-dashboard-view" class="is-hidden" aria-live="polite">
+    <div class="card card-accent" style="margin-bottom: 1.25rem;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <div>
+          <h2 style="margin: 0;">
+            <span data-i18n="ru">Личный кабинет Spectra</span>
+            <span data-i18n="en">Spectra Account Dashboard</span>
+          </h2>
+          <p class="muted" style="margin: 0.25rem 0 0;">
+            <span data-i18n="ru">Активная сессия Neon Managed Better Auth</span>
+            <span data-i18n="en">Active Neon Managed Better Auth session</span>
+          </p>
+        </div>
+        <div class="actions" style="margin: 0;">
+          <a id="btn-return-launcher" class="btn btn-primary is-hidden" href="#">
+            <span data-i18n="ru">Вернуться к входу в SpectraHub</span>
+            <span data-i18n="en">Return to SpectraHub Sign-In</span>
+          </a>
+          <button type="button" class="btn" id="btn-signout">
+            <span data-i18n="ru">Выйти</span>
+            <span data-i18n="en">Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-meta">
+        <div class="profile-meta-item">
+          <span class="profile-meta-label">
+            <span data-i18n="ru">Имя профиля</span>
+            <span data-i18n="en">Display Name</span>
+          </span>
+          <span class="profile-meta-value" id="profile-name">—</span>
+        </div>
+        <div class="profile-meta-item">
+          <span class="profile-meta-label">Email</span>
+          <span class="profile-meta-value" id="profile-email">—</span>
+        </div>
+        <div class="profile-meta-item">
+          <span class="profile-meta-label">User ID</span>
+          <span class="profile-meta-value" id="profile-id">—</span>
+        </div>
+      </div>
+
+      <div id="dashboard-feedback" class="auth-feedback is-hidden" role="status"></div>
+    </div>
 
     <div class="card">
       <h2>
-        <span data-i18n="ru">Что даст облачный профиль</span>
-        <span data-i18n="en">Planned Cloud Features</span>
+        <span data-i18n="ru">Статус облачных данных</span>
+        <span data-i18n="en">Cloud Sync Status</span>
       </h2>
-      <ul class="muted" style="padding-left: 1.2rem; margin: 0;">
-        <li>
-          <span data-i18n="ru">Облачные настройки игры и профили управления.</span>
-          <span data-i18n="en">Cloud-synced game settings and control profiles.</span>
-        </li>
-        <li>
-          <span data-i18n="ru">Хранение и обмен чертежами <code>.vestruct</code> в Object Storage.</span>
-          <span data-i18n="en">Storage and sharing of <code>.vestruct</code> blueprints in Object Storage.</span>
-        </li>
-        <li>
-          <span data-i18n="ru">Синхронизация аватаров <code>.veavatar</code> между устройствами.</span>
-          <span data-i18n="en">Syncing <code>.veavatar</code> avatars across devices.</span>
-        </li>
-      </ul>
+      <div class="cloud-status-list">
+        <div class="cloud-status-item">
+          <div>
+            <strong>
+              <span data-i18n="ru">Облачные настройки</span>
+              <span data-i18n="en">Cloud Settings</span>
+            </strong>
+            <div class="muted" style="font-size: 0.88rem;">
+              <code>spectra_cloud_settings</code> (VoxelEvolution · SpectraHub)
+            </div>
+          </div>
+          <span class="badge badge-runtime">
+            {
+              neonConfig.isApiConfigured ? (
+                <>
+                  <span data-i18n="ru">API подключён</span>
+                  <span data-i18n="en">API Connected</span>
+                </>
+              ) : (
+                <>
+                  <span data-i18n="ru">Ожидает Neon API (Фаза 2.2)</span>
+                  <span data-i18n="en">Awaiting Neon API (Phase 2.2)</span>
+                </>
+              )
+            }
+          </span>
+        </div>
+
+        <div class="cloud-status-item">
+          <div>
+            <strong>
+              <span data-i18n="ru">Чертежи .vestruct</span>
+              <span data-i18n="en">.vestruct Blueprints</span>
+            </strong>
+            <div class="muted" style="font-size: 0.88rem;">
+              <code>spectra_cloud_blueprints</code> · max 2 MB
+            </div>
+          </div>
+          <span class="badge badge-runtime">
+            {
+              neonConfig.isApiConfigured ? (
+                <>
+                  <span data-i18n="ru">Готово к синхронизации</span>
+                  <span data-i18n="en">Ready to Sync</span>
+                </>
+              ) : (
+                <>
+                  <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
+                  <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
+                </>
+              )
+            }
+          </span>
+        </div>
+
+        <div class="cloud-status-item">
+          <div>
+            <strong>
+              <span data-i18n="ru">Аватар .veavatar</span>
+              <span data-i18n="en">.veavatar Avatar</span>
+            </strong>
+            <div class="muted" style="font-size: 0.88rem;">
+              <code>spectra_cloud_avatars</code> · max 2 MB
+            </div>
+          </div>
+          <span class="badge badge-runtime">
+            {
+              neonConfig.isApiConfigured ? (
+                <>
+                  <span data-i18n="ru">Готово к синхронизации</span>
+                  <span data-i18n="en">Ready to Sync</span>
+                </>
+              ) : (
+                <>
+                  <span data-i18n="ru">Схема БД готова (Фаза 2.2)</span>
+                  <span data-i18n="en">DB Schema Ready (Phase 2.2)</span>
+                </>
+              )
+            }
+          </span>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import { initAccountPage } from '../lib/account-client';
+
+  initAccountPage();
+</script>
