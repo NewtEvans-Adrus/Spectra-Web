@@ -38,19 +38,6 @@ const neonConfig = getNeonConfig();
     </p>
   </section>
 
-  <div class="notice">
-    <strong data-i18n="ru">Оффлайн-режим всегда первичен:</strong>
-    <strong data-i18n="en">Offline-first guarantee:</strong>{' '}
-    <span data-i18n="ru">
-      игра <strong>VoxelEvolution</strong> и лаунчер <strong>{siteConfig.launcherName}</strong>
-      всегда полностью работают без аккаунта, регистрации и подключения к интернету.
-    </span>
-    <span data-i18n="en">
-      both <strong>VoxelEvolution</strong> and <strong>{siteConfig.launcherName}</strong> always work
-      fully offline without an account or sign-in.
-    </span>
-  </div>
-
   {
     !neonConfig.isAuthConfigured && (
       <div class="auth-status-banner" data-state="pending" role="status">
@@ -281,41 +268,33 @@ const neonConfig = getNeonConfig();
     <div class="card">
       <h2>
         <span data-i18n="ru">Возможности облачного профиля</span>
-        <span data-i18n="en">Cloud Profile Capabilities</span>
+        <span data-i18n="en">Cloud Profile Features</span>
       </h2>
       <ul class="muted" style="padding-left: 1.2rem; margin: 0 0 1rem;">
         <li>
           <span data-i18n="ru">
-            Облачные настройки игры и лаунчера (<code>spectra_cloud_settings</code>).
+            Единый аккаунт для портала <strong>{siteConfig.brandName}</strong> и лаунчера{' '}
+            <strong>{siteConfig.launcherName}</strong>.
           </span>
           <span data-i18n="en">
-            Cloud-synced game and launcher settings (<code>spectra_cloud_settings</code>).
+            Unified account for the <strong>{siteConfig.brandName}</strong> portal and{' '}
+            <strong>{siteConfig.launcherName}</strong> launcher.
           </span>
         </li>
         <li>
           <span data-i18n="ru">
-            Хранение и обмен чертежами <code>.vestruct</code> в Object Storage (до 2 МБ).
+            Облачная синхронизация настроек игры и лаунчера (в разработке).
           </span>
           <span data-i18n="en">
-            Storage and sharing of <code>.vestruct</code> blueprints in Object Storage (up to 2 MB).
+            Cloud synchronization of game and launcher settings (in development).
           </span>
         </li>
         <li>
           <span data-i18n="ru">
-            Синхронизация аватаров <code>.veavatar</code> между устройствами (до 2 МБ).
+            Безопасный вход в лаунчер <strong>{siteConfig.launcherName}</strong> в один клик.
           </span>
           <span data-i18n="en">
-            Syncing <code>.veavatar</code> avatars across devices (up to 2 MB).
-          </span>
-        </li>
-        <li>
-          <span data-i18n="ru">
-            Безопасный вход в <strong>{siteConfig.launcherName}</strong> через локальный callback на{' '}
-            <code>127.0.0.1</code>.
-          </span>
-          <span data-i18n="en">
-            Secure sign-in for <strong>{siteConfig.launcherName}</strong> via local{' '}
-            <code>127.0.0.1</code> callback.
+            Secure one-click sign-in to the <strong>{siteConfig.launcherName}</strong> launcher.
           </span>
         </li>
       </ul>
