@@ -17,6 +17,9 @@ export interface RuntimeDescriptor {
   majorMinor: string;
   version: string;
   rid: string;
+  releaseTag?: string;
+  fileName?: string;
+  archiveFormat?: string;
   downloadUrl: string;
   sha256: string;
   sizeBytes: number;
@@ -78,15 +81,17 @@ function sortReleasesDesc(a: ReleaseDescriptor, b: ReleaseDescriptor): number {
 
 function normalizePack(
   raw: Partial<PackDescriptor> & { fileName: string; sha256: string; sizeBytes?: number },
-  defaultTag: string
+  defaultTag: string,
+  releasesDownloadBase: string
 ): PackDescriptor {
   const releaseTag = raw.releaseTag || defaultTag;
+  const base = releasesDownloadBase.replace(/\/$/, '');
   return {
     id: raw.id,
     rid: raw.rid,
     releaseTag,
     fileName: raw.fileName,
-    url: raw.url || `${siteConfig.releasesDownloadBase}/${releaseTag}/${raw.fileName}`,
+    url: raw.url || `${base}/${releaseTag}/${raw.fileName}`,
     size: Number(raw.size ?? raw.sizeBytes ?? 0),
     sha256: raw.sha256,
     entryPoint: raw.entryPoint ?? null,
@@ -95,10 +100,20 @@ function normalizePack(
 
 export function getRuntimes(): RuntimeDescriptor[] {
   const dir = path.join(CONTENT_DIR, 'runtimes');
+  const launcherBase = siteConfig.launcherReleasesDownloadBase.replace(/\/$/, '');
   return readdirSync(dir)
     .filter((file: string) => file.endsWith('.json'))
     .sort()
-    .map((file: string) => readJson<RuntimeDescriptor>(path.join(dir, file)));
+    .map((file: string) => {
+      const raw = readJson<Partial<RuntimeDescriptor> & { id: string }>(path.join(dir, file));
+      const downloadUrl =
+        raw.downloadUrl ||
+        (raw.releaseTag && raw.fileName ? `${launcherBase}/${raw.releaseTag}/${raw.fileName}` : '');
+      return {
+        ...(raw as RuntimeDescriptor),
+        downloadUrl,
+      };
+    });
 }
 
 export function getReleases(product: ProductKind): ReleaseDescriptor[] {
@@ -129,14 +144,19 @@ export function getReleases(product: ProductKind): ReleaseDescriptor[] {
       const ruMd = readFileSync(path.join(dir, `${raw.tag}.ru.md`), 'utf8');
       const enMd = readFileSync(path.join(dir, `${raw.tag}.en.md`), 'utf8');
 
-      const binPack = raw.binPack ? normalizePack(raw.binPack, raw.tag) : undefined;
+      const downloadBase =
+        product === 'game'
+          ? siteConfig.gameReleasesDownloadBase
+          : siteConfig.launcherReleasesDownloadBase;
+
+      const binPack = raw.binPack ? normalizePack(raw.binPack, raw.tag, downloadBase) : undefined;
       const assetPacks = raw.assetPacks
-        ? raw.assetPacks.map((p) => normalizePack(p, raw.tag))
+        ? raw.assetPacks.map((p) => normalizePack(p, raw.tag, downloadBase))
         : undefined;
-      const assetIndex = raw.assetIndex ? normalizePack(raw.assetIndex, raw.tag) : null;
+      const assetIndex = raw.assetIndex ? normalizePack(raw.assetIndex, raw.tag, downloadBase) : null;
 
       const artifacts: PackDescriptor[] = raw.artifacts
-        ? raw.artifacts.map((a) => normalizePack(a, raw.tag))
+        ? raw.artifacts.map((a) => normalizePack(a, raw.tag, downloadBase))
         : [
             ...(binPack ? [binPack] : []),
             ...(assetPacks ?? []),

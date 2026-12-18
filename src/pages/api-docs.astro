@@ -12,14 +12,14 @@ const endpoints = [
   {
     path: 'launcher-manifest.json',
     href: apiUrl('launcher-manifest.json'),
-    descRu: 'Манифест релизов VoxelEvolutionLauncher для самообновления.',
-    descEn: 'VoxelEvolutionLauncher release manifest for self-updates.',
+    descRu: 'Манифест релизов SpectraHub для самообновления (репозиторий SpectraHub-Releases).',
+    descEn: 'SpectraHub launcher release manifest for self-updates (SpectraHub-Releases repository).',
   },
   {
     path: 'runtimes.json',
     href: apiUrl('runtimes.json'),
-    descRu: 'Каталог требуемых рантаймов (например, dotnet-10.0-win-x64).',
-    descEn: 'Catalog of required runtimes (e.g. dotnet-10.0-win-x64).',
+    descRu: 'Каталог требуемых рантаймов из SpectraHub-Releases (например, dotnet-10.0-win-x64).',
+    descEn: 'Catalog of required runtimes from SpectraHub-Releases (e.g. dotnet-10.0-win-x64).',
   },
   {
     path: 'changelogs/index.json',
@@ -33,17 +33,17 @@ const endpoints = [
 <BaseLayout
   titleRu="Static API v1"
   titleEn="Static API v1"
-  description="Контракт статического API /api/v1/* для VoxelEvolutionLauncher."
+  description="Контракт статического API /api/v1/* платформы Spectra для SpectraHub."
   currentPath="/api-docs"
 >
   <h1>Static API <code>/api/{siteConfig.apiVersion}/*</code></h1>
   <p class="muted">
     <span data-i18n="ru">
-      Базовый адрес для <strong>VoxelEvolutionLauncher</strong> вычисляется из
+      Базовый адрес для <strong>{siteConfig.launcherName}</strong> вычисляется из
       <code>site.config.json</code>:
     </span>
     <span data-i18n="en">
-      The base URL consumed by <strong>VoxelEvolutionLauncher</strong> is derived from{' '}
+      The base URL consumed by <strong>{siteConfig.launcherName}</strong> is derived from{' '}
       <code>site.config.json</code>:
     </span>
   </p>

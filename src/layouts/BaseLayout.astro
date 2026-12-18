@@ -33,10 +33,10 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <title>{titleRu} — {siteConfig.brand.name}</title>
-    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brand.name }}>
+    <title>{titleRu} — {siteConfig.brandName}</title>
+    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brandName }}>
       (() => {
-        const stored = localStorage.getItem('ve_lang');
+        const stored = localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang');
         const lang = stored === 'en' ? 'en' : 'ru';
         document.documentElement.dataset.lang = lang;
         document.documentElement.lang = lang;
@@ -49,7 +49,7 @@ const navItems = [
       <div class="container header-inner">
         <a class="brand" href={withBase('/')}>
           <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
-          <span>{siteConfig.brand.name}</span>
+          <span>{siteConfig.brandName}</span>
         </a>
         <div class="header-right">
           <nav aria-label="Primary navigation">
@@ -89,7 +89,7 @@ const navItems = [
     <footer class="site-footer">
       <div class="container footer-inner">
         <span>
-          {siteConfig.brand.name} ·{' '}
+          {siteConfig.brandName} ·{' '}
           <span data-i18n="ru">{siteConfig.brand.taglineRu}</span>
           <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
         </span>
@@ -100,15 +100,12 @@ const navItems = [
           {' · '}
           <a href={withBase('/api-docs')}>API v1</a>
           {' · '}
-          <a href={withBase('/account')}>
-            <span data-i18n="ru">Аккаунт</span>
-            <span data-i18n="en">Account</span>
-          </a>
+          <a href={withBase('/account')}>Spectra Account</a>
         </span>
       </div>
     </footer>
 
-    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brand.name }}>
+    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brandName }}>
       (() => {
         const buttons = document.querySelectorAll('[data-set-lang]');
         function applyLang(lang) {
@@ -116,7 +113,7 @@ const navItems = [
           document.documentElement.dataset.lang = safe;
           document.documentElement.lang = safe;
           document.title = `${safe === 'en' ? titleEn : titleRu} — ${brandName}`;
-          localStorage.setItem('ve_lang', safe);
+          localStorage.setItem('spectra_lang', safe);
           buttons.forEach((btn) => {
             btn.setAttribute('aria-pressed', btn.getAttribute('data-set-lang') === safe ? 'true' : 'false');
           });

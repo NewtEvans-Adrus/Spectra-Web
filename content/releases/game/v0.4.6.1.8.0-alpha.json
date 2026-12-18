@@ -11,8 +11,8 @@
     "en": "VoxelEvolution 0.4.6.1.8.0-alpha"
   },
   "summary": {
-    "ru": "Альфа-сборка VoxelEvolution с модульными паками бинарников и ассетов для VoxelEvolutionLauncher.",
-    "en": "Alpha build of VoxelEvolution with modular binary and asset packs for VoxelEvolutionLauncher."
+    "ru": "Альфа-сборка VoxelEvolution с модульными паками бинарников и ассетов для SpectraHub.",
+    "en": "Alpha build of VoxelEvolution with modular binary and asset packs for SpectraHub."
   },
   "binPack": {
     "id": "bin-win-x64",

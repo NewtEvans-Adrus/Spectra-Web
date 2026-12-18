@@ -53,10 +53,11 @@ function resolvePack(pack, defaultTag, releasesDownloadBase, label) {
   };
 }
 
-async function loadRuntimes() {
+async function loadRuntimes(siteConfig) {
   const dir = path.join(CONTENT_DIR, 'runtimes');
   const entries = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
   const runtimes = [];
+  const launcherDownloadBase = siteConfig.launcherReleasesDownloadBase.replace(/\/$/, '');
 
   for (const file of entries) {
     const data = await readJson(path.join(dir, file));
@@ -64,8 +65,24 @@ async function loadRuntimes() {
     assertString(data.name, `runtimes/${file}.name`);
     assertString(data.version, `runtimes/${file}.version`);
     assertString(data.rid, `runtimes/${file}.rid`);
-    assertString(data.downloadUrl, `runtimes/${file}.downloadUrl`);
-    runtimes.push(data);
+
+    const releaseTag =
+      typeof data.releaseTag === 'string' && data.releaseTag.trim()
+        ? data.releaseTag.trim()
+        : null;
+    const fileName =
+      typeof data.fileName === 'string' && data.fileName.trim() ? data.fileName.trim() : null;
+    const downloadUrl =
+      data.downloadUrl ||
+      (releaseTag && fileName ? `${launcherDownloadBase}/${releaseTag}/${fileName}` : '');
+
+    assertString(downloadUrl, `runtimes/${file}.downloadUrl`);
+    runtimes.push({
+      ...data,
+      ...(releaseTag ? { releaseTag } : {}),
+      ...(fileName ? { fileName } : {}),
+      downloadUrl,
+    });
   }
 
   return runtimes;
@@ -119,6 +136,7 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
     };
 
     if (product === 'game') {
+      const gameDownloadBase = siteConfig.gameReleasesDownloadBase.replace(/\/$/, '');
       if (!source.binPack) {
         throw new Error(`Game release ${file} must define "binPack"`);
       }
@@ -130,14 +148,14 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
       entry.binPack = resolvePack(
         source.binPack,
         source.tag,
-        siteConfig.releasesDownloadBase,
+        gameDownloadBase,
         `game/${file}.binPack`
       );
       entry.assetPacks = source.assetPacks.map((pack, idx) =>
         resolvePack(
           pack,
           source.tag,
-          siteConfig.releasesDownloadBase,
+          gameDownloadBase,
           `game/${file}.assetPacks[${idx}]`
         )
       );
@@ -145,11 +163,12 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
         ? resolvePack(
             source.assetIndex,
             source.tag,
-            siteConfig.releasesDownloadBase,
+            gameDownloadBase,
             `game/${file}.assetIndex`
           )
         : null;
     } else {
+      const launcherDownloadBase = siteConfig.launcherReleasesDownloadBase.replace(/\/$/, '');
       if (!Array.isArray(source.artifacts) || source.artifacts.length === 0) {
         throw new Error(`Launcher release ${file} must define at least one artifact`);
       }
@@ -169,7 +188,7 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
           fileName: artifact.fileName,
           url:
             artifact.url ||
-            `${siteConfig.releasesDownloadBase}/${releaseTag}/${artifact.fileName}`,
+            `${launcherDownloadBase}/${releaseTag}/${artifact.fileName}`,
           sha256: artifact.sha256,
           size,
           sizeBytes: size,
@@ -221,7 +240,7 @@ async function main() {
   await rm(OUTPUT_API_ROOT, { recursive: true, force: true });
   await mkdir(outChangelogsDir, { recursive: true });
 
-  const runtimes = await loadRuntimes();
+  const runtimes = await loadRuntimes(siteConfig);
   const runtimeIds = new Set(runtimes.map((r) => r.id));
 
   const game = await loadProductReleases(
@@ -242,6 +261,7 @@ async function main() {
   await writeJson(path.join(outDir, 'runtimes.json'), {
     schemaVersion: '1.0',
     generatedAtUtc,
+    releasesRepo: siteConfig.launcherReleasesRepo,
     runtimes,
   });
 
@@ -250,7 +270,7 @@ async function main() {
     product: 'game',
     generatedAtUtc,
     apiBaseUrl,
-    releasesRepo: siteConfig.releasesRepo,
+    releasesRepo: siteConfig.gameReleasesRepo,
     channels: game.channels,
     releases: game.releases,
   });
@@ -260,7 +280,7 @@ async function main() {
     product: 'launcher',
     generatedAtUtc,
     apiBaseUrl,
-    releasesRepo: siteConfig.releasesRepo,
+    releasesRepo: siteConfig.launcherReleasesRepo,
     channels: launcher.channels,
     releases: launcher.releases,
   });

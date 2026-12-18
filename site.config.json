@@ -1,17 +1,22 @@
 {
   "githubOwner": "NewtEvans-Adrus",
-  "webRepo": "VoxelEvolution-Web",
+  "webRepo": "Spectra-Web",
+  "brandName": "Spectra",
+  "launcherName": "SpectraHub",
   "siteOrigin": "https://newtevans-adrus.github.io",
-  "basePath": "/VoxelEvolution-Web",
-  "siteBaseUrl": "https://newtevans-adrus.github.io/VoxelEvolution-Web",
-  "releasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
-  "releasesDownloadBase": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download",
+  "basePath": "/Spectra-Web",
+  "siteBaseUrl": "https://newtevans-adrus.github.io/Spectra-Web",
+  "gameReleasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
+  "gameReleasesDownloadBase": "https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download",
+  "launcherReleasesRepo": "NewtEvans-Adrus/SpectraHub-Releases",
+  "launcherReleasesDownloadBase": "https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download",
   "apiVersion": "v1",
   "defaultLocale": "ru",
   "supportedLocales": ["ru", "en"],
   "brand": {
-    "name": "VoxelEvolution",
-    "taglineRu": "Воксельная эволюционная песочница",
-    "taglineEn": "Voxel Evolution Sandbox"
+    "name": "Spectra",
+    "launcherName": "SpectraHub",
+    "taglineRu": "Инди-платформа и экосистема игр",
+    "taglineEn": "Indie gaming platform and ecosystem"
   }
 }

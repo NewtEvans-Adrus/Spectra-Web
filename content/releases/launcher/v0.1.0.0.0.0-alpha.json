@@ -8,21 +8,21 @@
   "mandatory": false,
   "minSupportedVersion": null,
   "title": {
-    "ru": "VoxelEvolutionLauncher 0.1.0.0.0.0-alpha",
-    "en": "VoxelEvolutionLauncher 0.1.0.0.0.0-alpha"
+    "ru": "SpectraHub 0.1.0.0.0.0-alpha",
+    "en": "SpectraHub 0.1.0.0.0.0-alpha"
   },
   "summary": {
-    "ru": "Первый альфа-релиз официального лаунчера VoxelEvolution с поддержкой статического API /api/v1/*.",
-    "en": "First alpha release of the official VoxelEvolutionLauncher with /api/v1/* static API support."
+    "ru": "Первый альфа-релиз единого лаунчера SpectraHub для экосистемы Spectra с поддержкой статического API /api/v1/*.",
+    "en": "First alpha release of the unified SpectraHub launcher for the Spectra ecosystem with /api/v1/* static API support."
   },
   "artifacts": [
     {
       "rid": "win-x64",
-      "fileName": "VoxelEvolutionLauncher-0.1.0.0.0.0-alpha-win-x64.zip",
+      "fileName": "SpectraHub-0.1.0.0.0.0-alpha-win-x64.zip",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "sizeBytes": 0,
       "archiveFormat": "zip",
-      "entryPoint": "VoxelEvolutionLauncher.exe",
+      "entryPoint": "SpectraHub.exe",
       "placeholder": true
     }
   ]

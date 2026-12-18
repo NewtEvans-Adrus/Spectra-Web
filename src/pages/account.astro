@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { withBase } from '../lib/site-config';
+import { siteConfig, withBase } from '../lib/site-config';
 ---
 
 <BaseLayout
-  titleRu="Аккаунт"
-  titleEn="Account"
-  description="Аккаунт VoxelEvolution (Фаза 2: Neon Managed Better Auth и облачная синхронизация)."
+  titleRu="Spectra Account"
+  titleEn="Spectra Account"
+  description="Spectra Account — единый аккаунт экосистемы Spectra (Фаза 2: Neon Managed Better Auth и облачная синхронизация)."
   currentPath="/account"
 >
   <section class="hero">
@@ -17,18 +17,17 @@ import { withBase } from '../lib/site-config';
       </span>
       <span class="badge badge-runtime">Neon Managed Better Auth</span>
     </div>
-    <h1>
-      <span data-i18n="ru">Аккаунт VoxelEvolution</span>
-      <span data-i18n="en">VoxelEvolution Account</span>
-    </h1>
+    <h1>Spectra Account</h1>
     <p>
       <span data-i18n="ru">
-        В Фазе 2 здесь появится единый профиль игрока на базе Neon PostgreSQL и Managed Better Auth
-        с опциональной облачной синхронизацией.
+        В Фазе 2 здесь появится единый профиль экосистемы <strong>{siteConfig.brandName}</strong> на
+        базе Neon PostgreSQL и Managed Better Auth с опциональной облачной синхронизацией для{' '}
+        <em>VoxelEvolution</em> и <strong>{siteConfig.launcherName}</strong>.
       </span>
       <span data-i18n="en">
-        Phase 2 will introduce an optional unified player profile powered by Neon PostgreSQL and
-        Managed Better Auth with cloud synchronization.
+        Phase 2 will introduce a unified <strong>{siteConfig.brandName}</strong> ecosystem profile
+        powered by Neon PostgreSQL and Managed Better Auth with optional cloud sync for{' '}
+        <em>VoxelEvolution</em> and <strong>{siteConfig.launcherName}</strong>.
       </span>
     </p>
   </section>
@@ -37,11 +36,11 @@ import { withBase } from '../lib/site-config';
     <strong data-i18n="ru">Оффлайн-режим всегда первичен:</strong>
     <strong data-i18n="en">Offline-first guarantee:</strong>{' '}
     <span data-i18n="ru">
-      игра <strong>VoxelEvolution</strong> и лаунчер <strong>VoxelEvolutionLauncher</strong>
+      игра <strong>VoxelEvolution</strong> и лаунчер <strong>{siteConfig.launcherName}</strong>
       всегда полностью работают без аккаунта, регистрации и подключения к интернету.
     </span>
     <span data-i18n="en">
-      both <strong>VoxelEvolution</strong> and <strong>VoxelEvolutionLauncher</strong> always work
+      both <strong>VoxelEvolution</strong> and <strong>{siteConfig.launcherName}</strong> always work
       fully offline without an account or sign-in.
     </span>
   </div>

@@ -12,20 +12,20 @@ const latestLauncher = getReleases('launcher')[0];
   <section class="hero">
     <div class="badge-row">
       <span class="badge badge-alpha">
-        <span data-i18n="ru">Фаза 1 · v0.1.0.0.0.0</span>
-        <span data-i18n="en">Phase 1 · v0.1.0.0.0.0</span>
+        <span data-i18n="ru">Фаза 1 · v0.1.1.0.0.0</span>
+        <span data-i18n="en">Phase 1 · v0.1.1.0.0.0</span>
       </span>
       <span class="badge badge-runtime">Static API /api/v1/*</span>
     </div>
-    <h1>{siteConfig.brand.name}</h1>
+    <h1>{siteConfig.brandName}</h1>
     <p>
       <span data-i18n="ru">
-        {siteConfig.brand.taglineRu}. Официальный портал релизов, документации и статического API
-        для <strong>VoxelEvolutionLauncher</strong>.
+        {siteConfig.brand.taglineRu}. Флагманская игра — <em>VoxelEvolution</em>, единый лаунчер —{' '}
+        <strong>{siteConfig.launcherName}</strong>, единый аккаунт — <strong>Spectra Account</strong>.
       </span>
       <span data-i18n="en">
-        {siteConfig.brand.taglineEn}. Official release portal, documentation, and static API hub for{' '}
-        <strong>VoxelEvolutionLauncher</strong>.
+        {siteConfig.brand.taglineEn}. Flagship game — <em>VoxelEvolution</em>, unified launcher —{' '}
+        <strong>{siteConfig.launcherName}</strong>, unified profile — <strong>Spectra Account</strong>.
       </span>
     </p>
     <div class="actions">
@@ -94,12 +94,12 @@ const latestLauncher = getReleases('launcher')[0];
       </h3>
       <p class="muted">
         <span data-i18n="ru">
-          Автоматическая публикация сборок в <code>{siteConfig.releasesRepo}</code> и импорт через
-          <code>import-release.mjs</code>.
+          Автоматическая публикация сборок в <code>{siteConfig.gameReleasesRepo}</code> и{' '}
+          <code>{siteConfig.launcherReleasesRepo}</code> и импорт через <code>import-release.mjs</code>.
         </span>
         <span data-i18n="en">
-          Automated release publishing to <code>{siteConfig.releasesRepo}</code> and import via{' '}
-          <code>import-release.mjs</code>.
+          Automated release publishing to <code>{siteConfig.gameReleasesRepo}</code> and{' '}
+          <code>{siteConfig.launcherReleasesRepo}</code> with import via <code>import-release.mjs</code>.
         </span>
       </p>
     </div>

@@ -1,15 +1,21 @@
-# VoxelEvolution Static API Contract (`/api/v1/*`)
+# Spectra Static API Contract (`/api/v1/*`)
 
-Документ описывает стабильный JSON/Markdown контракт статического API, публикуемого на GitHub Pages и потребляемого клиентом **VoxelEvolutionLauncher**.
+Документ описывает стабильный JSON/Markdown контракт статического API платформы **Spectra**, публикуемого на GitHub Pages и потребляемого единым лаунчером **SpectraHub**.
 
 Базовый URL берётся из `site.config.json`:
 ```text
 <siteBaseUrl>/api/v1/
 ```
-По умолчанию для `NewtEvans-Adrus/VoxelEvolution-Web`:
+По умолчанию для `NewtEvans-Adrus/Spectra-Web`:
 ```text
-https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
+https://newtevans-adrus.github.io/Spectra-Web/api/v1/
 ```
+
+Источники бинарных релизов разделены по репозиториям:
+- Релизы игры **VoxelEvolution** (`game-manifest.json`): `NewtEvans-Adrus/VoxelEvolution-Releases`
+  `https://github.com/NewtEvans-Adrus/VoxelEvolution-Releases/releases/download/<tag>/<file>`
+- Релизы лаунчера **SpectraHub** (`launcher-manifest.json`) и рантаймы (`runtimes.json`): `NewtEvans-Adrus/SpectraHub-Releases`
+  `https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/<tag>/<file>`
 
 ---
 
@@ -17,9 +23,9 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
 
 | Путь | Тип | Назначение |
 | --- | --- | --- |
-| `/api/v1/game-manifest.json` | `application/json` | Каталог релизов игры `VoxelEvolution` и актуальные версии по каналам |
-| `/api/v1/launcher-manifest.json` | `application/json` | Каталог релизов `VoxelEvolutionLauncher` для самообновления |
-| `/api/v1/runtimes.json` | `application/json` | Список требуемых рантаймов (например, `.NET 10.0 win-x64`) |
+| `/api/v1/game-manifest.json` | `application/json` | Каталог релизов игры `VoxelEvolution` (ссылки на `VoxelEvolution-Releases`) |
+| `/api/v1/launcher-manifest.json` | `application/json` | Каталог релизов `SpectraHub` для самообновления (ссылки на `SpectraHub-Releases`) |
+| `/api/v1/runtimes.json` | `application/json` | Список требуемых рантаймов (`dotnet-10.0-win-x64.zip` из `SpectraHub-Releases`, тег `runtime-dotnet10`) |
 | `/api/v1/changelogs/index.json` | `application/json` | Индекс всех доступных файлов чейнджлогов |
 | `/api/v1/changelogs/game/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза игры (`ru`, `en`) |
 | `/api/v1/changelogs/launcher/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза лаунчера (`ru`, `en`) |
@@ -35,7 +41,7 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
   "schemaVersion": "1.0",
   "product": "game",
   "generatedAtUtc": "2026-12-18T00:00:00.000Z",
-  "apiBaseUrl": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1",
+  "apiBaseUrl": "https://newtevans-adrus.github.io/Spectra-Web/api/v1",
   "releasesRepo": "NewtEvans-Adrus/VoxelEvolution-Releases",
   "channels": {
     "alpha": "0.4.6.1.8.0-alpha",
@@ -60,8 +66,8 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
         "en": "Short release summary."
       },
       "changelogs": {
-        "ru": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
-        "en": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+        "ru": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
       },
       "binPack": {
         "id": "bin-win-x64",
@@ -102,10 +108,10 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
 - `version` (`string`, обязательное): версия без префикса `v`.
 - `tag` (`string`, обязательное): GitHub Release тег (например, `v0.4.6.1.8.0-alpha`).
 - `channel` (`"alpha" | "beta" | "stable"`, обязательное): канал распространения.
-- `published` (`boolean`, обязательное): `false`, если бинарники ещё готовятся к публикации в `VoxelEvolution-Releases`.
+- `published` (`boolean`, обязательное): `false`, если бинарники ещё готовятся к публикации в соответствующем Releases-репозитории.
 - `publishedAtUtc` (`string`, обязательное): дата публикации в ISO-8601 UTC.
 - `requiredRuntimeId` (`string`, опционально): ссылка на `id` из `runtimes.json`.
-- `minLauncherVersion` (`string`, опционально): минимальная совместимая версия лаунчера.
+- `minLauncherVersion` (`string`, опционально): минимальная совместимая версия **SpectraHub**.
 - `changelogs` (`Record<"ru" | "en", string>`, обязательное): прямые URL к Markdown-файлам чейнджлогов.
 - `binPack`, `assetPacks[]`, `assetIndex` (для игры): каждый пак поддерживает индивидуальный `releaseTag`, что позволяет неизменным пакам (`assets-audio`, `assets-textures`) ссылаться на предыдущий тег без перезагрузки.
 
@@ -115,6 +121,8 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
 
 Структура идентична `game-manifest.json`, с отличиями:
 - `product`: `"launcher"`.
+- `releasesRepo`: `"NewtEvans-Adrus/SpectraHub-Releases"`.
+- Все URL артефактов (`SpectraHub-<version>-<rid>.zip`) указывают на `https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/<releaseTag>/<fileName>`.
 - В каждом релизе дополнительно доступны поля:
   - `mandatory` (`boolean`): требуется ли принудительное обновление лаунчера.
   - `minSupportedVersion` (`string | null`): минимальная версия лаунчера, способная обновиться автоматически.
@@ -127,6 +135,7 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
 {
   "schemaVersion": "1.0",
   "generatedAtUtc": "2026-12-18T00:00:00.000Z",
+  "releasesRepo": "NewtEvans-Adrus/SpectraHub-Releases",
   "runtimes": [
     {
       "id": "dotnet-10.0-win-x64",
@@ -135,7 +144,10 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
       "majorMinor": "10.0",
       "version": "10.0.0",
       "rid": "win-x64",
-      "downloadUrl": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.0/windowsdesktop-runtime-10.0.0-win-x64.exe",
+      "releaseTag": "runtime-dotnet10",
+      "fileName": "dotnet-10.0-win-x64.zip",
+      "archiveFormat": "zip",
+      "downloadUrl": "https://github.com/NewtEvans-Adrus/SpectraHub-Releases/releases/download/runtime-dotnet10/dotnet-10.0-win-x64.zip",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "sizeBytes": 0,
       "installArgs": ["/install", "/quiet", "/norestart"],
@@ -164,10 +176,11 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
       "version": "0.4.6.1.8.0-alpha",
       "tag": "v0.4.6.1.8.0-alpha",
       "channel": "alpha",
+      "published": false,
       "publishedAtUtc": "2026-12-18T00:00:00Z",
       "locales": {
-        "ru": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
-        "en": "https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
+        "ru": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
+        "en": "https://newtevans-adrus.github.io/Spectra-Web/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
       }
     }
   ]
@@ -177,6 +190,6 @@ https://newtevans-adrus.github.io/VoxelEvolution-Web/api/v1/
 ---
 
 ## 6. Правила совместимости
-1. Новые опциональные поля могут добавляться в `/api/v1/*` без смены версии; `VoxelEvolutionLauncher` должен игнорировать неизвестные свойства JSON.
+1. Новые опциональные поля могут добавляться в `/api/v1/*` без смены версии; **SpectraHub** должен игнорировать неизвестные свойства JSON.
 2. Удаление или переименование существующих полей допускается только в новой версии `/api/v2/*`.
 3. Массивы `releases` всегда отсортированы от новых релизов к старым (по `publishedAtUtc` по убыванию, при равенстве — по `version` лексикографически по убыванию).

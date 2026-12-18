@@ -17,7 +17,15 @@ async function assertExists(filePath) {
   }
 }
 
-async function verifyManifest(manifestPath, expectedProduct, runtimeIds, apiDir, apiBaseUrl) {
+async function verifyManifest(
+  manifestPath,
+  expectedProduct,
+  expectedRepo,
+  expectedDownloadBase,
+  runtimeIds,
+  apiDir,
+  apiBaseUrl
+) {
   const manifest = await readJson(manifestPath);
   if (manifest.schemaVersion !== '1.0') {
     throw new Error(`Unexpected schemaVersion in ${manifestPath}`);
@@ -25,9 +33,16 @@ async function verifyManifest(manifestPath, expectedProduct, runtimeIds, apiDir,
   if (manifest.product !== expectedProduct) {
     throw new Error(`Expected product "${expectedProduct}" in ${manifestPath}`);
   }
+  if (manifest.releasesRepo !== expectedRepo) {
+    throw new Error(
+      `Expected releasesRepo "${expectedRepo}" in ${manifestPath}, got "${manifest.releasesRepo}"`
+    );
+  }
   if (!Array.isArray(manifest.releases) || manifest.releases.length === 0) {
     throw new Error(`Manifest ${manifestPath} has no releases`);
   }
+
+  const normalizedDownloadBase = `${expectedDownloadBase.replace(/\/$/, '')}/`;
 
   for (const release of manifest.releases) {
     if (typeof release.published !== 'boolean') {
@@ -37,9 +52,35 @@ async function verifyManifest(manifestPath, expectedProduct, runtimeIds, apiDir,
       if (!release.binPack?.url || !Array.isArray(release.assetPacks) || release.assetPacks.length === 0) {
         throw new Error(`Game release ${release.tag} is missing binPack or assetPacks`);
       }
+      if (!release.binPack.url.startsWith(normalizedDownloadBase)) {
+        throw new Error(
+          `Game release ${release.tag} binPack.url "${release.binPack.url}" must start with "${normalizedDownloadBase}"`
+        );
+      }
       for (const pack of release.assetPacks) {
         if (!pack.releaseTag || !pack.url) {
           throw new Error(`Game release ${release.tag} has an assetPack without releaseTag/url`);
+        }
+        if (!pack.url.startsWith(normalizedDownloadBase)) {
+          throw new Error(
+            `Game release ${release.tag} assetPack "${pack.fileName}" URL must start with "${normalizedDownloadBase}"`
+          );
+        }
+      }
+      if (release.assetIndex?.url && !release.assetIndex.url.startsWith(normalizedDownloadBase)) {
+        throw new Error(
+          `Game release ${release.tag} assetIndex.url must start with "${normalizedDownloadBase}"`
+        );
+      }
+    } else {
+      if (!Array.isArray(release.artifacts) || release.artifacts.length === 0) {
+        throw new Error(`Launcher release ${release.tag} has no artifacts`);
+      }
+      for (const artifact of release.artifacts) {
+        if (!artifact.url || !artifact.url.startsWith(normalizedDownloadBase)) {
+          throw new Error(
+            `Launcher release ${release.tag} artifact "${artifact.fileName}" URL must start with "${normalizedDownloadBase}"`
+          );
         }
       }
     }
@@ -87,10 +128,34 @@ async function main() {
   if (!Array.isArray(runtimesDoc.runtimes) || runtimesDoc.runtimes.length === 0) {
     throw new Error('runtimes.json must contain at least one runtime');
   }
+  const launcherDownloadBase = `${siteConfig.launcherReleasesDownloadBase.replace(/\/$/, '')}/`;
+  for (const rt of runtimesDoc.runtimes) {
+    if (!rt.downloadUrl || !rt.downloadUrl.startsWith(launcherDownloadBase)) {
+      throw new Error(
+        `Runtime "${rt.id}" downloadUrl "${rt.downloadUrl}" must start with "${launcherDownloadBase}"`
+      );
+    }
+  }
   const runtimeIds = new Set(runtimesDoc.runtimes.map((r) => r.id));
 
-  await verifyManifest(gameManifestPath, 'game', runtimeIds, apiDir, apiBaseUrl);
-  await verifyManifest(launcherManifestPath, 'launcher', runtimeIds, apiDir, apiBaseUrl);
+  await verifyManifest(
+    gameManifestPath,
+    'game',
+    siteConfig.gameReleasesRepo,
+    siteConfig.gameReleasesDownloadBase,
+    runtimeIds,
+    apiDir,
+    apiBaseUrl
+  );
+  await verifyManifest(
+    launcherManifestPath,
+    'launcher',
+    siteConfig.launcherReleasesRepo,
+    siteConfig.launcherReleasesDownloadBase,
+    runtimeIds,
+    apiDir,
+    apiBaseUrl
+  );
 
   const changelogIndex = await readJson(changelogIndexPath);
   if (!Array.isArray(changelogIndex.items) || changelogIndex.items.length === 0) {

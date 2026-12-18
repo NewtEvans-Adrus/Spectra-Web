@@ -3,16 +3,21 @@ import rawConfig from '../../site.config.json';
 export interface SiteConfig {
   githubOwner: string;
   webRepo: string;
+  brandName: string;
+  launcherName: string;
   siteOrigin: string;
   basePath: string;
   siteBaseUrl: string;
-  releasesRepo: string;
-  releasesDownloadBase: string;
+  gameReleasesRepo: string;
+  gameReleasesDownloadBase: string;
+  launcherReleasesRepo: string;
+  launcherReleasesDownloadBase: string;
   apiVersion: string;
   defaultLocale: 'ru' | 'en';
   supportedLocales: Array<'ru' | 'en'>;
   brand: {
     name: string;
+    launcherName: string;
     taglineRu: string;
     taglineEn: string;
   };

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReleaseCard from '../components/ReleaseCard.astro';
 import { getReleases, getRuntimes } from '../lib/content';
+import { siteConfig } from '../lib/site-config';
 
 const gameReleases = getReleases('game');
 const launcherReleases = getReleases('launcher');
@@ -11,7 +12,7 @@ const runtimes = getRuntimes();
 <BaseLayout
   titleRu="Загрузки"
   titleEn="Downloads"
-  description="Сборки VoxelEvolution, VoxelEvolutionLauncher и необходимые рантаймы."
+  description="Сборки VoxelEvolution, единого лаунчера SpectraHub и необходимые рантаймы."
   currentPath="/downloads"
 >
   <h1>
@@ -31,7 +32,10 @@ const runtimes = getRuntimes();
     </span>
   </p>
 
-  <h2 class="section-title">VoxelEvolutionLauncher</h2>
+  <h2 class="section-title">
+    <span data-i18n="ru">{siteConfig.launcherName} (Лаунчер)</span>
+    <span data-i18n="en">{siteConfig.launcherName} (Launcher)</span>
+  </h2>
   <div class="grid-2">
     {launcherReleases.map((release) => <ReleaseCard release={release} />)}
   </div>
