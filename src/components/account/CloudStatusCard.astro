@@ -6,29 +6,29 @@ interface Props {
 const { isApiConfigured } = Astro.props;
 ---
 
-<div class="card">
-  <h2>
-    <span data-i18n="ru">Статус облачных данных</span>
-    <span data-i18n="en">Cloud Sync Status</span>
-  </h2>
-  <div class="cloud-status-list">
-    <div class="cloud-status-item">
-      <div>
-        <strong>
-          <span data-i18n="ru">Облачные настройки</span>
-          <span data-i18n="en">Cloud Settings</span>
-        </strong>
-        <div class="muted" style="font-size: 0.88rem;">
-          <span data-i18n="ru">
-            Синхронизация настроек <em>VoxelEvolution</em> и <strong>SpectraHub</strong> между
-            устройствами
-          </span>
-          <span data-i18n="en">
-            Sync <em>VoxelEvolution</em> and <strong>SpectraHub</strong> settings across devices
-          </span>
-        </div>
-      </div>
-      <span class="badge badge-runtime">
+<div class="card cloud-card" style="margin-bottom: 1.25rem;">
+  <div class="cloud-card-head">
+    <div>
+      <h2 style="margin: 0;">
+        <span data-i18n="ru">Облачные настройки</span>
+        <span data-i18n="en">Cloud Settings</span>
+      </h2>
+      <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.9rem;">
+        <span data-i18n="ru">
+          Синхронизация настроек <em>VoxelEvolution</em> и <strong>SpectraHub</strong> между
+          устройствами
+        </span>
+        <span data-i18n="en">
+          Sync <em>VoxelEvolution</em> and <strong>SpectraHub</strong> settings across devices
+        </span>
+      </p>
+    </div>
+    <div class="cloud-card-head-actions">
+      <span
+        id="cloud-settings-status-badge"
+        class="badge cloud-status-badge"
+        data-state={isApiConfigured ? 'connected' : 'pending'}
+      >
         {
           isApiConfigured ? (
             <>
@@ -37,12 +37,51 @@ const { isApiConfigured } = Astro.props;
             </>
           ) : (
             <>
-              <span data-i18n="ru">Скоро</span>
-              <span data-i18n="en">Coming soon</span>
+              <span data-i18n="ru">Не подключено</span>
+              <span data-i18n="en">Not configured</span>
             </>
           )
         }
       </span>
+      <button
+        type="button"
+        class="btn btn-mini"
+        id="btn-refresh-cloud-settings"
+        disabled={!isApiConfigured}
+      >
+        <span data-i18n="ru">Обновить</span>
+        <span data-i18n="en">Refresh</span>
+      </button>
     </div>
+  </div>
+
+  <div id="cloud-settings-list" class="cloud-status-list">
+    <p class="muted" style="margin: 0;">
+      {
+        isApiConfigured ? (
+          <>
+            <span data-i18n="ru">Загрузка облачных настроек...</span>
+            <span data-i18n="en">Loading cloud settings...</span>
+          </>
+        ) : (
+          <>
+            <span data-i18n="ru">
+              Переменная PUBLIC_NEON_API_URL не задана — облачная синхронизация настроек отключена.
+            </span>
+            <span data-i18n="en">
+              PUBLIC_NEON_API_URL is not configured — cloud settings sync is disabled.
+            </span>
+          </>
+        )
+      }
+    </p>
+  </div>
+
+  <div
+    id="cloud-settings-feedback"
+    class="auth-feedback is-hidden"
+    role="status"
+    aria-live="polite"
+  >
   </div>
 </div>

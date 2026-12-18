@@ -3,8 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PasswordField from '../components/account/PasswordField.astro';
 import GuestVerifyPanel from '../components/account/GuestVerifyPanel.astro';
 import AccountSecurityCard from '../components/account/AccountSecurityCard.astro';
+import ProfileEditorCard from '../components/account/ProfileEditorCard.astro';
 import CloudStatusCard from '../components/account/CloudStatusCard.astro';
 import '../styles/account.css';
+import '../styles/account-cloud.css';
 import { siteConfig, withBase } from '../lib/site-config';
 import { getNeonConfig } from '../lib/neon-auth';
 
@@ -283,10 +285,10 @@ const neonConfig = getNeonConfig();
         </li>
         <li>
           <span data-i18n="ru">
-            Облачная синхронизация настроек игры и лаунчера (в разработке).
+            Облачная синхронизация публичного профиля и настроек игры и лаунчера.
           </span>
           <span data-i18n="en">
-            Cloud synchronization of game and launcher settings (in development).
+            Cloud synchronization of your public profile, game, and launcher settings.
           </span>
         </li>
         <li>
@@ -406,9 +408,11 @@ const neonConfig = getNeonConfig();
       <div id="dashboard-feedback" class="auth-feedback is-hidden" role="status"></div>
     </div>
 
-    <AccountSecurityCard />
+    <ProfileEditorCard isApiConfigured={neonConfig.isApiConfigured} />
 
     <CloudStatusCard isApiConfigured={neonConfig.isApiConfigured} />
+
+    <AccountSecurityCard />
   </section>
 </BaseLayout>
 

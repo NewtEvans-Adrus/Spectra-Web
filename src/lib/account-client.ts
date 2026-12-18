@@ -8,6 +8,7 @@ import {
   type SessionData,
 } from './neon-auth';
 import { initAccountSecurity } from './account-security';
+import { initAccountCloud } from './account-cloud';
 import { initGuestVerifyPanel, isEmailNotVerifiedError } from './account-guest-verify';
 import {
   bindPasswordConfirmCheck,
@@ -132,9 +133,20 @@ export function initAccountPage() {
     },
   });
 
+  const cloud = initAccountCloud({
+    config,
+    getCurrentSession: () => currentSession,
+    onProfileDisplayNameUpdated: (displayName) => {
+      if (profileNameEl && displayName.trim()) {
+        profileNameEl.textContent = displayName.trim();
+      }
+    },
+  });
+
   function renderSession(sessionData: SessionData | null) {
     currentSession = sessionData;
     security.onSessionChanged(sessionData);
+    cloud.onSessionChanged(sessionData);
 
     if (sessionData) {
       if (profileNameEl) {

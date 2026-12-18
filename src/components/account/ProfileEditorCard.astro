@@ -1,0 +1,138 @@
+---
+interface Props {
+  isApiConfigured: boolean;
+}
+
+const { isApiConfigured } = Astro.props;
+---
+
+<div class="card cloud-card" style="margin-bottom: 1.25rem;">
+  <div class="cloud-card-head">
+    <div>
+      <h2 style="margin: 0;">
+        <span data-i18n="ru">Публичный профиль</span>
+        <span data-i18n="en">Public Profile</span>
+      </h2>
+      <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.9rem;">
+        <span data-i18n="ru">
+          Единый профиль для портала, <em>VoxelEvolution</em> и <strong>SpectraHub</strong>
+        </span>
+        <span data-i18n="en">
+          Unified profile for the portal, <em>VoxelEvolution</em>, and <strong>SpectraHub</strong>
+        </span>
+      </p>
+    </div>
+    <span
+      id="cloud-profile-status-badge"
+      class="badge cloud-status-badge"
+      data-state={isApiConfigured ? 'connected' : 'pending'}
+    >
+      {
+        isApiConfigured ? (
+          <>
+            <span data-i18n="ru">Подключено</span>
+            <span data-i18n="en">Connected</span>
+          </>
+        ) : (
+          <>
+            <span data-i18n="ru">Не подключено</span>
+            <span data-i18n="en">Not configured</span>
+          </>
+        )
+      }
+    </span>
+  </div>
+
+  <form id="form-cloud-profile" class="cloud-profile-form">
+    <div class="cloud-profile-grid">
+      <div class="auth-field">
+        <label for="cloud-profile-username">
+          <span data-i18n="ru">Публичный никнейм (username)</span>
+          <span data-i18n="en">Public Username</span>
+        </label>
+        <input
+          id="cloud-profile-username"
+          name="username"
+          type="text"
+          minlength="3"
+          maxlength="24"
+          pattern="^[A-Za-z0-9_]{3,24}$"
+          autocomplete="username"
+          required
+          placeholder="VoxelExplorer"
+          disabled={!isApiConfigured}
+        />
+        <span class="field-hint muted">
+          <span data-i18n="ru">3–24 символа: латиница, цифры и «_»</span>
+          <span data-i18n="en">3–24 characters: Latin letters, digits, and "_"</span>
+        </span>
+      </div>
+
+      <div class="auth-field">
+        <label for="cloud-profile-display-name">
+          <span data-i18n="ru">Отображаемое имя</span>
+          <span data-i18n="en">Display Name</span>
+        </label>
+        <input
+          id="cloud-profile-display-name"
+          name="display_name"
+          type="text"
+          minlength="1"
+          maxlength="48"
+          autocomplete="nickname"
+          required
+          placeholder="Voxel Explorer"
+          disabled={!isApiConfigured}
+        />
+        <span class="field-hint muted">
+          <span data-i18n="ru">Отображается в лаунчере и играх</span>
+          <span data-i18n="en">Shown in the launcher and games</span>
+        </span>
+      </div>
+
+      <div class="auth-field">
+        <label for="cloud-profile-age-mode">
+          <span data-i18n="ru">Возрастной режим</span>
+          <span data-i18n="en">Content Age Mode</span>
+        </label>
+        <select
+          id="cloud-profile-age-mode"
+          name="age_mode"
+          class="cloud-select"
+          disabled={!isApiConfigured}
+        >
+          <option value="standard">Standard (default)</option>
+          <option value="adult_18_plus">Adult 18+</option>
+        </select>
+        <span class="field-hint muted">
+          <span data-i18n="ru">Фильтрация возрастного контента в экосистеме</span>
+          <span data-i18n="en">Age-appropriate content filtering across the ecosystem</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="cloud-profile-footer">
+      <div id="cloud-profile-meta" class="muted cloud-profile-meta">
+        <span data-i18n="ru">Загрузка данных профиля...</span>
+        <span data-i18n="en">Loading profile data...</span>
+      </div>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        id="btn-save-cloud-profile"
+        disabled={!isApiConfigured}
+      >
+        <span data-i18n="ru">Сохранить профиль</span>
+        <span data-i18n="en">Save profile</span>
+      </button>
+    </div>
+  </form>
+
+  <div
+    id="cloud-profile-feedback"
+    class="auth-feedback is-hidden"
+    role="status"
+    aria-live="polite"
+  >
+  </div>
+</div>

@@ -2,7 +2,7 @@
 
 Дорожная карта развития веб-инфраструктуры инди-платформы **SpectraLabGames** (флагманская игра **VoxelEvolution**, единый лаунчер **SpectraHub**, единый профиль **Spectra Account**).
 
-- **Актуальная версия:** `v0.2.6.0.0.0`
+- **Актуальная версия:** `v0.3.0.0.0.0`
 - **Публичный домен:** `https://spectralabgames.github.io/`
 
 ## Фаза 1 — Основа портала и статический API `[x]`
@@ -15,7 +15,7 @@
 - [x] Масштабируемая схема проектов `content/projects/*.json` с генерацией статического эндпоинта `/api/v1/catalog.json`.
 - [x] Якорные секции каталога `#games` / `#apps` / `#upcoming` и отдельные страницы проектов `/projects/[slug]`.
 
-## Фаза 2 — Spectra Account и облачный профиль `[ ]`
+## Фаза 2 — Spectra Account и облачный профиль `[x]`
 ### Фаза 2.1 — Spectra Account (Neon Managed Better Auth) `[x]`
 - [x] Идемпотентная SQL-миграция `database/migrations/001_spectra_schema.sql` для Neon PostgreSQL.
 - [x] Регистрация и вход через Neon Managed Better Auth, подтверждение Email по OTP-коду (как до входа, так и в личном кабинете).
@@ -28,9 +28,9 @@
 - [x] Созданы двуязычный `README.md` и `LICENSE` (`All Rights Reserved`).
 - [x] Ребрендинг портала в **SpectraLabGames**, удаление публичной страницы `API v1` (`/api-docs`) при сохранении эндпоинтов `/api/v1/*`, переход на модель «сначала скачай **SpectraHub**» на `/` и `/downloads`, компактная плашка «Последние обновления» на главной и отдельная страница архива `/versions`.
 
-### Фаза 2.2 — Облачный профиль и настройки (Neon API / Functions) `[ ]`
-- [ ] Подключение Neon API / Functions (`PUBLIC_NEON_API_URL`) для редактирования публичного профиля (`spectra_profiles`).
-- [ ] Лёгкая облачная синхронизация настроек *VoxelEvolution* и *SpectraHub* (`spectra_cloud_settings`) между устройствами.
+### Фаза 2.2 — Облачный профиль и настройки (Neon Data API + RLS) `[x]`
+- [x] Подключение Neon Data API (`PUBLIC_NEON_API_URL`) с JWT-авторизацией и идемпотентными RLS-политиками (`database/migrations/002_spectra_rls.sql`) для редактирования публичного профиля (`spectra_profiles`).
+- [x] Лёгкая облачная синхронизация и управление настройками *VoxelEvolution* и *SpectraHub* (`spectra_cloud_settings`) на `/account` (просмотр статуса, обновление, экспорт JSON, очистка).
 - *Отложено:* синхронизация чертежей (`.vestruct`) и аватаров (`.veavatar`) — будет рассмотрена позже, после готовности форматов в игре и оценки стратегии хранения.
 
 ## Фаза 3 — Сквозная публикация релизов `[ ]`
