@@ -8,60 +8,54 @@ import CloudStatusCard from '../components/account/CloudStatusCard.astro';
 import AccountIntegrationsAnchor from '../components/account/AccountIntegrationsAnchor.astro';
 import '../styles/account.css';
 import '../styles/account-cloud.css';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { siteConfig, withBase } from '../lib/site-config';
 import { getNeonConfig } from '../lib/neon-auth';
 
 const neonConfig = getNeonConfig();
+const brandLauncherVars = {
+  brandName: siteConfig.brandName,
+  launcherName: siteConfig.launcherName,
+};
+const launcherVars = { launcherName: siteConfig.launcherName };
 ---
 
 <BaseLayout
-  titleRu="Spectra Account"
-  titleEn="Spectra Account"
-  description="Spectra Account — единый профиль экосистемы SpectraLabGames для игр и лаунчера SpectraHub."
+  titleKey="meta.accountTitle"
+  descKey="meta.accountDescription"
   currentPath="/account"
 >
   <section class="hero">
     <div class="badge-row">
       <span class="badge badge-alpha">Spectra Account</span>
-      <span class="badge badge-runtime">
-        <span data-i18n="ru">Единый профиль</span>
-        <span data-i18n="en">Unified Profile</span>
+      <span class="badge badge-runtime" data-i18n-key="account.heroBadge">
+        {t(DEFAULT_WEB_LOCALE, 'account.heroBadge')}
       </span>
     </div>
     <h1>Spectra Account</h1>
-    <p>
-      <span data-i18n="ru">
-        Единый профиль экосистемы <strong>{siteConfig.brandName}</strong> для веб-портала,{' '}
-        <em>VoxelEvolution</em> и лаунчера <strong>{siteConfig.launcherName}</strong>.
-      </span>
-      <span data-i18n="en">
-        Unified <strong>{siteConfig.brandName}</strong> ecosystem profile for the web portal,{' '}
-        <em>VoxelEvolution</em>, and <strong>{siteConfig.launcherName}</strong>.
-      </span>
-    </p>
+    <p
+      data-i18n-html="account.heroDescHtml"
+      data-i18n-vars={JSON.stringify(brandLauncherVars)}
+      set:html={t(DEFAULT_WEB_LOCALE, 'account.heroDescHtml', brandLauncherVars)}
+    />
   </section>
 
   {
     !neonConfig.isAuthConfigured && (
       <div class="auth-status-banner" data-state="pending" role="status">
         <div>
-          <strong data-i18n="ru">Подключение Neon Auth: ожидается URL</strong>
-          <strong data-i18n="en">Neon Auth Connection: URL Pending</strong>
-          <p class="muted" style="margin: 0.3rem 0 0;">
-            <span data-i18n="ru">
-              Переменная <code>PUBLIC_NEON_AUTH_URL</code> ещё не задана. Интерфейс доступен для
-              просмотра, но отправка форм заработает после привязки эндпоинта Neon Managed Better
-              Auth.
-            </span>
-            <span data-i18n="en">
-              <code>PUBLIC_NEON_AUTH_URL</code> is not set yet. Forms are visible for preview, and
-              sign-in will activate once the Neon Managed Better Auth endpoint is linked.
-            </span>
-          </p>
+          <strong data-i18n-key="account.neonPendingTitle">
+            {t(DEFAULT_WEB_LOCALE, 'account.neonPendingTitle')}
+          </strong>
+          <p
+            class="muted"
+            style="margin: 0.3rem 0 0;"
+            data-i18n-html="account.neonPendingDescHtml"
+            set:html={t(DEFAULT_WEB_LOCALE, 'account.neonPendingDescHtml')}
+          />
         </div>
-        <span class="badge badge-alpha">
-          <span data-i18n="ru">Ожидание конфигурации</span>
-          <span data-i18n="en">Awaiting Config</span>
+        <span class="badge badge-alpha" data-i18n-key="account.awaitingConfig">
+          {t(DEFAULT_WEB_LOCALE, 'account.awaitingConfig')}
         </span>
       </div>
     )
@@ -77,9 +71,9 @@ const neonConfig = getNeonConfig();
           id="tab-signin"
           aria-selected="true"
           aria-controls="panel-signin"
+          data-i18n-key="account.tabSignIn"
         >
-          <span data-i18n="ru">Вход</span>
-          <span data-i18n="en">Sign In</span>
+          {t(DEFAULT_WEB_LOCALE, 'account.tabSignIn')}
         </button>
         <button
           type="button"
@@ -88,9 +82,9 @@ const neonConfig = getNeonConfig();
           id="tab-signup"
           aria-selected="false"
           aria-controls="panel-signup"
+          data-i18n-key="account.tabSignUp"
         >
-          <span data-i18n="ru">Регистрация</span>
-          <span data-i18n="en">Sign Up</span>
+          {t(DEFAULT_WEB_LOCALE, 'account.tabSignUp')}
         </button>
       </div>
 
@@ -109,24 +103,35 @@ const neonConfig = getNeonConfig();
         <PasswordField
           id="signin-password"
           name="password"
-          labelRu="Пароль"
-          labelEn="Password"
+          labelKey="account.passwordLabel"
           autocomplete="current-password"
         />
         <div class="auth-form-aux">
-          <button type="button" class="auth-link-btn" id="btn-verify-toggle">
-            <span data-i18n="ru">Подтвердить Email</span>
-            <span data-i18n="en">Verify Email</span>
+          <button
+            type="button"
+            class="auth-link-btn"
+            id="btn-verify-toggle"
+            data-i18n-key="account.verifyEmailBtn"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.verifyEmailBtn')}
           </button>
-          <button type="button" class="auth-link-btn" id="btn-forgot-toggle">
-            <span data-i18n="ru">Забыли пароль?</span>
-            <span data-i18n="en">Forgot password?</span>
+          <button
+            type="button"
+            class="auth-link-btn"
+            id="btn-forgot-toggle"
+            data-i18n-key="account.forgotPasswordBtn"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.forgotPasswordBtn')}
           </button>
         </div>
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="btn-signin-submit">
-            <span data-i18n="ru">Войти в Spectra Account</span>
-            <span data-i18n="en">Sign in to Spectra Account</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-signin-submit"
+            data-i18n-key="account.signInSubmit"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.signInSubmit')}
           </button>
         </div>
       </form>
@@ -138,9 +143,8 @@ const neonConfig = getNeonConfig();
         aria-labelledby="tab-signup"
       >
         <div class="auth-field">
-          <label for="signup-name">
-            <span data-i18n="ru">Имя профиля</span>
-            <span data-i18n="en">Display Name</span>
+          <label for="signup-name" data-i18n-key="account.displayNameLabel">
+            {t(DEFAULT_WEB_LOCALE, 'account.displayNameLabel')}
           </label>
           <input
             id="signup-name"
@@ -167,39 +171,35 @@ const neonConfig = getNeonConfig();
         <PasswordField
           id="signup-password"
           name="password"
-          labelRu="Пароль (от 8 символов)"
-          labelEn="Password (min 8 characters)"
+          labelKey="account.passwordMin8Label"
           autocomplete="new-password"
           strengthMeterId="signup-password-strength"
         />
         <PasswordField
           id="signup-password-confirm"
           name="confirmPassword"
-          labelRu="Повторить пароль"
-          labelEn="Confirm Password"
+          labelKey="account.confirmPasswordLabel"
           autocomplete="new-password"
           hintId="signup-confirm-hint"
         />
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="btn-signup-submit">
-            <span data-i18n="ru">Создать Spectra Account</span>
-            <span data-i18n="en">Create Spectra Account</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-signup-submit"
+            data-i18n-key="account.createAccountBtn"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.createAccountBtn')}
           </button>
         </div>
       </form>
 
       <form id="panel-forgot" class="auth-form is-hidden">
-        <h3 style="margin: 0;">
-          <span data-i18n="ru">Восстановление пароля</span>
-          <span data-i18n="en">Password Recovery</span>
+        <h3 style="margin: 0;" data-i18n-key="account.forgotTitle">
+          {t(DEFAULT_WEB_LOCALE, 'account.forgotTitle')}
         </h3>
-        <p class="muted" style="margin: 0; font-size: 0.9rem;">
-          <span data-i18n="ru">
-            Введите Email вашего аккаунта — мы отправим ссылку для сброса пароля.
-          </span>
-          <span data-i18n="en">
-            Enter your account email and we will send a password reset link.
-          </span>
+        <p class="muted" style="margin: 0; font-size: 0.9rem;" data-i18n-key="account.forgotDesc">
+          {t(DEFAULT_WEB_LOCALE, 'account.forgotDesc')}
         </p>
         <div class="auth-field">
           <label for="forgot-email">Email</label>
@@ -213,46 +213,49 @@ const neonConfig = getNeonConfig();
           />
         </div>
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="btn-forgot-submit">
-            <span data-i18n="ru">Отправить ссылку</span>
-            <span data-i18n="en">Send Reset Link</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-forgot-submit"
+            data-i18n-key="account.sendResetLink"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.sendResetLink')}
           </button>
-          <button type="button" class="btn" id="btn-back-signin">
-            <span data-i18n="ru">Назад ко входу</span>
-            <span data-i18n="en">Back to Sign In</span>
+          <button type="button" class="btn" id="btn-back-signin" data-i18n-key="account.backToSignIn">
+            {t(DEFAULT_WEB_LOCALE, 'account.backToSignIn')}
           </button>
         </div>
       </form>
 
       <form id="panel-reset" class="auth-form is-hidden">
-        <h3 style="margin: 0;">
-          <span data-i18n="ru">Установка нового пароля</span>
-          <span data-i18n="en">Set a New Password</span>
+        <h3 style="margin: 0;" data-i18n-key="account.resetTitle">
+          {t(DEFAULT_WEB_LOCALE, 'account.resetTitle')}
         </h3>
         <PasswordField
           id="reset-password"
           name="newPassword"
-          labelRu="Новый пароль (от 8 символов)"
-          labelEn="New Password (min 8 characters)"
+          labelKey="account.newPasswordLabel"
           autocomplete="new-password"
           strengthMeterId="reset-password-strength"
         />
         <PasswordField
           id="reset-password-confirm"
           name="confirmNewPassword"
-          labelRu="Повторить новый пароль"
-          labelEn="Confirm New Password"
+          labelKey="account.confirmNewPasswordLabel"
           autocomplete="new-password"
           hintId="reset-password-confirm-hint"
         />
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="btn-reset-submit">
-            <span data-i18n="ru">Сохранить новый пароль</span>
-            <span data-i18n="en">Save New Password</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-reset-submit"
+            data-i18n-key="account.saveNewPassword"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.saveNewPassword')}
           </button>
-          <button type="button" class="btn" id="btn-cancel-reset">
-            <span data-i18n="ru">Отмена</span>
-            <span data-i18n="en">Cancel</span>
+          <button type="button" class="btn" id="btn-cancel-reset" data-i18n-key="account.cancel">
+            {t(DEFAULT_WEB_LOCALE, 'account.cancel')}
           </button>
         </div>
       </form>
@@ -261,50 +264,39 @@ const neonConfig = getNeonConfig();
 
       <div id="auth-feedback" class="auth-feedback is-hidden" role="status" aria-live="polite"></div>
       <div id="auth-verify-cta" class="auth-verify-cta is-hidden">
-        <button type="button" class="btn btn-primary" id="btn-open-verify-from-error">
-          <span data-i18n="ru">Пройти верификацию</span>
-          <span data-i18n="en">Verify Email</span>
+        <button
+          type="button"
+          class="btn btn-primary"
+          id="btn-open-verify-from-error"
+          data-i18n-key="account.verifyCtaBtn"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'account.verifyCtaBtn')}
         </button>
       </div>
     </div>
 
     <div class="card">
-      <h2>
-        <span data-i18n="ru">Возможности облачного профиля</span>
-        <span data-i18n="en">Cloud Profile Features</span>
+      <h2 data-i18n-key="account.cloudFeaturesTitle">
+        {t(DEFAULT_WEB_LOCALE, 'account.cloudFeaturesTitle')}
       </h2>
       <ul class="muted" style="padding-left: 1.2rem; margin: 0 0 1rem;">
-        <li>
-          <span data-i18n="ru">
-            Единый аккаунт для портала <strong>{siteConfig.brandName}</strong> и лаунчера{' '}
-            <strong>{siteConfig.launcherName}</strong>.
-          </span>
-          <span data-i18n="en">
-            Unified account for the <strong>{siteConfig.brandName}</strong> portal and{' '}
-            <strong>{siteConfig.launcherName}</strong> launcher.
-          </span>
+        <li
+          data-i18n-html="account.cloudFeature1Html"
+          data-i18n-vars={JSON.stringify(brandLauncherVars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'account.cloudFeature1Html', brandLauncherVars)}
+        />
+        <li data-i18n-key="account.cloudFeature2">
+          {t(DEFAULT_WEB_LOCALE, 'account.cloudFeature2')}
         </li>
-        <li>
-          <span data-i18n="ru">
-            Облачная синхронизация публичного профиля и настроек игры и лаунчера.
-          </span>
-          <span data-i18n="en">
-            Cloud synchronization of your public profile, game, and launcher settings.
-          </span>
-        </li>
-        <li>
-          <span data-i18n="ru">
-            Безопасный вход в лаунчер <strong>{siteConfig.launcherName}</strong> в один клик.
-          </span>
-          <span data-i18n="en">
-            Secure one-click sign-in to the <strong>{siteConfig.launcherName}</strong> launcher.
-          </span>
-        </li>
+        <li
+          data-i18n-html="account.cloudFeature3Html"
+          data-i18n-vars={JSON.stringify(launcherVars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'account.cloudFeature3Html', launcherVars)}
+        />
       </ul>
       <div class="actions">
-        <a class="btn" href={withBase('/downloads')}>
-          <span data-i18n="ru">К загрузкам</span>
-          <span data-i18n="en">Go to Downloads</span>
+        <a class="btn" href={withBase('/downloads')} data-i18n-key="account.goToDownloads">
+          {t(DEFAULT_WEB_LOCALE, 'account.goToDownloads')}
         </a>
       </div>
     </div>
@@ -314,32 +306,32 @@ const neonConfig = getNeonConfig();
     <div class="card card-accent" style="margin-bottom: 1.25rem;">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
         <div>
-          <h2 style="margin: 0;">
-            <span data-i18n="ru">Личный кабинет Spectra</span>
-            <span data-i18n="en">Spectra Account Dashboard</span>
+          <h2 style="margin: 0;" data-i18n-key="account.dashboardTitle">
+            {t(DEFAULT_WEB_LOCALE, 'account.dashboardTitle')}
           </h2>
-          <p class="muted" style="margin: 0.25rem 0 0;">
-            <span data-i18n="ru">Активная сессия Spectra Account</span>
-            <span data-i18n="en">Active Spectra Account session</span>
+          <p class="muted" style="margin: 0.25rem 0 0;" data-i18n-key="account.dashboardSubtitle">
+            {t(DEFAULT_WEB_LOCALE, 'account.dashboardSubtitle')}
           </p>
         </div>
         <div class="actions" style="margin: 0;">
-          <a id="btn-return-launcher" class="btn btn-primary is-hidden" href="#">
-            <span data-i18n="ru">Вернуться к входу в SpectraHub</span>
-            <span data-i18n="en">Return to SpectraHub Sign-In</span>
+          <a
+            id="btn-return-launcher"
+            class="btn btn-primary is-hidden"
+            href="#"
+            data-i18n-key="account.returnToLauncher"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.returnToLauncher')}
           </a>
-          <button type="button" class="btn" id="btn-signout">
-            <span data-i18n="ru">Выйти</span>
-            <span data-i18n="en">Sign Out</span>
+          <button type="button" class="btn" id="btn-signout" data-i18n-key="account.signOut">
+            {t(DEFAULT_WEB_LOCALE, 'account.signOut')}
           </button>
         </div>
       </div>
 
       <div class="profile-meta">
         <div class="profile-meta-item">
-          <span class="profile-meta-label">
-            <span data-i18n="ru">Имя профиля</span>
-            <span data-i18n="en">Display Name</span>
+          <span class="profile-meta-label" data-i18n-key="account.displayNameLabel">
+            {t(DEFAULT_WEB_LOCALE, 'account.displayNameLabel')}
           </span>
           <span class="profile-meta-value" id="profile-name">—</span>
         </div>
@@ -356,9 +348,8 @@ const neonConfig = getNeonConfig();
           <span class="profile-meta-label">User ID</span>
           <div class="profile-id-row">
             <code class="profile-id-code" id="profile-id">—</code>
-            <button type="button" class="btn btn-mini" id="btn-copy-id">
-              <span data-i18n="ru">Копировать ID</span>
-              <span data-i18n="en">Copy ID</span>
+            <button type="button" class="btn btn-mini" id="btn-copy-id" data-i18n-key="account.copyId">
+              {t(DEFAULT_WEB_LOCALE, 'account.copyId')}
             </button>
           </div>
         </div>
@@ -366,15 +357,11 @@ const neonConfig = getNeonConfig();
 
       <div id="email-verify-box" class="verify-box is-hidden">
         <div class="verify-box-head">
-          <strong data-i18n="ru">Подтвердите ваш Email</strong>
-          <strong data-i18n="en">Verify your Email</strong>
-          <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.88rem;">
-            <span data-i18n="ru">
-              Введите код из письма или отправьте код подтверждения повторно.
-            </span>
-            <span data-i18n="en">
-              Enter the verification code from your email or request a new code.
-            </span>
+          <strong data-i18n-key="account.verifyEmailBoxTitle">
+            {t(DEFAULT_WEB_LOCALE, 'account.verifyEmailBoxTitle')}
+          </strong>
+          <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.88rem;" data-i18n-key="account.verifyEmailBoxDesc">
+            {t(DEFAULT_WEB_LOCALE, 'account.verifyEmailBoxDesc')}
           </p>
         </div>
         <form id="form-verify-email" class="verify-row">
@@ -388,13 +375,21 @@ const neonConfig = getNeonConfig();
             placeholder="123456"
             aria-label="Email verification code"
           />
-          <button type="submit" class="btn btn-primary" id="btn-verify-otp-submit">
-            <span data-i18n="ru">Подтвердить</span>
-            <span data-i18n="en">Verify</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-verify-otp-submit"
+            data-i18n-key="account.verifyBtn"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.verifyBtn')}
           </button>
-          <button type="button" class="btn" id="btn-resend-otp">
-            <span data-i18n="ru">Отправить код повторно</span>
-            <span data-i18n="en">Resend Code</span>
+          <button
+            type="button"
+            class="btn"
+            id="btn-resend-otp"
+            data-i18n-key="account.resendCode"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'account.resendCode')}
           </button>
         </form>
         <div

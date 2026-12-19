@@ -123,35 +123,6 @@ pre code {
   text-decoration: none;
 }
 
-.lang-switch {
-  display: inline-flex;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--bg-surface);
-}
-
-.lang-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  padding: 0.3rem 0.62rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.lang-btn:hover {
-  color: var(--text-primary);
-}
-
-.lang-btn[aria-pressed='true'] {
-  background: var(--accent-gold);
-  color: #16120a;
-}
-
 main {
   padding: 2.25rem 0 4rem;
 }
@@ -461,11 +432,11 @@ main {
   flex-wrap: wrap;
 }
 
-/* Instant RU / EN visibility toggling via html[data-lang] */
-html[data-lang='ru'] [data-i18n='en'] {
+/* Content fallback blocks (changelogs/devlogs available in ru and en) */
+html[data-lang='ru'] [data-i18n-fallback='en'] {
   display: none !important;
 }
 
-html[data-lang='en'] [data-i18n='ru'] {
+html:not([data-lang='ru']) [data-i18n-fallback='ru'] {
   display: none !important;
 }

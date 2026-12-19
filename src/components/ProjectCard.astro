@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import {
   getProjectStatusLabel,
   getProjectTypeLabel,
@@ -15,6 +16,8 @@ const typeLabel = getProjectTypeLabel(project.type);
 const statusLabel = getProjectStatusLabel(project.status);
 const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber');
 const coverImage = project.coverImage?.trim() || '';
+const nameKey = `projectsData.${project.slug}.name`;
+const taglineKey = `projectsData.${project.slug}.tagline`;
 ---
 
 <article class="card project-card" data-accent={accent}>
@@ -45,13 +48,11 @@ const coverImage = project.coverImage?.trim() || '';
       )
     }
     <div class="project-cover-badges">
-      <span class="badge badge-cover-type">
-        <span data-i18n="ru">{typeLabel.ru}</span>
-        <span data-i18n="en">{typeLabel.en}</span>
+      <span class="badge badge-cover-type" data-i18n-key={typeLabel.key}>
+        {t(DEFAULT_WEB_LOCALE, typeLabel.key)}
       </span>
-      <span class="badge badge-cover-status">
-        <span data-i18n="ru">{statusLabel.ru}</span>
-        <span data-i18n="en">{statusLabel.en}</span>
+      <span class="badge badge-cover-status" data-i18n-key={statusLabel.key}>
+        {t(DEFAULT_WEB_LOCALE, statusLabel.key)}
       </span>
     </div>
   </a>
@@ -59,14 +60,16 @@ const coverImage = project.coverImage?.trim() || '';
   <div class="project-card-body">
     <div class="project-card-head">
       <h3>
-        <a class="project-title-link" href={withBase(`/projects/${project.slug}`)}>
-          <span data-i18n="ru">{project.ru.name}</span>
-          <span data-i18n="en">{project.en.name}</span>
+        <a
+          class="project-title-link"
+          href={withBase(`/projects/${project.slug}`)}
+          data-i18n-key={nameKey}
+        >
+          {project.ru.name}
         </a>
       </h3>
-      <p class="project-tagline muted">
-        <span data-i18n="ru">{project.ru.tagline}</span>
-        <span data-i18n="en">{project.en.tagline}</span>
+      <p class="project-tagline muted" data-i18n-key={taglineKey}>
+        {project.ru.tagline}
       </p>
     </div>
 
@@ -75,13 +78,15 @@ const coverImage = project.coverImage?.trim() || '';
         {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
       </div>
       <div class="actions" style="margin: 0;">
-        <a class="btn btn-primary" href={withBase(`/projects/${project.slug}`)}>
-          <span data-i18n="ru">Подробнее</span>
-          <span data-i18n="en">Details</span>
+        <a
+          class="btn btn-primary"
+          href={withBase(`/projects/${project.slug}`)}
+          data-i18n-key="projects.details"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'projects.details')}
         </a>
-        <a class="btn" href={withBase('/downloads')}>
-          <span data-i18n="ru">Загрузки</span>
-          <span data-i18n="en">Downloads</span>
+        <a class="btn" href={withBase('/downloads')} data-i18n-key="projects.downloads">
+          {t(DEFAULT_WEB_LOCALE, 'projects.downloads')}
         </a>
       </div>
     </div>

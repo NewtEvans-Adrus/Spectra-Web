@@ -1,3 +1,5 @@
+import { getActiveLocale, t, type TranslationVars } from '../i18n';
+import { onLocaleChange } from '../i18n/dom';
 import type { AuthResult } from './neon-auth';
 
 export type StrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
@@ -5,56 +7,93 @@ export type StrengthLevel = 'empty' | 'weak' | 'medium' | 'strong';
 export interface PasswordStrength {
   level: StrengthLevel;
   meetsMin: boolean;
-  labelRu: string;
-  labelEn: string;
-  hintRu: string;
-  hintEn: string;
+  labelKey: string;
+  hintKey: string;
+  hintVars?: TranslationVars;
+}
+
+export interface LocalizedMessageSpec {
+  key: string;
+  vars?: TranslationVars;
 }
 
 export function isEn(): boolean {
-  return document.documentElement.dataset.lang === 'en';
+  return getActiveLocale() !== 'ru';
 }
 
-export function showMessage(
+export function showMessageKey(
   el: HTMLElement | null,
   tone: 'error' | 'success' | 'warning',
-  ru: string,
-  en: string
-) {
+  key: string,
+  vars?: TranslationVars
+): void {
   if (!el) return;
   el.dataset.tone = tone;
-  el.textContent = isEn() ? en : ru;
+  el.dataset.i18nKey = key;
+  if (vars) {
+    el.setAttribute('data-i18n-vars', JSON.stringify(vars));
+  } else {
+    el.removeAttribute('data-i18n-vars');
+  }
+  el.textContent = t(getActiveLocale(), key, vars);
   el.classList.remove('is-hidden');
 }
 
-export function clearMessage(el: HTMLElement | null) {
+export function clearMessage(el: HTMLElement | null): void {
   if (!el) return;
   el.classList.add('is-hidden');
+  el.removeAttribute('data-i18n-key');
+  el.removeAttribute('data-i18n-vars');
   el.textContent = '';
 }
 
-export function setButtonLoading(btn: HTMLButtonElement | null, loading: boolean) {
+export function setButtonLoading(btn: HTMLButtonElement | null, loading: boolean): void {
   if (!btn) return;
   btn.disabled = loading;
   btn.dataset.loading = loading ? 'true' : 'false';
 }
 
-export function formatEndpointError(
+export function formatEndpointErrorKey(
   res: AuthResult<unknown>,
-  fallbackRu: string,
-  fallbackEn: string
-): { ru: string; en: string } {
+  fallbackKey: string
+): LocalizedMessageSpec {
   if (res.status === 404) {
-    return {
-      ru: 'Функция временно недоступна на текущем сервере Neon Auth (эндпоинт вернул 404).',
-      en: 'This feature is temporarily unavailable on the current Neon Auth instance (endpoint returned 404).',
-    };
+    return { key: 'accountJs.endpoint404' };
   }
   const detail = res.error?.trim();
+  if (!detail) {
+    return { key: fallbackKey };
+  }
   return {
-    ru: detail ? `${fallbackRu}: ${detail}` : fallbackRu,
-    en: detail ? `${fallbackEn}: ${detail}` : fallbackEn,
+    key: fallbackKey,
+    vars: { detail },
   };
+}
+
+export function formatEndpointErrorText(
+  res: AuthResult<unknown>,
+  fallbackKey: string
+): string {
+  const locale = getActiveLocale();
+  if (res.status === 404) {
+    return t(locale, 'accountJs.endpoint404');
+  }
+  const base = t(locale, fallbackKey);
+  const detail = res.error?.trim();
+  return detail ? `${base}: ${detail}` : base;
+}
+
+export function showEndpointError(
+  el: HTMLElement | null,
+  res: AuthResult<unknown>,
+  fallbackKey: string
+): void {
+  if (!el) return;
+  el.dataset.tone = 'error';
+  el.removeAttribute('data-i18n-key');
+  el.removeAttribute('data-i18n-vars');
+  el.textContent = formatEndpointErrorText(res, fallbackKey);
+  el.classList.remove('is-hidden');
 }
 
 export function evaluatePasswordStrength(password: string): PasswordStrength {
@@ -62,10 +101,8 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     return {
       level: 'empty',
       meetsMin: false,
-      labelRu: '',
-      labelEn: '',
-      hintRu: 'Минимум 8 символов. Рекомендуем буквы разного регистра, цифры и символы.',
-      hintEn: 'At least 8 characters. Recommended: mixed case letters, digits, and symbols.',
+      labelKey: '',
+      hintKey: 'accountJs.strengthEmptyHint',
     };
   }
 
@@ -80,10 +117,9 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     return {
       level: 'weak',
       meetsMin: false,
-      labelRu: 'Слабый',
-      labelEn: 'Weak',
-      hintRu: `Нужно минимум 8 символов (сейчас ${len}).`,
-      hintEn: `Minimum 8 characters required (currently ${len}).`,
+      labelKey: 'accountJs.strengthWeak',
+      hintKey: 'accountJs.strengthTooShortHint',
+      hintVars: { len },
     };
   }
 
@@ -91,10 +127,8 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     return {
       level: 'strong',
       meetsMin: true,
-      labelRu: 'Надёжный',
-      labelEn: 'Strong',
-      hintRu: 'Отличный пароль.',
-      hintEn: 'Strong password.',
+      labelKey: 'accountJs.strengthStrong',
+      hintKey: 'accountJs.strengthStrongHint',
     };
   }
 
@@ -102,24 +136,20 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
     return {
       level: 'medium',
       meetsMin: true,
-      labelRu: 'Средний',
-      labelEn: 'Medium',
-      hintRu: 'Добавьте буквы разного регистра, цифры или спецсимволы для большей надёжности.',
-      hintEn: 'Add mixed case letters, digits, or symbols to make it stronger.',
+      labelKey: 'accountJs.strengthMedium',
+      hintKey: 'accountJs.strengthMediumHint',
     };
   }
 
   return {
     level: 'weak',
     meetsMin: true,
-    labelRu: 'Слабый',
-    labelEn: 'Weak',
-    hintRu: 'Добавьте буквы разного регистра, цифры и спецсимволы.',
-    hintEn: 'Mix uppercase, lowercase, digits, and symbols.',
+    labelKey: 'accountJs.strengthWeak',
+    hintKey: 'accountJs.strengthWeakHint',
   };
 }
 
-export function bindPasswordStrengthMeter(inputId: string, meterId: string) {
+export function bindPasswordStrengthMeter(inputId: string, meterId: string): void {
   const input = document.getElementById(inputId) as HTMLInputElement | null;
   const meter = document.getElementById(meterId);
   if (!input || !meter) return;
@@ -129,13 +159,15 @@ export function bindPasswordStrengthMeter(inputId: string, meterId: string) {
     const res = evaluatePasswordStrength(input.value);
     meter.dataset.level = res.level;
     if (textEl) {
-      const label = isEn() ? res.labelEn : res.labelRu;
-      const hint = isEn() ? res.hintEn : res.hintRu;
+      const locale = getActiveLocale();
+      const label = res.labelKey ? t(locale, res.labelKey) : '';
+      const hint = t(locale, res.hintKey, res.hintVars);
       textEl.textContent = label ? `${label} — ${hint}` : hint;
     }
   };
 
   input.addEventListener('input', update);
+  onLocaleChange(update);
   update();
 }
 
@@ -147,6 +179,7 @@ export function bindPasswordConfirmCheck(
   const passInput = document.getElementById(passwordId) as HTMLInputElement | null;
   const confirmInput = document.getElementById(confirmId) as HTMLInputElement | null;
   const hintEl = document.getElementById(hintId);
+  let shownOnce = false;
 
   const validate = (forceShow = false): boolean => {
     if (!passInput || !confirmInput) return true;
@@ -161,18 +194,18 @@ export function bindPasswordConfirmCheck(
       return false;
     }
 
+    shownOnce = true;
     const matches = p1.length > 0 && p1 === p2;
     if (hintEl) {
+      const locale = getActiveLocale();
       hintEl.classList.remove('is-hidden');
       hintEl.dataset.tone = matches ? 'ok' : 'error';
       if (!p2) {
-        hintEl.textContent = isEn()
-          ? 'Please confirm your password.'
-          : 'Повторите пароль для подтверждения.';
+        hintEl.textContent = t(locale, 'accountJs.confirmPrompt');
       } else if (matches) {
-        hintEl.textContent = isEn() ? 'Passwords match.' : 'Пароли совпадают.';
+        hintEl.textContent = t(locale, 'accountJs.confirmMatch');
       } else {
-        hintEl.textContent = isEn() ? 'Passwords do not match.' : 'Пароли не совпадают.';
+        hintEl.textContent = t(locale, 'accountJs.confirmMismatch');
       }
     }
     return matches;
@@ -180,10 +213,15 @@ export function bindPasswordConfirmCheck(
 
   passInput?.addEventListener('input', () => validate(false));
   confirmInput?.addEventListener('input', () => validate(false));
+  onLocaleChange(() => {
+    if (shownOnce || confirmInput?.value) {
+      validate(shownOnce);
+    }
+  });
   return () => validate(true);
 }
 
-export function initPasswordToggles() {
+export function initPasswordToggles(): void {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-password-toggle]');
   buttons.forEach((btn) => {
     const targetId = btn.dataset.passwordToggle;
@@ -194,13 +232,8 @@ export function initPasswordToggles() {
     const syncLabel = (visible: boolean) => {
       btn.setAttribute('aria-pressed', String(visible));
       btn.dataset.visible = visible ? 'true' : 'false';
-      const label = visible
-        ? isEn()
-          ? 'Hide password'
-          : 'Скрыть пароль'
-        : isEn()
-          ? 'Show password'
-          : 'Показать пароль';
+      const key = visible ? 'accountJs.hidePassword' : 'accountJs.showPassword';
+      const label = t(getActiveLocale(), key);
       btn.setAttribute('aria-label', label);
       btn.title = label;
     };
@@ -211,5 +244,6 @@ export function initPasswordToggles() {
       input.type = nextVisible ? 'text' : 'password';
       syncLabel(nextVisible);
     });
+    onLocaleChange(() => syncLabel(input.type !== 'password'));
   });
 }

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { formatDateUtc, getReleases } from '../lib/content';
 import { siteConfig, withBase } from '../lib/site-config';
 
@@ -13,103 +14,105 @@ const installer = latestLauncher?.installer ?? null;
 const hasInstaller = Boolean(latestLauncher?.published && installer && !installer.placeholder && installer.url);
 const hasZip = Boolean(latestLauncher?.published && primaryArtifact?.url);
 const isPublished = hasInstaller || hasZip;
+
+const launcherVars = {
+  launcherName: siteConfig.launcherName,
+  brandName: siteConfig.brandName,
+};
+const versionVars = {
+  version: latestLauncher?.version ?? 'beta',
+  launcherName: siteConfig.launcherName,
+};
 ---
 
 <BaseLayout
-  titleRu={`Скачать ${siteConfig.launcherName}`}
-  titleEn={`Download ${siteConfig.launcherName}`}
-  description={`Скачать ${siteConfig.launcherName} — единый лаунчер для всех игр и приложений ${siteConfig.brandName}.`}
+  titleKey="meta.downloadsTitle"
+  titleVars={{ launcherName: siteConfig.launcherName }}
+  descKey="meta.downloadsDescription"
+  descVars={launcherVars}
   currentPath="/downloads"
 >
   <section class="download-spotlight">
     <div class="badge-row">
-      <span class="badge badge-alpha">
-        <span data-i18n="ru">Единый лаунчер</span>
-        <span data-i18n="en">Unified Launcher</span>
+      <span class="badge badge-alpha" data-i18n-key="downloads.unifiedLauncher">
+        {t(DEFAULT_WEB_LOCALE, 'downloads.unifiedLauncher')}
       </span>
       <span class="badge">Windows x64</span>
       {latestLauncher && <span class="badge">{latestLauncher.tag}</span>}
       {latestLauncher && <span class="badge">{formatDateUtc(latestLauncher.publishedAtUtc)}</span>}
       {
         isPublished ? (
-          <span class="badge badge-ready">
-            <span data-i18n="ru">Доступно</span>
-            <span data-i18n="en">Available</span>
+          <span class="badge badge-ready" data-i18n-key="downloads.available">
+            {t(DEFAULT_WEB_LOCALE, 'downloads.available')}
           </span>
         ) : (
-          <span class="badge badge-alpha">
-            <span data-i18n="ru">Готовится к публикации</span>
-            <span data-i18n="en">Preparing for release</span>
+          <span class="badge badge-alpha" data-i18n-key="downloads.preparing">
+            {t(DEFAULT_WEB_LOCALE, 'downloads.preparing')}
           </span>
         )
       }
     </div>
 
-    <h1>
-      <span data-i18n="ru">Скачать {siteConfig.launcherName}</span>
-      <span data-i18n="en">Download {siteConfig.launcherName}</span>
+    <h1 data-i18n-key="downloads.title" data-i18n-vars={JSON.stringify(launcherVars)}>
+      {t(DEFAULT_WEB_LOCALE, 'downloads.title', launcherVars)}
     </h1>
-    <p class="muted">
-      <span data-i18n="ru">
-        Устанавливайте и обновляйте все игры и приложения {siteConfig.brandName} в одном месте через{' '}
-        <strong>{siteConfig.launcherName}</strong>.
-      </span>
-      <span data-i18n="en">
-        Install and update all {siteConfig.brandName} games and apps in one place with{' '}
-        <strong>{siteConfig.launcherName}</strong>.
-      </span>
-    </p>
+    <p
+      class="muted"
+      data-i18n-html="downloads.subtitleHtml"
+      data-i18n-vars={JSON.stringify(launcherVars)}
+      set:html={t(DEFAULT_WEB_LOCALE, 'downloads.subtitleHtml', launcherVars)}
+    />
 
     {
       !isPublished && (
-        <div class="notice">
-          <span data-i18n="ru">
-            Сборка <code>{latestLauncher?.version}</code> (Windows x64) готовится к публикации —
-            кнопка скачивания установщика активируется сразу после загрузки релиза в GitHub Releases.
-          </span>
-          <span data-i18n="en">
-            Build <code>{latestLauncher?.version}</code> (Windows x64) is being prepared for
-            release — installer download will activate as soon as the release is uploaded to GitHub
-            Releases.
-          </span>
-        </div>
+        <div
+          class="notice"
+          data-i18n-html="downloads.preparingNoticeHtml"
+          data-i18n-vars={JSON.stringify(versionVars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'downloads.preparingNoticeHtml', versionVars)}
+        />
       )
     }
 
     <div class="actions">
       {
         hasInstaller && installer ? (
-          <a class="btn btn-primary btn-lg" href={installer.url} rel="noopener noreferrer">
-            <span data-i18n="ru">
-              Скачать установщик (.exe) · {latestLauncher.version}
-            </span>
-            <span data-i18n="en">
-              Download Installer (.exe) · {latestLauncher.version}
-            </span>
+          <a
+            class="btn btn-primary btn-lg"
+            href={installer.url}
+            rel="noopener noreferrer"
+            data-i18n-key="downloads.downloadInstaller"
+            data-i18n-vars={JSON.stringify({ version: latestLauncher.version })}
+          >
+            {t(DEFAULT_WEB_LOCALE, 'downloads.downloadInstaller', {
+              version: latestLauncher.version,
+            })}
           </a>
         ) : hasZip && primaryArtifact ? (
-          <a class="btn btn-primary btn-lg" href={primaryArtifact.url} rel="noopener noreferrer">
-            <span data-i18n="ru">
-              Скачать {siteConfig.launcherName} ({latestLauncher.version})
-            </span>
-            <span data-i18n="en">
-              Download {siteConfig.launcherName} ({latestLauncher.version})
-            </span>
+          <a
+            class="btn btn-primary btn-lg"
+            href={primaryArtifact.url}
+            rel="noopener noreferrer"
+            data-i18n-key="downloads.downloadLauncherVersion"
+            data-i18n-vars={JSON.stringify(versionVars)}
+          >
+            {t(DEFAULT_WEB_LOCALE, 'downloads.downloadLauncherVersion', versionVars)}
           </a>
         ) : (
-          <span class="btn btn-primary btn-lg btn-disabled" aria-disabled="true">
-            <span data-i18n="ru">
-              Скачать установщик (.exe) · {latestLauncher?.version ?? 'beta'}
-            </span>
-            <span data-i18n="en">
-              Download Installer (.exe) · {latestLauncher?.version ?? 'beta'}
-            </span>
+          <span
+            class="btn btn-primary btn-lg btn-disabled"
+            aria-disabled="true"
+            data-i18n-key="downloads.downloadInstaller"
+            data-i18n-vars={JSON.stringify({ version: latestLauncher?.version ?? 'beta' })}
+          >
+            {t(DEFAULT_WEB_LOCALE, 'downloads.downloadInstaller', {
+              version: latestLauncher?.version ?? 'beta',
+            })}
           </span>
         )
       }
-      <a class="btn" href={withBase('/changelogs')}>
-        <span data-i18n="ru">Что нового</span>
-        <span data-i18n="en">Release Notes</span>
+      <a class="btn" href={withBase('/changelogs')} data-i18n-key="downloads.releaseNotes">
+        {t(DEFAULT_WEB_LOCALE, 'downloads.releaseNotes')}
       </a>
       <a
         class="btn"
@@ -121,45 +124,38 @@ const isPublished = hasInstaller || hasZip;
       </a>
     </div>
 
-    <p class="muted" style="margin: 0.9rem 0 0; font-size: 0.9rem;">
-      <span data-i18n="ru">
-        Всё необходимое для работы лаунчера уже включено в установщик — отдельная установка .NET
-        не требуется.
-      </span>
-      <span data-i18n="en">
-        Everything needed to run the launcher is already bundled in the installer — no separate
-        .NET installation is required.
-      </span>
+    <p
+      class="muted"
+      style="margin: 0.9rem 0 0; font-size: 0.9rem;"
+      data-i18n-key="downloads.noDotnetNeeded"
+    >
+      {t(DEFAULT_WEB_LOCALE, 'downloads.noDotnetNeeded')}
     </p>
 
     {
       hasZip && primaryArtifact && (
         <p class="muted" style="margin: 0.45rem 0 0; font-size: 0.85rem;">
-          <span data-i18n="ru">
-            Для ручной распаковки без установщика:{' '}
-            <a href={primaryArtifact.url} rel="noopener noreferrer">
-              Портативный архив (.zip)
-            </a>
-          </span>
-          <span data-i18n="en">
-            For manual extraction without the installer:{' '}
-            <a href={primaryArtifact.url} rel="noopener noreferrer">
-              Portable archive (.zip)
-            </a>
-          </span>
+          <span data-i18n-key="downloads.portablePrefix">
+            {t(DEFAULT_WEB_LOCALE, 'downloads.portablePrefix')}
+          </span>{' '}
+          <a
+            href={primaryArtifact.url}
+            rel="noopener noreferrer"
+            data-i18n-key="downloads.portableArchive"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'downloads.portableArchive')}
+          </a>
         </p>
       )
     }
   </section>
 
   <p class="subtle-versions-link">
-    <span data-i18n="ru">
-      Нужна конкретная версия или ручная установка?{' '}
-      <a href={withBase('/versions')}>Посмотреть все версии →</a>
-    </span>
-    <span data-i18n="en">
-      Need a specific version or manual installation?{' '}
-      <a href={withBase('/versions')}>View all versions →</a>
-    </span>
+    <span data-i18n-key="downloads.needSpecificVersion">
+      {t(DEFAULT_WEB_LOCALE, 'downloads.needSpecificVersion')}
+    </span>{' '}
+    <a href={withBase('/versions')} data-i18n-key="downloads.viewAllVersions">
+      {t(DEFAULT_WEB_LOCALE, 'downloads.viewAllVersions')}
+    </a>
   </p>
 </BaseLayout>

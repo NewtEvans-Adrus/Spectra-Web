@@ -61,21 +61,21 @@ export function getProjectBySlug(slug: string): ProjectDescriptor | undefined {
   return getProjects().find((project) => project.slug === slug);
 }
 
-export function getProjectStatusLabel(status: ProjectStatus): { ru: string; en: string } {
+export function getProjectStatusLabel(status: ProjectStatus): { ru: string; en: string; key: string } {
   switch (status) {
     case 'alpha':
-      return { ru: 'Альфа', en: 'Alpha' };
+      return { ru: 'Альфа', en: 'Alpha', key: 'projects.statusAlpha' };
     case 'beta':
-      return { ru: 'Бета', en: 'Beta' };
+      return { ru: 'Бета', en: 'Beta', key: 'projects.statusBeta' };
     case 'released':
-      return { ru: 'Релиз', en: 'Released' };
+      return { ru: 'Релиз', en: 'Released', key: 'projects.statusReleased' };
     case 'planned':
-      return { ru: 'В планах', en: 'Planned' };
+      return { ru: 'В планах', en: 'Planned', key: 'projects.statusPlanned' };
   }
 }
 
-export function getProjectTypeLabel(type: ProjectType): { ru: string; en: string } {
+export function getProjectTypeLabel(type: ProjectType): { ru: string; en: string; key: string } {
   return type === 'game'
-    ? { ru: 'Игра', en: 'Game' }
-    : { ru: 'Приложение', en: 'App' };
+    ? { ru: 'Игра', en: 'Game', key: 'projects.typeGame' }
+    : { ru: 'Приложение', en: 'App', key: 'projects.typeApp' };
 }

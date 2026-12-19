@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
 import { getEnabledAccountProviders } from '../../lib/integrations';
 
 const enabledProviders = getEnabledAccountProviders();
@@ -12,9 +13,8 @@ const enabledProviders = getEnabledAccountProviders();
   {
     enabledProviders.length > 0 && (
       <>
-        <h3 style="margin: 0 0 0.35rem;">
-          <span data-i18n="ru">Связанные платформы</span>
-          <span data-i18n="en">Linked Platforms</span>
+        <h3 style="margin: 0 0 0.35rem;" data-i18n-key="account.linkedPlatforms">
+          {t(DEFAULT_WEB_LOCALE, 'account.linkedPlatforms')}
         </h3>
         <div class="account-providers-list">
           {enabledProviders.map((provider) => (
@@ -23,8 +23,7 @@ const enabledProviders = getEnabledAccountProviders();
               class="btn"
               data-account-provider={provider.id}
             >
-              <span data-i18n="ru">{provider.labelRu}</span>
-              <span data-i18n="en">{provider.labelEn}</span>
+              {provider.name}
             </button>
           ))}
         </div>

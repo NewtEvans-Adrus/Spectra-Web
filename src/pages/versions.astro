@@ -1,43 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReleaseCard from '../components/ReleaseCard.astro';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { getReleases, getRuntimes } from '../lib/content';
 import { siteConfig, withBase } from '../lib/site-config';
 
 const launcherReleases = getReleases('launcher');
 const gameReleases = getReleases('game');
 const runtimes = getRuntimes();
+
+const subtitleVars = {
+  launcherName: siteConfig.launcherName,
+  brandName: siteConfig.brandName,
+  downloadsHref: withBase('/downloads'),
+};
+const launcherSectionVars = { launcherName: siteConfig.launcherName };
 ---
 
 <BaseLayout
-  titleRu="Архив версий"
-  titleEn="All Versions"
-  description="Полный архив версий SpectraHub, VoxelEvolution и требуемых рантаймов для ручной установки."
+  titleKey="meta.versionsTitle"
+  descKey="meta.versionsDescription"
   currentPath="/versions"
 >
-  <h1>
-    <span data-i18n="ru">Архив версий</span>
-    <span data-i18n="en">All Versions</span>
-  </h1>
-  <p class="muted">
-    <span data-i18n="ru">
-      Полный каталог всех сборок <strong>{siteConfig.launcherName}</strong>,{' '}
-      <strong>VoxelEvolution</strong> и будущих приложений {siteConfig.brandName} для ручной
-      установки. Для обычного использования рекомендуем{' '}
-      <a href={withBase('/downloads')}>скачать {siteConfig.launcherName}</a>.
-    </span>
-    <span data-i18n="en">
-      Complete archive of all <strong>{siteConfig.launcherName}</strong>,{' '}
-      <strong>VoxelEvolution</strong>, and upcoming {siteConfig.brandName} builds for manual
-      installation. For most users, we recommend{' '}
-      <a href={withBase('/downloads')}>downloading {siteConfig.launcherName}</a>.
-    </span>
-  </p>
+  <h1 data-i18n-key="versions.title">{t(DEFAULT_WEB_LOCALE, 'versions.title')}</h1>
+  <p
+    class="muted"
+    data-i18n-html="versions.subtitleHtml"
+    data-i18n-vars={JSON.stringify(subtitleVars)}
+    set:html={t(DEFAULT_WEB_LOCALE, 'versions.subtitleHtml', subtitleVars)}
+  />
 
   <div class="actions" style="margin-top: 0.75rem;">
-    <a class="btn" href={withBase('/changelogs')}>
-      <span data-i18n="ru">Все чейнджлоги</span>
-      <span data-i18n="en">All Changelogs</span>
+    <a class="btn" href={withBase('/changelogs')} data-i18n-key="versions.allChangelogs">
+      {t(DEFAULT_WEB_LOCALE, 'versions.allChangelogs')}
     </a>
     <a
       class="btn"
@@ -57,44 +52,36 @@ const runtimes = getRuntimes();
     </a>
   </div>
 
-  <h2 class="section-title">
-    <span data-i18n="ru">{siteConfig.launcherName} (Лаунчер)</span>
-    <span data-i18n="en">{siteConfig.launcherName} (Launcher)</span>
+  <h2
+    class="section-title"
+    data-i18n-key="versions.launcherSection"
+    data-i18n-vars={JSON.stringify(launcherSectionVars)}
+  >
+    {t(DEFAULT_WEB_LOCALE, 'versions.launcherSection', launcherSectionVars)}
   </h2>
   <div class="grid-2">
     {launcherReleases.map((release) => <ReleaseCard release={release} />)}
   </div>
 
-  <h2 class="section-title">
-    <span data-i18n="ru">VoxelEvolution (Игра)</span>
-    <span data-i18n="en">VoxelEvolution (Game)</span>
+  <h2 class="section-title" data-i18n-key="versions.gameSection">
+    {t(DEFAULT_WEB_LOCALE, 'versions.gameSection')}
   </h2>
   <div class="grid-2">
     {gameReleases.map((release) => <ReleaseCard release={release} />)}
   </div>
 
-  <h2 class="section-title">
-    <span data-i18n="ru">Требуемые рантаймы</span>
-    <span data-i18n="en">Required Runtimes</span>
+  <h2 class="section-title" data-i18n-key="versions.runtimesSection">
+    {t(DEFAULT_WEB_LOCALE, 'versions.runtimesSection')}
   </h2>
   <div class="card">
     <table class="data-table">
       <thead>
         <tr>
           <th>ID</th>
-          <th>
-            <span data-i18n="ru">Название</span>
-            <span data-i18n="en">Name</span>
-          </th>
-          <th>
-            <span data-i18n="ru">Версия</span>
-            <span data-i18n="en">Version</span>
-          </th>
+          <th data-i18n-key="versions.colName">{t(DEFAULT_WEB_LOCALE, 'versions.colName')}</th>
+          <th data-i18n-key="versions.colVersion">{t(DEFAULT_WEB_LOCALE, 'versions.colVersion')}</th>
           <th>RID</th>
-          <th>
-            <span data-i18n="ru">Ссылка</span>
-            <span data-i18n="en">Link</span>
-          </th>
+          <th data-i18n-key="versions.colLink">{t(DEFAULT_WEB_LOCALE, 'versions.colLink')}</th>
         </tr>
       </thead>
       <tbody>
@@ -106,9 +93,8 @@ const runtimes = getRuntimes();
               <td><code>{rt.version}</code></td>
               <td><code>{rt.rid}</code></td>
               <td>
-                <a href={rt.downloadUrl} rel="noopener noreferrer">
-                  <span data-i18n="ru">Скачать</span>
-                  <span data-i18n="en">Download</span>
+                <a href={rt.downloadUrl} rel="noopener noreferrer" data-i18n-key="versions.download">
+                  {t(DEFAULT_WEB_LOCALE, 'versions.download')}
                 </a>
               </td>
             </tr>

@@ -1,0 +1,91 @@
+---
+import { DEFAULT_WEB_LOCALE, ENABLED_LANGUAGES, getLanguageInfo, t } from '../i18n';
+
+const defaultLang = getLanguageInfo(DEFAULT_WEB_LOCALE);
+---
+
+<div class="lang-picker" id="site-lang-picker">
+  <button
+    type="button"
+    class="lang-picker-btn"
+    id="site-lang-toggle"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="site-lang-menu"
+    aria-label={t(DEFAULT_WEB_LOCALE, 'nav.languageSwitcherAria')}
+    data-i18n-aria="nav.languageSwitcherAria"
+  >
+    <svg
+      class="lang-picker-globe"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </svg>
+    <span class="lang-picker-code" id="site-lang-current-code">{defaultLang.shortCode}</span>
+    <span class="lang-picker-name" id="site-lang-current-name">{defaultLang.nativeName}</span>
+    <svg
+      class="lang-picker-chevron"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  <div
+    class="lang-picker-menu"
+    id="site-lang-menu"
+    role="listbox"
+    aria-label={t(DEFAULT_WEB_LOCALE, 'nav.languageSwitcherAria')}
+    data-i18n-aria="nav.languageSwitcherAria"
+    hidden
+  >
+    {
+      ENABLED_LANGUAGES.map((lang) => (
+        <button
+          type="button"
+          class={`lang-option${lang.code === DEFAULT_WEB_LOCALE ? ' is-active' : ''}`}
+          role="option"
+          data-set-lang={lang.code}
+          aria-selected={lang.code === DEFAULT_WEB_LOCALE ? 'true' : 'false'}
+        >
+          <span class="lang-option-native">{lang.nativeName}</span>
+          <span class="lang-option-meta">
+            <span class="lang-option-code">{lang.shortCode}</span>
+            <svg
+              class="lang-option-check"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+        </button>
+      ))
+    }
+  </div>
+</div>

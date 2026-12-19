@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import '../../styles/projects.css';
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
 import { getProjects } from '../../lib/projects';
 import { siteConfig } from '../../lib/site-config';
 
@@ -9,55 +10,66 @@ const projects = getProjects();
 const games = projects.filter((p) => p.type === 'game' && p.status !== 'planned');
 const apps = projects.filter((p) => p.type === 'app' && p.status !== 'planned');
 const upcoming = projects.filter((p) => p.status === 'planned');
+
+const brandVars = { brandName: siteConfig.brandName };
+const expansionVars = {
+  brandName: siteConfig.brandName,
+  launcherName: siteConfig.launcherName,
+};
+const gamesCountVars = { count: games.length };
+const appsCountVars = { count: apps.length };
 ---
 
 <BaseLayout
-  titleRu="Проекты"
-  titleEn="Projects"
-  description="Каталог игр и приложений экосистемы SpectraLabGames: VoxelEvolution, SpectraHub и будущие проекты."
+  titleKey="meta.projectsTitle"
+  descKey="meta.projectsDescription"
   currentPath="/projects"
 >
   <section class="hero">
     <div class="badge-row">
-      <span class="badge badge-runtime">
-        <span data-i18n="ru">Экосистема {siteConfig.brandName}</span>
-        <span data-i18n="en">{siteConfig.brandName} Ecosystem</span>
+      <span
+        class="badge badge-runtime"
+        data-i18n-key="projects.badgeEcosystem"
+        data-i18n-vars={JSON.stringify(brandVars)}
+      >
+        {t(DEFAULT_WEB_LOCALE, 'projects.badgeEcosystem', brandVars)}
       </span>
     </div>
-    <h1>
-      <span data-i18n="ru">Проекты {siteConfig.brandName}</span>
-      <span data-i18n="en">{siteConfig.brandName} Projects</span>
+    <h1 data-i18n-key="projects.title" data-i18n-vars={JSON.stringify(brandVars)}>
+      {t(DEFAULT_WEB_LOCALE, 'projects.title', brandVars)}
     </h1>
-    <p>
-      <span data-i18n="ru">
-        Каталог игр, лаунчеров и инструментов экосистемы <strong>{siteConfig.brandName}</strong>.
-      </span>
-      <span data-i18n="en">
-        Catalog of games, launchers, and tools in the <strong>{siteConfig.brandName}</strong>{' '}
-        ecosystem.
-      </span>
-    </p>
+    <p
+      data-i18n-html="projects.subtitleHtml"
+      data-i18n-vars={JSON.stringify(brandVars)}
+      set:html={t(DEFAULT_WEB_LOCALE, 'projects.subtitleHtml', brandVars)}
+    />
   </section>
 
   <nav class="anchor-bar" aria-label="Project categories">
-    <a class="anchor-pill" href="#games">
-      <span data-i18n="ru">Игры ({games.length})</span>
-      <span data-i18n="en">Games ({games.length})</span>
+    <a
+      class="anchor-pill"
+      href="#games"
+      data-i18n-key="projects.gamesCount"
+      data-i18n-vars={JSON.stringify(gamesCountVars)}
+    >
+      {t(DEFAULT_WEB_LOCALE, 'projects.gamesCount', gamesCountVars)}
     </a>
-    <a class="anchor-pill" href="#apps">
-      <span data-i18n="ru">Приложения ({apps.length})</span>
-      <span data-i18n="en">Apps ({apps.length})</span>
+    <a
+      class="anchor-pill"
+      href="#apps"
+      data-i18n-key="projects.appsCount"
+      data-i18n-vars={JSON.stringify(appsCountVars)}
+    >
+      {t(DEFAULT_WEB_LOCALE, 'projects.appsCount', appsCountVars)}
     </a>
-    <a class="anchor-pill" href="#upcoming">
-      <span data-i18n="ru">В планах</span>
-      <span data-i18n="en">Upcoming</span>
+    <a class="anchor-pill" href="#upcoming" data-i18n-key="projects.upcoming">
+      {t(DEFAULT_WEB_LOCALE, 'projects.upcoming')}
     </a>
   </nav>
 
   <section id="games" class="projects-section">
-    <h2 class="section-title">
-      <span data-i18n="ru">Игры</span>
-      <span data-i18n="en">Games</span>
+    <h2 class="section-title" data-i18n-key="projects.gamesTitle">
+      {t(DEFAULT_WEB_LOCALE, 'projects.gamesTitle')}
     </h2>
     <div class="grid-2">
       {games.map((project) => <ProjectCard project={project} />)}
@@ -65,9 +77,8 @@ const upcoming = projects.filter((p) => p.status === 'planned');
   </section>
 
   <section id="apps" class="projects-section">
-    <h2 class="section-title">
-      <span data-i18n="ru">Приложения</span>
-      <span data-i18n="en">Applications</span>
+    <h2 class="section-title" data-i18n-key="projects.appsTitle">
+      {t(DEFAULT_WEB_LOCALE, 'projects.appsTitle')}
     </h2>
     <div class="grid-2">
       {apps.map((project) => <ProjectCard project={project} />)}
@@ -75,35 +86,31 @@ const upcoming = projects.filter((p) => p.status === 'planned');
   </section>
 
   <section id="upcoming" class="projects-section">
-    <h2 class="section-title">
-      <span data-i18n="ru">В планах</span>
-      <span data-i18n="en">Upcoming</span>
+    <h2 class="section-title" data-i18n-key="projects.upcomingTitle">
+      {t(DEFAULT_WEB_LOCALE, 'projects.upcomingTitle')}
     </h2>
     <div class="grid-2">
       {upcoming.map((project) => <ProjectCard project={project} />)}
       <article class="card">
         <div class="badge-row" style="margin-bottom: 0.5rem;">
-          <span class="badge">
-            <span data-i18n="ru">Расширение экосистемы</span>
-            <span data-i18n="en">Ecosystem Expansion</span>
+          <span class="badge" data-i18n-key="projects.expansionBadge">
+            {t(DEFAULT_WEB_LOCALE, 'projects.expansionBadge')}
           </span>
         </div>
-        <h3 style="margin-top: 0;">
-          <span data-i18n="ru">Будущие игры и инструменты {siteConfig.brandName}</span>
-          <span data-i18n="en">Upcoming {siteConfig.brandName} Games &amp; Tools</span>
+        <h3
+          style="margin-top: 0;"
+          data-i18n-key="projects.expansionTitle"
+          data-i18n-vars={JSON.stringify(brandVars)}
+        >
+          {t(DEFAULT_WEB_LOCALE, 'projects.expansionTitle', brandVars)}
         </h3>
-        <p class="muted" style="margin-bottom: 0;">
-          <span data-i18n="ru">
-            Мы работаем над новыми играми и инструментами экосистемы {siteConfig.brandName}. По мере
-            анонсов новые проекты будут появляться в этом разделе и сразу становиться доступны в{' '}
-            <strong>{siteConfig.launcherName}</strong>.
-          </span>
-          <span data-i18n="en">
-            We are working on new games and tools for the {siteConfig.brandName} ecosystem. Upcoming
-            projects will appear here as they are announced and become available in{' '}
-            <strong>{siteConfig.launcherName}</strong>.
-          </span>
-        </p>
+        <p
+          class="muted"
+          style="margin-bottom: 0;"
+          data-i18n-html="projects.expansionDescHtml"
+          data-i18n-vars={JSON.stringify(expansionVars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'projects.expansionDescHtml', expansionVars)}
+        />
       </article>
     </div>
   </section>

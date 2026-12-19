@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import type { ReleaseDescriptor } from '../lib/content';
 import { formatDateUtc } from '../lib/content';
 
@@ -16,14 +17,12 @@ const { release } = Astro.props;
     <span class="badge">{formatDateUtc(release.publishedAtUtc)}</span>
     {
       release.published ? (
-        <span class="badge badge-ready">
-          <span data-i18n="ru">Опубликован</span>
-          <span data-i18n="en">Published</span>
+        <span class="badge badge-ready" data-i18n-key="changelogs.published">
+          {t(DEFAULT_WEB_LOCALE, 'changelogs.published')}
         </span>
       ) : (
-        <span class="badge badge-alpha">
-          <span data-i18n="ru">Готовится к публикации</span>
-          <span data-i18n="en">Preparing for release</span>
+        <span class="badge badge-alpha" data-i18n-key="changelogs.preparing">
+          {t(DEFAULT_WEB_LOCALE, 'changelogs.preparing')}
         </span>
       )
     }
@@ -35,25 +34,18 @@ const { release } = Astro.props;
   </div>
 
   <h3>
-    <span data-i18n="ru">{release.title.ru}</span>
-    <span data-i18n="en">{release.title.en}</span>
+    <span data-i18n-fallback="ru">{release.title.ru}</span>
+    <span data-i18n-fallback="en">{release.title.en}</span>
   </h3>
   <p class="muted">
-    <span data-i18n="ru">{release.summary.ru}</span>
-    <span data-i18n="en">{release.summary.en}</span>
+    <span data-i18n-fallback="ru">{release.summary.ru}</span>
+    <span data-i18n-fallback="en">{release.summary.en}</span>
   </p>
 
   {
     !release.published && (
-      <div class="notice">
-        <span data-i18n="ru">
-          Готовится к публикации: архивы ещё не загружены в GitHub Releases, прямые ссылки на
-          скачивание появятся сразу после публикации.
-        </span>
-        <span data-i18n="en">
-          Preparing for release: archives have not been uploaded to GitHub Releases yet; direct
-          download links will be enabled once published.
-        </span>
+      <div class="notice" data-i18n-key="changelogs.preparingNotice">
+        {t(DEFAULT_WEB_LOCALE, 'changelogs.preparingNotice')}
       </div>
     )
   }
@@ -61,18 +53,9 @@ const { release } = Astro.props;
   <table class="data-table">
     <thead>
       <tr>
-        <th>
-          <span data-i18n="ru">Пакет</span>
-          <span data-i18n="en">Package</span>
-        </th>
-        <th>
-          <span data-i18n="ru">Тег</span>
-          <span data-i18n="en">Tag</span>
-        </th>
-        <th>
-          <span data-i18n="ru">Статус</span>
-          <span data-i18n="en">Status</span>
-        </th>
+        <th data-i18n-key="changelogs.colPackage">{t(DEFAULT_WEB_LOCALE, 'changelogs.colPackage')}</th>
+        <th data-i18n-key="changelogs.colTag">{t(DEFAULT_WEB_LOCALE, 'changelogs.colTag')}</th>
+        <th data-i18n-key="changelogs.colStatus">{t(DEFAULT_WEB_LOCALE, 'changelogs.colStatus')}</th>
       </tr>
     </thead>
     <tbody>
@@ -91,14 +74,12 @@ const { release } = Astro.props;
             <td><code>{artifact.releaseTag}</code></td>
             <td>
               {release.published ? (
-                <span class="badge badge-ready">
-                  <span data-i18n="ru">Доступно</span>
-                  <span data-i18n="en">Ready</span>
+                <span class="badge badge-ready" data-i18n-key="changelogs.statusReady">
+                  {t(DEFAULT_WEB_LOCALE, 'changelogs.statusReady')}
                 </span>
               ) : (
-                <span class="badge badge-alpha">
-                  <span data-i18n="ru">Готовится</span>
-                  <span data-i18n="en">Pending</span>
+                <span class="badge badge-alpha" data-i18n-key="changelogs.statusPending">
+                  {t(DEFAULT_WEB_LOCALE, 'changelogs.statusPending')}
                 </span>
               )}
             </td>
@@ -109,7 +90,21 @@ const { release } = Astro.props;
   </table>
 
   <div class="actions" style="margin-top: 1rem;">
-    <a class="btn" data-i18n="ru" href={release.changelogs.ru.url}>Патчноуты (RU)</a>
-    <a class="btn" data-i18n="en" href={release.changelogs.en.url}>Release Notes (EN)</a>
+    <a
+      class="btn"
+      data-i18n-fallback="ru"
+      data-i18n-key="changelogs.releaseNotesRu"
+      href={release.changelogs.ru.url}
+    >
+      {t(DEFAULT_WEB_LOCALE, 'changelogs.releaseNotesRu')}
+    </a>
+    <a
+      class="btn"
+      data-i18n-fallback="en"
+      data-i18n-key="changelogs.releaseNotesEn"
+      href={release.changelogs.en.url}
+    >
+      {t(DEFAULT_WEB_LOCALE, 'changelogs.releaseNotesEn')}
+    </a>
   </div>
 </article>

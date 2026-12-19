@@ -1,79 +1,68 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/account.css';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { getSupportEmail } from '../lib/feedback-guard';
 import { siteConfig, withBase } from '../lib/site-config';
 
 const supportEmail = getSupportEmail();
+const descVars = { brandName: siteConfig.brandName, supportEmail };
+const subtitleVars = { launcherName: siteConfig.launcherName, supportEmail };
+const rule1Vars = { launcherName: siteConfig.launcherName };
 ---
 
 <BaseLayout
-  titleRu="Поддержка и обратная связь"
-  titleEn="Support & Feedback"
-  description={`Обратная связь с разработчиком ${siteConfig.brandName}: баг-репорты, идеи и вопросы по Spectra Account (${supportEmail}).`}
+  titleKey="meta.supportTitle"
+  descKey="meta.supportDescription"
+  descVars={descVars}
   currentPath="/support"
 >
   <section class="hero">
     <div class="badge-row">
       <span class="badge badge-alpha">{siteConfig.brandName}</span>
-      <span class="badge badge-runtime">
-        <span data-i18n="ru">Обратная связь</span>
-        <span data-i18n="en">Developer Support</span>
+      <span class="badge badge-runtime" data-i18n-key="support.badge">
+        {t(DEFAULT_WEB_LOCALE, 'support.badge')}
       </span>
     </div>
-    <h1>
-      <span data-i18n="ru">Написать разработчику</span>
-      <span data-i18n="en">Write to the Developer</span>
-    </h1>
-    <p>
-      <span data-i18n="ru">
-        Нашли ошибку в <em>VoxelEvolution</em> или лаунчере <strong>{siteConfig.launcherName}</strong>,
-        есть идея или вопрос по <strong>Spectra Account</strong>? Сформируйте структурированное письмо
-        для официальной почты <code>{supportEmail}</code>.
-      </span>
-      <span data-i18n="en">
-        Found a bug in <em>VoxelEvolution</em> or <strong>{siteConfig.launcherName}</strong>, have a
-        suggestion, or need help with <strong>Spectra Account</strong>? Compose a structured message for
-        our official address <code>{supportEmail}</code>.
-      </span>
-    </p>
+    <h1 data-i18n-key="support.title">{t(DEFAULT_WEB_LOCALE, 'support.title')}</h1>
+    <p
+      data-i18n-html="support.subtitleHtml"
+      data-i18n-vars={JSON.stringify(subtitleVars)}
+      set:html={t(DEFAULT_WEB_LOCALE, 'support.subtitleHtml', subtitleVars)}
+    />
   </section>
 
   <div class="grid-2">
     <div class="card card-accent">
-      <h2>
-        <span data-i18n="ru">Форма обращения</span>
-        <span data-i18n="en">Feedback Form</span>
-      </h2>
-      <p class="muted" style="margin-top: 0; font-size: 0.92rem;">
-        <span data-i18n="ru">
-          После проверки вы можете открыть готовое письмо в почтовом клиенте или скопировать его в
-          буфер обмена.
-        </span>
-        <span data-i18n="en">
-          After validation, you can open the prepared email in your mail client or copy it to the
-          clipboard.
-        </span>
+      <h2 data-i18n-key="support.formTitle">{t(DEFAULT_WEB_LOCALE, 'support.formTitle')}</h2>
+      <p class="muted" style="margin-top: 0; font-size: 0.92rem;" data-i18n-key="support.formSubtitle">
+        {t(DEFAULT_WEB_LOCALE, 'support.formSubtitle')}
       </p>
 
       <form id="support-feedback-form" class="auth-form" novalidate>
         <div class="auth-field">
-          <label for="support-category">
-            <span data-i18n="ru">Категория обращения</span>
-            <span data-i18n="en">Category</span>
+          <label for="support-category" data-i18n-key="support.categoryLabel">
+            {t(DEFAULT_WEB_LOCALE, 'support.categoryLabel')}
           </label>
           <select id="support-category" name="category" class="support-control">
-            <option value="bug">Сообщить об ошибке</option>
-            <option value="idea">Идея или предложение</option>
-            <option value="account">Вопрос по аккаунту</option>
-            <option value="other">Другое по делу</option>
+            <option value="bug" data-i18n-key="support.catBug">
+              {t(DEFAULT_WEB_LOCALE, 'support.catBug')}
+            </option>
+            <option value="idea" data-i18n-key="support.catIdea">
+              {t(DEFAULT_WEB_LOCALE, 'support.catIdea')}
+            </option>
+            <option value="account" data-i18n-key="support.catAccount">
+              {t(DEFAULT_WEB_LOCALE, 'support.catAccount')}
+            </option>
+            <option value="other" data-i18n-key="support.catOther">
+              {t(DEFAULT_WEB_LOCALE, 'support.catOther')}
+            </option>
           </select>
         </div>
 
         <div class="auth-field">
-          <label for="support-subject">
-            <span data-i18n="ru">Тема обращения</span>
-            <span data-i18n="en">Subject</span>
+          <label for="support-subject" data-i18n-key="support.subjectLabel">
+            {t(DEFAULT_WEB_LOCALE, 'support.subjectLabel')}
           </label>
           <input
             id="support-subject"
@@ -82,15 +71,15 @@ const supportEmail = getSupportEmail();
             minlength="6"
             maxlength="120"
             required
-            placeholder="Кратко опишите суть (6–120 символов)"
+            placeholder={t(DEFAULT_WEB_LOCALE, 'support.subjectPlaceholder')}
+            data-i18n-placeholder="support.subjectPlaceholder"
           />
         </div>
 
         <div class="auth-field">
           <div class="support-label-row">
-            <label for="support-message">
-              <span data-i18n="ru">Подробное описание</span>
-              <span data-i18n="en">Detailed description</span>
+            <label for="support-message" data-i18n-key="support.messageLabel">
+              {t(DEFAULT_WEB_LOCALE, 'support.messageLabel')}
             </label>
             <span id="support-char-counter" class="support-counter">0 / 2000</span>
           </div>
@@ -102,7 +91,8 @@ const supportEmail = getSupportEmail();
             maxlength="2000"
             required
             class="support-control support-textarea"
-            placeholder="Опишите шаги воспроизведения, проблему или ваше предложение..."
+            placeholder={t(DEFAULT_WEB_LOCALE, 'support.messagePlaceholder')}
+            data-i18n-placeholder="support.messagePlaceholder"
           ></textarea>
         </div>
 
@@ -119,20 +109,27 @@ const supportEmail = getSupportEmail();
 
         <label class="auth-checkbox">
           <input id="support-confirm" name="confirm" type="checkbox" />
-          <span>
-            <span data-i18n="ru">Подтверждаю, что обращение по делу и без спама</span>
-            <span data-i18n="en">I confirm this message is on-topic and contains no spam</span>
+          <span data-i18n-key="support.confirmLabel">
+            {t(DEFAULT_WEB_LOCALE, 'support.confirmLabel')}
           </span>
         </label>
 
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="btn-support-open-mail">
-            <span data-i18n="ru">Открыть в почте</span>
-            <span data-i18n="en">Open in Mail</span>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="btn-support-open-mail"
+            data-i18n-key="support.openMail"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'support.openMail')}
           </button>
-          <button type="button" class="btn" id="btn-support-copy">
-            <span data-i18n="ru">Скопировать письмо</span>
-            <span data-i18n="en">Copy Email</span>
+          <button
+            type="button"
+            class="btn"
+            id="btn-support-copy"
+            data-i18n-key="support.copyEmail"
+          >
+            {t(DEFAULT_WEB_LOCALE, 'support.copyEmail')}
           </button>
         </div>
 
@@ -142,55 +139,28 @@ const supportEmail = getSupportEmail();
     </div>
 
     <div class="card">
-      <h2>
-        <span data-i18n="ru">Рекомендации и защита от спама</span>
-        <span data-i18n="en">Guidelines &amp; Anti-Spam Rules</span>
-      </h2>
+      <h2 data-i18n-key="support.rulesTitle">{t(DEFAULT_WEB_LOCALE, 'support.rulesTitle')}</h2>
       <p class="muted" style="font-size: 0.92rem;">
-        <span data-i18n="ru">
-          Официальный контакт поддержки: <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
-        </span>
-        <span data-i18n="en">
-          Official support email: <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
-        </span>
+        <span data-i18n-key="support.officialEmailPrefix">
+          {t(DEFAULT_WEB_LOCALE, 'support.officialEmailPrefix')}
+        </span>{' '}
+        <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
       </p>
       <ul class="muted" style="padding-left: 1.2rem; margin: 0 0 1.15rem;">
-        <li>
-          <span data-i18n="ru">
-            Указывайте версию игры или лаунчера <strong>{siteConfig.launcherName}</strong> и шаги,
-            приводящие к ошибке.
-          </span>
-          <span data-i18n="en">
-            Include your game or <strong>{siteConfig.launcherName}</strong> version and steps to
-            reproduce the issue.
-          </span>
-        </li>
-        <li>
-          <span data-i18n="ru">
-            Сторонние ссылки, реклама, сплошной КАПС и бессмысленный набор символов блокируются
-            автоматически.
-          </span>
-          <span data-i18n="en">
-            External links, ads, excessive ALL CAPS, and gibberish are blocked automatically.
-          </span>
-        </li>
-        <li>
-          <span data-i18n="ru">
-            Между отправками действует локальная пауза 10 минут для защиты почты разработчика.
-          </span>
-          <span data-i18n="en">
-            A 10-minute local cooldown applies between submissions to protect developer support.
-          </span>
-        </li>
+        <li
+          data-i18n-html="support.rule1Html"
+          data-i18n-vars={JSON.stringify(rule1Vars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'support.rule1Html', rule1Vars)}
+        />
+        <li data-i18n-key="support.rule2">{t(DEFAULT_WEB_LOCALE, 'support.rule2')}</li>
+        <li data-i18n-key="support.rule3">{t(DEFAULT_WEB_LOCALE, 'support.rule3')}</li>
       </ul>
       <div class="actions">
-        <a class="btn" href={withBase('/changelogs')}>
-          <span data-i18n="ru">Чейнджлоги</span>
-          <span data-i18n="en">Changelogs</span>
+        <a class="btn" href={withBase('/changelogs')} data-i18n-key="support.changelogs">
+          {t(DEFAULT_WEB_LOCALE, 'support.changelogs')}
         </a>
-        <a class="btn" href={withBase('/account')}>
-          <span data-i18n="ru">Spectra Account</span>
-          <span data-i18n="en">Spectra Account</span>
+        <a class="btn" href={withBase('/account')} data-i18n-key="support.accountBtn">
+          {t(DEFAULT_WEB_LOCALE, 'support.accountBtn')}
         </a>
       </div>
     </div>

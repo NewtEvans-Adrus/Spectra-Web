@@ -1,3 +1,5 @@
+import { getActiveBcp47, getActiveLocale, t, type TranslationVars } from '../i18n';
+import { onLocaleChange } from '../i18n/dom';
 import type { NeonConfig, SessionData } from './neon-auth';
 import {
   clearDataApiTokenCache,
@@ -9,27 +11,24 @@ import {
   type SpectraCloudSettings,
   type SpectraProfile,
 } from './neon-data-api';
-import { clearMessage, setButtonLoading, showMessage } from './account-ui';
+import { clearMessage, setButtonLoading, showMessageKey } from './account-ui';
 
 interface CloudAppMeta {
   gameId: string;
   title: string;
-  descRu: string;
-  descEn: string;
+  descKey: string;
 }
 
 const CLOUD_APPS: CloudAppMeta[] = [
   {
     gameId: 'voxelevolution',
     title: 'VoxelEvolution',
-    descRu: 'Графика, управление, аудио и параметры игры',
-    descEn: 'Graphics, controls, audio, and game preferences',
+    descKey: 'accountJs.cloudAppVoxelDesc',
   },
   {
     gameId: 'spectrahub',
     title: 'SpectraHub',
-    descRu: 'Язык, пути установки и настройки лаунчера',
-    descEn: 'Language, install paths, and launcher preferences',
+    descKey: 'accountJs.cloudAppHubDesc',
   },
 ];
 
@@ -45,23 +44,14 @@ interface AccountCloudOptions {
   onProfileDisplayNameUpdated?: (displayName: string) => void;
 }
 
-function isEnglishActive(): boolean {
-  return (
-    document.documentElement.dataset.lang === 'en' ||
-    document.documentElement.lang.toLowerCase().startsWith('en')
-  );
-}
-
-function makeI18nSpans(ruText: string, enText: string): DocumentFragment {
-  const frag = document.createDocumentFragment();
-  const ru = document.createElement('span');
-  ru.setAttribute('data-i18n', 'ru');
-  ru.textContent = ruText;
-  const en = document.createElement('span');
-  en.setAttribute('data-i18n', 'en');
-  en.textContent = enText;
-  frag.append(ru, en);
-  return frag;
+function makeLocalizedSpan(key: string, vars?: TranslationVars): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.dataset.i18nKey = key;
+  if (vars) {
+    span.setAttribute('data-i18n-vars', JSON.stringify(vars));
+  }
+  span.textContent = t(getActiveLocale(), key, vars);
+  return span;
 }
 
 function suggestUsername(session: SessionData): string {
@@ -72,27 +62,24 @@ function suggestUsername(session: SessionData): string {
   return `player_${suffix}`.slice(0, 24);
 }
 
-function formatDatePair(iso: string): { ru: string; en: string } {
+function formatDateLocale(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return { ru: iso, en: iso };
-  const opts: Intl.DateTimeFormatOptions = {
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(getActiveBcp47(), {
     year: 'numeric',
     month: 'short',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-  };
-  return {
-    ru: new Intl.DateTimeFormat('ru-RU', opts).format(date),
-    en: new Intl.DateTimeFormat('en-US', opts).format(date),
-  };
+  }).format(date);
 }
 
-function formatJsonSize(settingsJson: Record<string, unknown>): { ru: string; en: string } {
+function formatJsonSize(settingsJson: Record<string, unknown>): string {
+  const locale = getActiveLocale();
   const bytes = new TextEncoder().encode(JSON.stringify(settingsJson)).length;
-  if (bytes < 1024) return { ru: `${bytes} Б`, en: `${bytes} B` };
+  if (bytes < 1024) return t(locale, 'accountJs.sizeBytes', { bytes });
   const kb = (bytes / 1024).toFixed(1);
-  return { ru: `${kb} КБ`, en: `${kb} KB` };
+  return t(locale, 'accountJs.sizeKb', { kb });
 }
 
 function downloadSettingsJson(record: SpectraCloudSettings): void {
@@ -126,74 +113,63 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
   const cloudFeedbackEl = document.getElementById('cloud-settings-feedback');
 
   let cachedSettings = new Map<string, SpectraCloudSettings>();
+  let lastRenderedRecords: SpectraCloudSettings[] | null = null;
+  let lastRenderedApiError: string | undefined;
+  let lastProfile: SpectraProfile | null | undefined;
   let loadSeq = 0;
 
   function setStatusBadge(
     el: HTMLElement | null,
     state: 'connected' | 'pending' | 'error',
-    ruText: string,
-    enText: string
+    key: string
   ) {
     if (!el) return;
     el.dataset.state = state;
-    el.replaceChildren(makeI18nSpans(ruText, enText));
+    el.replaceChildren(makeLocalizedSpan(key));
   }
 
   function renderProfileMeta(profile: SpectraProfile | null) {
+    lastProfile = profile;
     if (!profileMetaEl) return;
     if (!profile) {
-      profileMetaEl.replaceChildren(
-        makeI18nSpans(
-          'Профиль ещё не сохранён в облаке. Заполните поля и нажмите «Сохранить профиль».',
-          'Cloud profile is not saved yet. Fill in the fields and click "Save profile".'
-        )
-      );
+      profileMetaEl.replaceChildren(makeLocalizedSpan('accountJs.cloudProfileNotSaved'));
       return;
     }
-    const updated = formatDatePair(profile.updated_at);
+    const updated = formatDateLocale(profile.updated_at);
     profileMetaEl.replaceChildren(
-      makeI18nSpans(
-        `Роль: ${profile.role} · Обновлён: ${updated.ru}`,
-        `Role: ${profile.role} · Updated: ${updated.en}`
-      )
+      makeLocalizedSpan('accountJs.cloudProfileMeta', { role: profile.role, updated })
     );
   }
 
   function renderSettingsList(records: SpectraCloudSettings[] | null, apiError?: string) {
+    lastRenderedRecords = records;
+    lastRenderedApiError = apiError;
     if (!cloudListEl) return;
     cloudListEl.replaceChildren();
 
     if (!config.isApiConfigured) {
-      setStatusBadge(cloudStatusBadge, 'pending', 'Не подключено', 'Not configured');
+      setStatusBadge(cloudStatusBadge, 'pending', 'account.notConfigured');
       const note = document.createElement('p');
       note.className = 'muted';
       note.style.margin = '0';
-      note.appendChild(
-        makeI18nSpans(
-          'Переменная PUBLIC_NEON_API_URL не задана — облачная синхронизация настроек отключена.',
-          'PUBLIC_NEON_API_URL is not configured — cloud settings sync is disabled.'
-        )
-      );
+      note.appendChild(makeLocalizedSpan('account.apiDisabledNote'));
       cloudListEl.appendChild(note);
       return;
     }
 
     if (apiError) {
-      setStatusBadge(cloudStatusBadge, 'error', 'Ошибка API', 'API Error');
+      setStatusBadge(cloudStatusBadge, 'error', 'accountJs.apiError');
       const errBox = document.createElement('p');
       errBox.className = 'muted';
       errBox.style.margin = '0';
       errBox.appendChild(
-        makeI18nSpans(
-          `Не удалось загрузить облачные настройки: ${apiError}`,
-          `Failed to load cloud settings: ${apiError}`
-        )
+        makeLocalizedSpan('accountJs.cloudLoadSettingsFailed', { error: apiError })
       );
       cloudListEl.appendChild(errBox);
       return;
     }
 
-    setStatusBadge(cloudStatusBadge, 'connected', 'Подключено', 'Connected');
+    setStatusBadge(cloudStatusBadge, 'connected', 'account.connected');
     cachedSettings = new Map((records ?? []).map((item) => [item.game_id.toLowerCase(), item]));
 
     for (const app of CLOUD_APPS) {
@@ -215,36 +191,30 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
       badge.className = 'badge cloud-item-badge';
       badge.dataset.synced = record ? 'true' : 'false';
       badge.appendChild(
-        record
-          ? makeI18nSpans('Подключено', 'Connected')
-          : makeI18nSpans('Нет данных', 'Not synced')
+        makeLocalizedSpan(record ? 'accountJs.cloudItemConnected' : 'accountJs.cloudItemNotSynced')
       );
       titleRow.appendChild(badge);
       info.appendChild(titleRow);
 
       const desc = document.createElement('div');
       desc.className = 'muted cloud-settings-desc';
-      desc.appendChild(makeI18nSpans(app.descRu, app.descEn));
+      desc.appendChild(makeLocalizedSpan(app.descKey));
       info.appendChild(desc);
 
       const meta = document.createElement('div');
       meta.className = 'cloud-settings-meta';
       if (record) {
-        const updated = formatDatePair(record.updated_at);
+        const updated = formatDateLocale(record.updated_at);
         const size = formatJsonSize(record.settings_json);
         meta.appendChild(
-          makeI18nSpans(
-            `Обновлено: ${updated.ru} · Размер: ${size.ru} · Схема v${record.schema_version}`,
-            `Updated: ${updated.en} · Size: ${size.en} · Schema v${record.schema_version}`
-          )
+          makeLocalizedSpan('accountJs.cloudItemUpdated', {
+            updated,
+            size,
+            schema: record.schema_version,
+          })
         );
       } else {
-        meta.appendChild(
-          makeI18nSpans(
-            'Настройки ещё не синхронизированы',
-            'Settings are not synced yet'
-          )
-        );
+        meta.appendChild(makeLocalizedSpan('accountJs.cloudNotSyncedYet'));
       }
       info.appendChild(meta);
       row.appendChild(info);
@@ -256,15 +226,13 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
         const downloadBtn = document.createElement('button');
         downloadBtn.type = 'button';
         downloadBtn.className = 'btn btn-mini';
-        downloadBtn.appendChild(makeI18nSpans('Скачать JSON', 'Download JSON'));
+        downloadBtn.appendChild(makeLocalizedSpan('accountJs.cloudDownloadJson'));
         downloadBtn.addEventListener('click', () => downloadSettingsJson(record));
 
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'btn btn-mini btn-danger-ghost';
-        clearBtn.appendChild(
-          makeI18nSpans('Очистить облачные настройки', 'Clear cloud settings')
-        );
+        clearBtn.appendChild(makeLocalizedSpan('accountJs.cloudClearBtn'));
         clearBtn.addEventListener('click', () => {
           void handleClearSettings(app, clearBtn);
         });
@@ -277,13 +245,22 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     }
   }
 
+  onLocaleChange(() => {
+    if (lastProfile !== undefined) {
+      renderProfileMeta(lastProfile);
+    }
+    if (lastRenderedRecords !== null || lastRenderedApiError !== undefined) {
+      renderSettingsList(lastRenderedRecords, lastRenderedApiError);
+    }
+  });
+
   async function handleClearSettings(app: CloudAppMeta, button: HTMLButtonElement) {
     const session = getCurrentSession();
     if (!session) return;
 
-    const confirmText = isEnglishActive()
-      ? `Delete saved cloud settings for ${app.title}? This cannot be undone.`
-      : `Удалить облачные настройки ${app.title}? Это действие нельзя отменить.`;
+    const confirmText = t(getActiveLocale(), 'accountJs.cloudClearConfirm', {
+      appTitle: app.title,
+    });
     if (!window.confirm(confirmText)) {
       return;
     }
@@ -295,21 +272,16 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     setButtonLoading(button, false);
 
     if (!res.ok) {
-      showMessage(
-        cloudFeedbackEl,
-        'error',
-        `Не удалось очистить настройки ${app.title}: ${res.error || 'ошибка запроса.'}`,
-        `Failed to clear ${app.title} settings: ${res.error || 'request error.'}`
-      );
+      showMessageKey(cloudFeedbackEl, 'error', 'accountJs.cloudClearFailed', {
+        appTitle: app.title,
+        error: res.error || 'request error',
+      });
       return;
     }
 
-    showMessage(
-      cloudFeedbackEl,
-      'success',
-      `Облачные настройки ${app.title} очищены.`,
-      `${app.title} cloud settings have been cleared.`
-    );
+    showMessageKey(cloudFeedbackEl, 'success', 'accountJs.cloudClearSuccess', {
+      appTitle: app.title,
+    });
     await loadCloudSettingsOnly(session);
   }
 
@@ -333,7 +305,7 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     clearMessage(cloudFeedbackEl);
 
     if (!config.isApiConfigured) {
-      setStatusBadge(profileStatusBadge, 'pending', 'Не подключено', 'Not configured');
+      setStatusBadge(profileStatusBadge, 'pending', 'account.notConfigured');
       renderProfileMeta(null);
       renderSettingsList(null);
       return;
@@ -348,7 +320,7 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
 
     if (profileRes.ok) {
       const profile = profileRes.data;
-      setStatusBadge(profileStatusBadge, 'connected', 'Подключено', 'Connected');
+      setStatusBadge(profileStatusBadge, 'connected', 'account.connected');
       if (profile) {
         if (usernameInput) usernameInput.value = profile.username;
         if (displayNameInput) displayNameInput.value = profile.display_name;
@@ -363,13 +335,10 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
       }
       renderProfileMeta(profile);
     } else {
-      setStatusBadge(profileStatusBadge, 'error', 'Ошибка API', 'API Error');
-      showMessage(
-        profileFeedbackEl,
-        'warning',
-        `Не удалось загрузить облачный профиль: ${profileRes.error || 'проверьте подключение.'}`,
-        `Could not load cloud profile: ${profileRes.error || 'check connection.'}`
-      );
+      setStatusBadge(profileStatusBadge, 'error', 'accountJs.apiError');
+      showMessageKey(profileFeedbackEl, 'warning', 'accountJs.cloudLoadProfileFailed', {
+        error: profileRes.error || 'check connection',
+      });
     }
 
     if (settingsRes.ok) {
@@ -385,12 +354,7 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     if (!session) return;
 
     if (!config.isApiConfigured) {
-      showMessage(
-        profileFeedbackEl,
-        'warning',
-        'Neon Data API не настроен: задайте PUBLIC_NEON_API_URL.',
-        'Neon Data API is not configured: set PUBLIC_NEON_API_URL.'
-      );
+      showMessageKey(profileFeedbackEl, 'warning', 'accountJs.cloudApiNotConfigured');
       return;
     }
 
@@ -400,22 +364,12 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     const ageMode: AgeMode = rawAgeMode;
 
     if (!USERNAME_PATTERN.test(username)) {
-      showMessage(
-        profileFeedbackEl,
-        'error',
-        'Никнейм должен содержать от 3 до 24 символов: только латиница, цифры и «_».',
-        'Username must be 3–24 characters using only Latin letters, digits, and "_".'
-      );
+      showMessageKey(profileFeedbackEl, 'error', 'accountJs.cloudInvalidUsername');
       return;
     }
 
     if (!displayName) {
-      showMessage(
-        profileFeedbackEl,
-        'error',
-        'Отображаемое имя не может быть пустым.',
-        'Display name cannot be empty.'
-      );
+      showMessageKey(profileFeedbackEl, 'error', 'accountJs.cloudEmptyDisplayName');
       return;
     }
 
@@ -433,32 +387,19 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
 
     if (!res.ok || !res.data) {
       if (res.pgCode === '23505') {
-        showMessage(
-          profileFeedbackEl,
-          'error',
-          'Этот никнейм уже занят. Выберите другой.',
-          'This username is already taken. Please choose another one.'
-        );
+        showMessageKey(profileFeedbackEl, 'error', 'accountJs.cloudUsernameTaken');
         return;
       }
-      showMessage(
-        profileFeedbackEl,
-        'error',
-        `Не удалось сохранить профиль: ${res.error || 'ошибка запроса.'}`,
-        `Failed to save profile: ${res.error || 'request error.'}`
-      );
+      showMessageKey(profileFeedbackEl, 'error', 'accountJs.cloudProfileSaveFailed', {
+        error: res.error || 'request error',
+      });
       return;
     }
 
-    setStatusBadge(profileStatusBadge, 'connected', 'Подключено', 'Connected');
+    setStatusBadge(profileStatusBadge, 'connected', 'account.connected');
     renderProfileMeta(res.data);
     onProfileDisplayNameUpdated?.(res.data.display_name);
-    showMessage(
-      profileFeedbackEl,
-      'success',
-      'Публичный профиль успешно сохранён в облаке.',
-      'Public profile saved to the cloud.'
-    );
+    showMessageKey(profileFeedbackEl, 'success', 'accountJs.cloudProfileSaved');
   });
 
   cloudRefreshBtn?.addEventListener('click', async () => {
@@ -474,6 +415,9 @@ export function initAccountCloud(options: AccountCloudOptions): AccountCloudCont
     onSessionChanged(session: SessionData | null) {
       if (!session) {
         loadSeq += 1;
+        lastProfile = undefined;
+        lastRenderedRecords = null;
+        lastRenderedApiError = undefined;
         clearDataApiTokenCache();
         cachedSettings.clear();
         clearMessage(profileFeedbackEl);

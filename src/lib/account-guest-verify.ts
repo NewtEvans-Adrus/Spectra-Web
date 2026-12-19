@@ -1,3 +1,5 @@
+import { getActiveLocale, t } from '../i18n';
+import { onLocaleChange } from '../i18n/dom';
 import {
   getSession,
   sendVerificationOtp,
@@ -8,10 +10,9 @@ import {
 } from './neon-auth';
 import {
   clearMessage,
-  formatEndpointError,
-  isEn,
   setButtonLoading,
-  showMessage,
+  showEndpointError,
+  showMessageKey,
 } from './account-ui';
 
 export function isEmailNotVerifiedError(res: AuthResult<unknown>): boolean {
@@ -50,16 +51,21 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
 
   function setResendButtonText(seconds: number) {
     if (!resendBtn) return;
+    const locale = getActiveLocale();
     if (seconds > 0) {
       resendBtn.disabled = true;
-      resendBtn.textContent = isEn()
-        ? `Resend code (${seconds}s)`
-        : `Отправить повторно (${seconds}с)`;
+      resendBtn.textContent = t(locale, 'accountJs.resendCooldown', { seconds });
     } else {
       resendBtn.disabled = false;
-      resendBtn.textContent = isEn() ? 'Resend code' : 'Отправить код повторно';
+      resendBtn.textContent = t(locale, 'account.resendCode');
     }
   }
+
+  onLocaleChange(() => {
+    if (cooldownLeft > 0) {
+      setResendButtonText(cooldownLeft);
+    }
+  });
 
   function startResendCooldown(seconds = 60) {
     if (cooldownTimer !== null) {
@@ -74,6 +80,7 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
           window.clearInterval(cooldownTimer);
           cooldownTimer = null;
         }
+        cooldownLeft = 0;
         setResendButtonText(0);
       } else {
         setResendButtonText(cooldownLeft);
@@ -106,12 +113,7 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
   formVerify?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!config.isAuthConfigured) {
-      showMessage(
-        feedbackEl,
-        'warning',
-        'Сервер Neon Auth ещё не привязан.',
-        'Neon Auth server is not linked yet.'
-      );
+      showMessageKey(feedbackEl, 'warning', 'accountJs.neonNotLinked');
       return;
     }
 
@@ -126,12 +128,7 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось подтвердить Email',
-        'Failed to verify email'
-      );
-      showMessage(feedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(feedbackEl, res, 'accountJs.guestVerifyFailed');
       return;
     }
 
@@ -146,12 +143,7 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
 
     const email = (emailInput?.value || '').trim();
     if (!email) {
-      showMessage(
-        feedbackEl,
-        'warning',
-        'Укажите Email для отправки кода подтверждения.',
-        'Please enter your email to send a verification code.'
-      );
+      showMessageKey(feedbackEl, 'warning', 'accountJs.verifyNeedEmail');
       return;
     }
 
@@ -163,22 +155,12 @@ export function initGuestVerifyPanel(opts: GuestVerifyOptions) {
     setButtonLoading(resendBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось отправить код повторно',
-        'Failed to resend verification code'
-      );
-      showMessage(feedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(feedbackEl, res, 'accountJs.resendCodeFailed');
       return;
     }
 
     startResendCooldown(60);
-    showMessage(
-      feedbackEl,
-      'success',
-      'Код подтверждения отправлен на указанный Email.',
-      'Verification code has been sent to the specified email.'
-    );
+    showMessageKey(feedbackEl, 'success', 'accountJs.guestResendSuccess');
   });
 
   return {

@@ -1,15 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/account.css';
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
 import { siteConfig, withBase } from '../../lib/site-config';
 
 const accountPath = withBase('/account');
+const launcherVars = { launcherName: siteConfig.launcherName };
 ---
 
 <BaseLayout
-  titleRu="Вход в SpectraHub"
-  titleEn="Sign in to SpectraHub"
-  description="Безопасная передача сессии Spectra Account в локальный лаунчер SpectraHub."
+  titleKey="meta.callbackTitle"
+  descKey="meta.callbackDescription"
   currentPath="/account"
 >
   <section class="hero">
@@ -17,166 +18,143 @@ const accountPath = withBase('/account');
       <span class="badge badge-runtime">{siteConfig.launcherName} · Local Callback</span>
       <span class="badge badge-alpha">127.0.0.1 Only</span>
     </div>
-    <h1>
-      <span data-i18n="ru">Вход в {siteConfig.launcherName}</span>
-      <span data-i18n="en">Sign in to {siteConfig.launcherName}</span>
+    <h1 data-i18n-key="callback.heroTitle" data-i18n-vars={JSON.stringify(launcherVars)}>
+      {t(DEFAULT_WEB_LOCALE, 'callback.heroTitle', launcherVars)}
     </h1>
-    <p>
-      <span data-i18n="ru">
-        Эта страница безопасно передаёт подписанный JWT-токен авторизации и параметр <code>state</code>
-        исключительно на локальный loopback-адрес <code>http://127.0.0.1:&lt;port&gt;/callback</code>.
-      </span>
-      <span data-i18n="en">
-        This page securely hands off a signed authorization JWT and <code>state</code>
-        exclusively to the local loopback endpoint <code>http://127.0.0.1:&lt;port&gt;/callback</code>.
-      </span>
-    </p>
+    <p
+      data-i18n-html="callback.heroDescHtml"
+      set:html={t(DEFAULT_WEB_LOCALE, 'callback.heroDescHtml')}
+    />
   </section>
 
   <div class="card card-accent callback-box" id="launcher-callback-card" data-account-path={accountPath}>
     <div id="cb-state-loading">
-      <p class="muted" style="margin: 0;">
-        <span data-i18n="ru">Проверка параметров лаунчера и текущей сессии...</span>
-        <span data-i18n="en">Validating launcher parameters and current session...</span>
+      <p class="muted" style="margin: 0;" data-i18n-key="callback.loading">
+        {t(DEFAULT_WEB_LOCALE, 'callback.loading')}
       </p>
     </div>
 
     <div id="cb-state-invalid" class="is-hidden">
-      <h2>
-        <span data-i18n="ru">Некорректные параметры запроса</span>
-        <span data-i18n="en">Invalid Request Parameters</span>
+      <h2 data-i18n-key="callback.invalidTitle">
+        {t(DEFAULT_WEB_LOCALE, 'callback.invalidTitle')}
       </h2>
       <p class="muted" id="cb-invalid-reason"></p>
-      <div class="auth-feedback" data-tone="error">
-        <span data-i18n="ru">
-          В целях защиты от Open Redirect переход разрешён только на локальный адрес
-          <code>http://127.0.0.1:&lt;1024..65535&gt;/callback</code> при наличии параметра <code>state</code>.
-        </span>
-        <span data-i18n="en">
-          To prevent Open Redirect attacks, redirects are allowed exclusively to
-          <code>http://127.0.0.1:&lt;1024..65535&gt;/callback</code> with a valid <code>state</code> parameter.
-        </span>
-      </div>
+      <div
+        class="auth-feedback"
+        data-tone="error"
+        data-i18n-html="callback.invalidDescHtml"
+        set:html={t(DEFAULT_WEB_LOCALE, 'callback.invalidDescHtml')}
+      />
       <div class="actions" style="margin-top: 1rem;">
-        <a class="btn" href={accountPath}>
-          <span data-i18n="ru">Перейти в Spectra Account</span>
-          <span data-i18n="en">Go to Spectra Account</span>
+        <a class="btn" href={accountPath} data-i18n-key="callback.goToAccount">
+          {t(DEFAULT_WEB_LOCALE, 'callback.goToAccount')}
         </a>
       </div>
     </div>
 
     <div id="cb-state-unconfigured" class="is-hidden">
-      <h2>
-        <span data-i18n="ru">Подключение Neon Auth: ожидается URL</span>
-        <span data-i18n="en">Neon Auth Connection: URL Pending</span>
+      <h2 data-i18n-key="callback.unconfiguredTitle">
+        {t(DEFAULT_WEB_LOCALE, 'callback.unconfiguredTitle')}
       </h2>
-      <p class="muted">
-        <span data-i18n="ru">
-          Переменная <code>PUBLIC_NEON_AUTH_URL</code> ещё не настроена на портале. Как только
-          эндпоинт Neon Managed Better Auth будет привязан, вход из <strong>{siteConfig.launcherName}</strong>
-          заработает автоматически.
-        </span>
-        <span data-i18n="en">
-          <code>PUBLIC_NEON_AUTH_URL</code> is not configured on this portal yet. Once the Neon
-          Managed Better Auth endpoint is linked, <strong>{siteConfig.launcherName}</strong> sign-in
-          will activate automatically.
-        </span>
-      </p>
+      <p
+        class="muted"
+        data-i18n-html="callback.unconfiguredDescHtml"
+        data-i18n-vars={JSON.stringify(launcherVars)}
+        set:html={t(DEFAULT_WEB_LOCALE, 'callback.unconfiguredDescHtml', launcherVars)}
+      />
       <div class="actions">
-        <a class="btn" href={accountPath}>
-          <span data-i18n="ru">Открыть страницу аккаунта</span>
-          <span data-i18n="en">Open Account Page</span>
+        <a class="btn" href={accountPath} data-i18n-key="callback.openAccountPage">
+          {t(DEFAULT_WEB_LOCALE, 'callback.openAccountPage')}
         </a>
       </div>
     </div>
 
     <div id="cb-state-need-login" class="is-hidden">
-      <h2>
-        <span data-i18n="ru">Требуется вход в Spectra Account</span>
-        <span data-i18n="en">Sign-In Required</span>
+      <h2 data-i18n-key="callback.needLoginTitle">
+        {t(DEFAULT_WEB_LOCALE, 'callback.needLoginTitle')}
       </h2>
-      <p class="muted">
-        <span data-i18n="ru">
-          Сначала войдите в свой <strong>Spectra Account</strong> на сайте. После успешного входа вы
-          будете автоматически возвращены на эту страницу для завершения авторизации в{' '}
-          <strong>{siteConfig.launcherName}</strong>.
-        </span>
-        <span data-i18n="en">
-          Please sign in to your <strong>Spectra Account</strong> first. Once signed in, you will be
-          automatically returned here to complete authentication in{' '}
-          <strong>{siteConfig.launcherName}</strong>.
-        </span>
-      </p>
+      <p
+        class="muted"
+        data-i18n-html="callback.needLoginDescHtml"
+        data-i18n-vars={JSON.stringify(launcherVars)}
+        set:html={t(DEFAULT_WEB_LOCALE, 'callback.needLoginDescHtml', launcherVars)}
+      />
       <div class="actions">
-        <a class="btn btn-primary" id="cb-login-link" href={accountPath}>
-          <span data-i18n="ru">Войти на /account</span>
-          <span data-i18n="en">Sign in at /account</span>
+        <a
+          class="btn btn-primary"
+          id="cb-login-link"
+          href={accountPath}
+          data-i18n-key="callback.loginBtn"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'callback.loginBtn')}
         </a>
       </div>
     </div>
 
     <div id="cb-state-token-error" class="is-hidden">
-      <h2>
-        <span data-i18n="ru">Не удалось получить токен авторизации</span>
-        <span data-i18n="en">Failed to Obtain Authorization Token</span>
+      <h2 data-i18n-key="callback.tokenErrorTitle">
+        {t(DEFAULT_WEB_LOCALE, 'callback.tokenErrorTitle')}
       </h2>
       <p class="muted" id="cb-token-error-reason"></p>
-      <div class="auth-feedback" data-tone="error">
-        <span data-i18n="ru">
-          Сервер авторизации не выдал подписанный JWT для передачи в <strong>{siteConfig.launcherName}</strong>.
-          Повторите вход в свой Spectra Account и попробуйте снова.
-        </span>
-        <span data-i18n="en">
-          The auth server did not issue a signed JWT for <strong>{siteConfig.launcherName}</strong>.
-          Please sign in to your Spectra Account again and retry.
-        </span>
-      </div>
+      <div
+        class="auth-feedback"
+        data-tone="error"
+        data-i18n-html="callback.tokenErrorDescHtml"
+        data-i18n-vars={JSON.stringify(launcherVars)}
+        set:html={t(DEFAULT_WEB_LOCALE, 'callback.tokenErrorDescHtml', launcherVars)}
+      />
       <div class="actions" style="margin-top: 1rem;">
-        <a class="btn btn-primary" id="cb-relogin-link" href={accountPath}>
-          <span data-i18n="ru">Войти повторно</span>
-          <span data-i18n="en">Sign In Again</span>
+        <a
+          class="btn btn-primary"
+          id="cb-relogin-link"
+          href={accountPath}
+          data-i18n-key="callback.reloginBtn"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'callback.reloginBtn')}
         </a>
-        <button class="btn" type="button" id="cb-retry-btn">
-          <span data-i18n="ru">Попробовать снова</span>
-          <span data-i18n="en">Retry</span>
+        <button class="btn" type="button" id="cb-retry-btn" data-i18n-key="callback.retryBtn">
+          {t(DEFAULT_WEB_LOCALE, 'callback.retryBtn')}
         </button>
       </div>
     </div>
 
     <div id="cb-state-ready" class="is-hidden">
-      <h2>
-        <span data-i18n="ru">Передача входа в {siteConfig.launcherName}</span>
-        <span data-i18n="en">Completing {siteConfig.launcherName} Sign-In</span>
+      <h2 data-i18n-key="callback.readyTitle" data-i18n-vars={JSON.stringify(launcherVars)}>
+        {t(DEFAULT_WEB_LOCALE, 'callback.readyTitle', launcherVars)}
       </h2>
       <p class="muted">
-        <span data-i18n="ru">Вы вошли как </span>
-        <span data-i18n="en">Signed in as </span>
+        <span data-i18n-key="callback.signedInAs">
+          {t(DEFAULT_WEB_LOCALE, 'callback.signedInAs')}
+        </span>{' '}
         <strong id="cb-user-email"></strong>.
       </p>
       <div>
-        <span class="muted" style="font-size: 0.85rem;">
-          <span data-i18n="ru">Локальный адрес возврата:</span>
-          <span data-i18n="en">Local callback target:</span>
+        <span class="muted" style="font-size: 0.85rem;" data-i18n-key="callback.targetLabel">
+          {t(DEFAULT_WEB_LOCALE, 'callback.targetLabel')}
         </span>
         <br />
         <span class="callback-code-target" id="cb-target-preview"></span>
       </div>
-      <div class="auth-feedback" data-tone="success" style="margin-bottom: 1rem;">
-        <span data-i18n="ru">
-          Перенаправляем в локальный лаунчер... Если браузер не перешёл автоматически, нажмите кнопку ниже.
-        </span>
-        <span data-i18n="en">
-          Redirecting to your local launcher... If the browser does not redirect automatically, click the button below.
-        </span>
+      <div
+        class="auth-feedback"
+        data-tone="success"
+        style="margin-bottom: 1rem;"
+        data-i18n-key="callback.redirectingNotice"
+      >
+        {t(DEFAULT_WEB_LOCALE, 'callback.redirectingNotice')}
       </div>
       <div class="actions">
-        <a class="btn btn-primary" id="cb-continue-link" href="#">
-          <span data-i18n="ru">Открыть {siteConfig.launcherName}</span>
-          <span data-i18n="en">Continue to {siteConfig.launcherName}</span>
+        <a
+          class="btn btn-primary"
+          id="cb-continue-link"
+          href="#"
+          data-i18n-key="callback.continueBtn"
+          data-i18n-vars={JSON.stringify(launcherVars)}
+        >
+          {t(DEFAULT_WEB_LOCALE, 'callback.continueBtn', launcherVars)}
         </a>
-        <a class="btn" href={accountPath}>
-          <span data-i18n="ru">Личный кабинет</span>
-          <span data-i18n="en">Account Dashboard</span>
+        <a class="btn" href={accountPath} data-i18n-key="callback.dashboardBtn">
+          {t(DEFAULT_WEB_LOCALE, 'callback.dashboardBtn')}
         </a>
       </div>
     </div>
@@ -184,6 +162,8 @@ const accountPath = withBase('/account');
 </BaseLayout>
 
 <script>
+  import { getActiveLocale, t } from '../../i18n';
+  import { onLocaleChange } from '../../i18n/dom';
   import {
     buildLauncherRedirectUrl,
     getNeonConfig,
@@ -211,9 +191,8 @@ const accountPath = withBase('/account');
   const targetPreviewEl = document.getElementById('cb-target-preview');
   const continueLink = document.getElementById('cb-continue-link') as HTMLAnchorElement | null;
 
-  function isEn(): boolean {
-    return document.documentElement.dataset.lang === 'en';
-  }
+  let invalidReasonKey: string | null = null;
+  let tokenErrorDetail: { key?: string; raw?: string } | null = null;
 
   function showOnly(target: HTMLElement | null) {
     for (const el of [
@@ -228,6 +207,21 @@ const accountPath = withBase('/account');
     }
   }
 
+  function renderDynamicErrors() {
+    const locale = getActiveLocale();
+    if (invalidReasonEl && invalidReasonKey) {
+      invalidReasonEl.textContent = t(locale, invalidReasonKey);
+    }
+    if (tokenErrorReasonEl && tokenErrorDetail) {
+      const details = tokenErrorDetail.raw
+        ? tokenErrorDetail.raw
+        : t(locale, tokenErrorDetail.key || 'callback.errInvalidJwt');
+      tokenErrorReasonEl.textContent = t(locale, 'callback.errDetails', { details });
+    }
+  }
+
+  onLocaleChange(renderDynamicErrors);
+
   function buildReloginHref(): string {
     const currentReturn = `${window.location.pathname}${window.location.search}`;
     return `${accountPath}?returnTo=${encodeURIComponent(currentReturn)}`;
@@ -240,28 +234,14 @@ const accountPath = withBase('/account');
   async function init() {
     const parsed = parseLauncherCallbackParams(window.location.search);
     if (!parsed.valid || !parsed.port || !parsed.state) {
-      if (invalidReasonEl) {
-        const messages: Record<string, [string, string]> = {
-          missing_port: [
-            'Отсутствует обязательный параметр port.',
-            'Missing required port parameter.',
-          ],
-          invalid_port: [
-            'Параметр port должен быть целым числом от 1024 до 65535.',
-            'The port parameter must be an integer between 1024 and 65535.',
-          ],
-          missing_state: [
-            'Отсутствует обязательный параметр state.',
-            'Missing required state parameter.',
-          ],
-          invalid_state: [
-            'Параметр state содержит недопустимые символы или превышает лимит длины.',
-            'The state parameter contains invalid characters or exceeds length limits.',
-          ],
-        };
-        const [ru, en] = messages[parsed.reason || 'invalid_port'] || messages.invalid_port;
-        invalidReasonEl.textContent = isEn() ? en : ru;
-      }
+      const reasonMap: Record<string, string> = {
+        missing_port: 'callback.errMissingPort',
+        invalid_port: 'callback.errInvalidPort',
+        missing_state: 'callback.errMissingState',
+        invalid_state: 'callback.errInvalidState',
+      };
+      invalidReasonKey = reasonMap[parsed.reason || 'invalid_port'] || 'callback.errInvalidPort';
+      renderDynamicErrors();
       showOnly(stateInvalid);
       return;
     }
@@ -287,16 +267,10 @@ const accountPath = withBase('/account');
       if (reloginLink) {
         reloginLink.href = buildReloginHref();
       }
-      if (tokenErrorReasonEl) {
-        const details = jwtRes.error
-          ? jwtRes.error
-          : isEn()
-            ? 'Received token is not a valid 3-segment JWT.'
-            : 'Полученный токен не является корректным 3-сегментным JWT.';
-        tokenErrorReasonEl.textContent = isEn()
-          ? `Details: ${details}`
-          : `Подробности: ${details}`;
-      }
+      tokenErrorDetail = jwtRes.error
+        ? { raw: jwtRes.error }
+        : { key: 'callback.errInvalidJwt' };
+      renderDynamicErrors();
       showOnly(stateTokenError);
       return;
     }

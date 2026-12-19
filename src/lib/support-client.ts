@@ -1,3 +1,5 @@
+import { getActiveLocale, t, type TranslationVars } from '../i18n';
+import { onLocaleChange } from '../i18n/dom';
 import {
   composeFeedbackEmail,
   FEEDBACK_LIMITS,
@@ -7,53 +9,33 @@ import {
   type FeedbackCategory,
   type FeedbackErrorCode,
 } from './feedback-guard';
-import { clearMessage, isEn, showMessage } from './account-ui';
+import { clearMessage, showMessageKey } from './account-ui';
 
-interface LocalizedCopy {
-  ru: string;
-  en: string;
-}
-
-const ERROR_COPY: Record<Exclude<FeedbackErrorCode, 'cooldown'>, LocalizedCopy> = {
-  not_confirmed: {
-    ru: 'Отметьте подтверждение, что обращение по делу и без спама.',
-    en: 'Please confirm that your message is on-topic and contains no spam.',
-  },
+const ERROR_KEYS: Record<Exclude<FeedbackErrorCode, 'cooldown'>, { key: string; vars?: TranslationVars }> = {
+  not_confirmed: { key: 'supportJs.errNotConfirmed' },
   subject_length: {
-    ru: `Тема обращения должна содержать от ${FEEDBACK_LIMITS.minSubjectLength} до ${FEEDBACK_LIMITS.maxSubjectLength} символов.`,
-    en: `Subject must be between ${FEEDBACK_LIMITS.minSubjectLength} and ${FEEDBACK_LIMITS.maxSubjectLength} characters.`,
+    key: 'supportJs.errSubjectLength',
+    vars: { min: FEEDBACK_LIMITS.minSubjectLength, max: FEEDBACK_LIMITS.maxSubjectLength },
   },
   message_length: {
-    ru: `Подробное описание должно содержать от ${FEEDBACK_LIMITS.minMessageLength} до ${FEEDBACK_LIMITS.maxMessageLength} символов.`,
-    en: `Description must be between ${FEEDBACK_LIMITS.minMessageLength} and ${FEEDBACK_LIMITS.maxMessageLength} characters.`,
+    key: 'supportJs.errMessageLength',
+    vars: { min: FEEDBACK_LIMITS.minMessageLength, max: FEEDBACK_LIMITS.maxMessageLength },
   },
   too_few_words: {
-    ru: `Напишите хотя бы ${FEEDBACK_LIMITS.minMeaningfulWords} осмысленных слова, чтобы разработчик смог понять суть.`,
-    en: `Please write at least ${FEEDBACK_LIMITS.minMeaningfulWords} meaningful words so the developer can understand your request.`,
+    key: 'supportJs.errTooFewWords',
+    vars: { min: FEEDBACK_LIMITS.minMeaningfulWords },
   },
-  repeated_chars: {
-    ru: 'Сообщение содержит слишком много повторяющихся символов подряд.',
-    en: 'Your message contains too many repeated characters in a row.',
-  },
-  excessive_caps: {
-    ru: 'Пожалуйста, не пишите весь текст заглавными буквами.',
-    en: 'Please avoid writing your message in ALL CAPS.',
-  },
-  low_diversity: {
-    ru: 'Текст выглядит однообразным или бессмысленным. Опишите проблему или идею подробнее.',
-    en: 'Your message looks repetitive or unclear. Please describe the issue or idea in more detail.',
-  },
-  external_links: {
-    ru: 'Сторонние ссылки и реклама запрещены. Допускаются только ссылки на официальный сайт SpectraLabGames.',
-    en: 'External links and ads are not allowed. Only links to the official SpectraLabGames website are permitted.',
-  },
+  repeated_chars: { key: 'supportJs.errRepeatedChars' },
+  excessive_caps: { key: 'supportJs.errExcessiveCaps' },
+  low_diversity: { key: 'supportJs.errLowDiversity' },
+  external_links: { key: 'supportJs.errExternalLinks' },
 };
 
-const CATEGORY_LABELS: Record<FeedbackCategory, LocalizedCopy> = {
-  bug: { ru: 'Сообщить об ошибке', en: 'Report a bug' },
-  idea: { ru: 'Идея или предложение', en: 'Idea or suggestion' },
-  account: { ru: 'Вопрос по аккаунту', en: 'Account question' },
-  other: { ru: 'Другое по делу', en: 'Other on-topic' },
+const CATEGORY_KEYS: Record<FeedbackCategory, string> = {
+  bug: 'support.catBug',
+  idea: 'support.catIdea',
+  account: 'support.catAccount',
+  other: 'support.catOther',
 };
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -82,34 +64,37 @@ export function initSupportPage(): void {
 
   if (!form || !categorySelect || !subjectInput || !messageInput || !confirmCheckbox) return;
 
-  let activeMessage: { tone: 'error' | 'success' | 'warning'; ru: string; en: string } | null = null;
+  let activeStatus: {
+    tone: 'error' | 'success' | 'warning';
+    key: string;
+    vars?: TranslationVars;
+  } | null = null;
 
-  const setStatus = (tone: 'error' | 'success' | 'warning', ru: string, en: string) => {
-    activeMessage = { tone, ru, en };
-    showMessage(feedbackEl, tone, ru, en);
+  const setStatus = (
+    tone: 'error' | 'success' | 'warning',
+    key: string,
+    vars?: TranslationVars
+  ) => {
+    activeStatus = { tone, key, vars };
+    showMessageKey(feedbackEl, tone, key, vars);
   };
 
   const syncLocalizedInputs = () => {
-    const en = isEn();
+    const locale = getActiveLocale();
     Array.from(categorySelect.options).forEach((opt) => {
-      const key = opt.value as FeedbackCategory;
-      const copy = CATEGORY_LABELS[key];
-      if (copy) opt.textContent = en ? copy.en : copy.ru;
+      const key = CATEGORY_KEYS[opt.value as FeedbackCategory];
+      if (key) opt.textContent = t(locale, key);
     });
 
-    subjectInput.placeholder = en
-      ? 'Briefly summarize your message (6–120 characters)'
-      : 'Кратко опишите суть (6–120 символов)';
-    messageInput.placeholder = en
-      ? 'Describe what happened, steps to reproduce, or your suggestion...'
-      : 'Опишите шаги воспроизведения, проблему или ваше предложение...';
+    subjectInput.placeholder = t(locale, 'support.subjectPlaceholder');
+    messageInput.placeholder = t(locale, 'support.messagePlaceholder');
 
     if (counterEl) {
       counterEl.textContent = `${messageInput.value.length} / ${FEEDBACK_LIMITS.maxMessageLength}`;
     }
 
-    if (activeMessage) {
-      showMessage(feedbackEl, activeMessage.tone, activeMessage.ru, activeMessage.en);
+    if (activeStatus) {
+      showMessageKey(feedbackEl, activeStatus.tone, activeStatus.key, activeStatus.vars);
     }
   };
 
@@ -125,7 +110,7 @@ export function initSupportPage(): void {
     const validation = validateFeedbackDraft(buildDraft());
     if (validation.isBotTrap) {
       clearMessage(feedbackEl);
-      activeMessage = null;
+      activeStatus = null;
       return null;
     }
 
@@ -134,17 +119,13 @@ export function initSupportPage(): void {
         const sec = Math.max(1, validation.remainingSeconds ?? 1);
         const mins = Math.floor(sec / 60);
         const rem = sec % 60;
-        setStatus(
-          'warning',
-          `Подождите ещё ${mins} мин ${rem} сек перед следующей отправкой обращения.`,
-          `Please wait ${mins} min ${rem} sec before sending another message.`
-        );
+        setStatus('warning', 'supportJs.errCooldown', { mins, rem });
         return null;
       }
 
       const code = validation.errorCode ?? 'message_length';
-      const copy = ERROR_COPY[code];
-      setStatus('error', copy.ru, copy.en);
+      const spec = ERROR_KEYS[code];
+      setStatus('error', spec.key, spec.vars);
       return null;
     }
 
@@ -166,17 +147,9 @@ export function initSupportPage(): void {
     window.location.href = composed.mailtoUrl;
 
     if (composed.wasMailtoTruncated) {
-      setStatus(
-        'warning',
-        'Почтовый клиент открыт, но текст был сокращён из-за ограничения длины ссылки. Нажмите «Скопировать письмо», чтобы вставить полный текст.',
-        'Mail client opened, but the body was shortened due to link length limits. Click "Copy Email" to copy the full message.'
-      );
+      setStatus('warning', 'supportJs.mailTruncated');
     } else {
-      setStatus(
-        'success',
-        'Почтовый клиент открыт. Проверьте письмо и нажмите «Отправить».',
-        'Mail client opened. Review the message and click Send.'
-      );
+      setStatus('success', 'supportJs.mailOpened');
     }
   });
 
@@ -187,30 +160,18 @@ export function initSupportPage(): void {
     const copied = await copyTextToClipboard(composed.clipboardText);
     if (!copied) {
       const email = getSupportEmail();
-      setStatus(
-        'error',
-        `Не удалось скопировать письмо автоматически. Отправьте обращение вручную на ${email}.`,
-        `Could not copy to clipboard automatically. Please send your message manually to ${email}.`
-      );
+      setStatus('error', 'supportJs.copyFailed', { email });
       return;
     }
 
     recordFeedbackSubmission();
-    setStatus(
-      'success',
-      'Письмо скопировано в буфер обмена (получатель, тема и текст).',
-      'Email copied to clipboard (recipient, subject, and body).'
-    );
+    setStatus('success', 'supportJs.copied');
   });
 
   openMailBtn?.addEventListener('click', () => {
     clearMessage(feedbackEl);
   });
 
-  const observer = new MutationObserver(() => syncLocalizedInputs());
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-lang'],
-  });
+  onLocaleChange(syncLocalizedInputs);
   syncLocalizedInputs();
 }

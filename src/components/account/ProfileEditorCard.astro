@@ -1,54 +1,42 @@
 ---
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
+
 interface Props {
   isApiConfigured: boolean;
 }
 
 const { isApiConfigured } = Astro.props;
+const badgeKey = isApiConfigured ? 'account.connected' : 'account.notConfigured';
 ---
 
 <div class="card cloud-card" style="margin-bottom: 1.25rem;">
   <div class="cloud-card-head">
     <div>
-      <h2 style="margin: 0;">
-        <span data-i18n="ru">Публичный профиль</span>
-        <span data-i18n="en">Public Profile</span>
+      <h2 style="margin: 0;" data-i18n-key="account.publicProfileTitle">
+        {t(DEFAULT_WEB_LOCALE, 'account.publicProfileTitle')}
       </h2>
-      <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.9rem;">
-        <span data-i18n="ru">
-          Единый профиль для портала, <em>VoxelEvolution</em> и <strong>SpectraHub</strong>
-        </span>
-        <span data-i18n="en">
-          Unified profile for the portal, <em>VoxelEvolution</em>, and <strong>SpectraHub</strong>
-        </span>
-      </p>
+      <p
+        class="muted"
+        style="margin: 0.25rem 0 0; font-size: 0.9rem;"
+        data-i18n-html="account.publicProfileDescHtml"
+        set:html={t(DEFAULT_WEB_LOCALE, 'account.publicProfileDescHtml')}
+      />
     </div>
     <span
       id="cloud-profile-status-badge"
       class="badge cloud-status-badge"
       data-state={isApiConfigured ? 'connected' : 'pending'}
+      data-i18n-key={badgeKey}
     >
-      {
-        isApiConfigured ? (
-          <>
-            <span data-i18n="ru">Подключено</span>
-            <span data-i18n="en">Connected</span>
-          </>
-        ) : (
-          <>
-            <span data-i18n="ru">Не подключено</span>
-            <span data-i18n="en">Not configured</span>
-          </>
-        )
-      }
+      {t(DEFAULT_WEB_LOCALE, badgeKey)}
     </span>
   </div>
 
   <form id="form-cloud-profile" class="cloud-profile-form">
     <div class="cloud-profile-grid">
       <div class="auth-field">
-        <label for="cloud-profile-username">
-          <span data-i18n="ru">Публичный никнейм (username)</span>
-          <span data-i18n="en">Public Username</span>
+        <label for="cloud-profile-username" data-i18n-key="account.usernameLabel">
+          {t(DEFAULT_WEB_LOCALE, 'account.usernameLabel')}
         </label>
         <input
           id="cloud-profile-username"
@@ -62,16 +50,14 @@ const { isApiConfigured } = Astro.props;
           placeholder="VoxelExplorer"
           disabled={!isApiConfigured}
         />
-        <span class="field-hint muted">
-          <span data-i18n="ru">3–24 символа: латиница, цифры и «_»</span>
-          <span data-i18n="en">3–24 characters: Latin letters, digits, and "_"</span>
+        <span class="field-hint muted" data-i18n-key="account.usernameHint">
+          {t(DEFAULT_WEB_LOCALE, 'account.usernameHint')}
         </span>
       </div>
 
       <div class="auth-field">
-        <label for="cloud-profile-display-name">
-          <span data-i18n="ru">Отображаемое имя</span>
-          <span data-i18n="en">Display Name</span>
+        <label for="cloud-profile-display-name" data-i18n-key="account.displayNameLabel">
+          {t(DEFAULT_WEB_LOCALE, 'account.displayNameLabel')}
         </label>
         <input
           id="cloud-profile-display-name"
@@ -84,16 +70,14 @@ const { isApiConfigured } = Astro.props;
           placeholder="Voxel Explorer"
           disabled={!isApiConfigured}
         />
-        <span class="field-hint muted">
-          <span data-i18n="ru">Отображается в лаунчере и играх</span>
-          <span data-i18n="en">Shown in the launcher and games</span>
+        <span class="field-hint muted" data-i18n-key="account.displayNameHint">
+          {t(DEFAULT_WEB_LOCALE, 'account.displayNameHint')}
         </span>
       </div>
 
       <div class="auth-field">
-        <label for="cloud-profile-age-mode">
-          <span data-i18n="ru">Возрастной режим</span>
-          <span data-i18n="en">Content Age Mode</span>
+        <label for="cloud-profile-age-mode" data-i18n-key="account.ageModeLabel">
+          {t(DEFAULT_WEB_LOCALE, 'account.ageModeLabel')}
         </label>
         <select
           id="cloud-profile-age-mode"
@@ -101,29 +85,35 @@ const { isApiConfigured } = Astro.props;
           class="cloud-select"
           disabled={!isApiConfigured}
         >
-          <option value="standard">Standard (default)</option>
-          <option value="adult_18_plus">Adult 18+</option>
+          <option value="standard" data-i18n-key="account.ageModeStandard">
+            {t(DEFAULT_WEB_LOCALE, 'account.ageModeStandard')}
+          </option>
+          <option value="adult_18_plus" data-i18n-key="account.ageModeAdult">
+            {t(DEFAULT_WEB_LOCALE, 'account.ageModeAdult')}
+          </option>
         </select>
-        <span class="field-hint muted">
-          <span data-i18n="ru">Фильтрация возрастного контента в экосистеме</span>
-          <span data-i18n="en">Age-appropriate content filtering across the ecosystem</span>
+        <span class="field-hint muted" data-i18n-key="account.ageModeHint">
+          {t(DEFAULT_WEB_LOCALE, 'account.ageModeHint')}
         </span>
       </div>
     </div>
 
     <div class="cloud-profile-footer">
-      <div id="cloud-profile-meta" class="muted cloud-profile-meta">
-        <span data-i18n="ru">Загрузка данных профиля...</span>
-        <span data-i18n="en">Loading profile data...</span>
+      <div
+        id="cloud-profile-meta"
+        class="muted cloud-profile-meta"
+        data-i18n-key="account.loadingProfile"
+      >
+        {t(DEFAULT_WEB_LOCALE, 'account.loadingProfile')}
       </div>
       <button
         type="submit"
         class="btn btn-primary"
         id="btn-save-cloud-profile"
         disabled={!isApiConfigured}
+        data-i18n-key="account.saveProfileBtn"
       >
-        <span data-i18n="ru">Сохранить профиль</span>
-        <span data-i18n="en">Save profile</span>
+        {t(DEFAULT_WEB_LOCALE, 'account.saveProfileBtn')}
       </button>
     </div>
   </form>

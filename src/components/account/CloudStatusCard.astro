@@ -1,79 +1,52 @@
 ---
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
+
 interface Props {
   isApiConfigured: boolean;
 }
 
 const { isApiConfigured } = Astro.props;
+const badgeKey = isApiConfigured ? 'account.connected' : 'account.notConfigured';
+const listKey = isApiConfigured ? 'account.loadingCloudSettings' : 'account.apiDisabledNote';
 ---
 
 <div class="card cloud-card" style="margin-bottom: 1.25rem;">
   <div class="cloud-card-head">
     <div>
-      <h2 style="margin: 0;">
-        <span data-i18n="ru">Облачные настройки</span>
-        <span data-i18n="en">Cloud Settings</span>
+      <h2 style="margin: 0;" data-i18n-key="account.cloudSettingsTitle">
+        {t(DEFAULT_WEB_LOCALE, 'account.cloudSettingsTitle')}
       </h2>
-      <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.9rem;">
-        <span data-i18n="ru">
-          Синхронизация настроек <em>VoxelEvolution</em> и <strong>SpectraHub</strong> между
-          устройствами
-        </span>
-        <span data-i18n="en">
-          Sync <em>VoxelEvolution</em> and <strong>SpectraHub</strong> settings across devices
-        </span>
-      </p>
+      <p
+        class="muted"
+        style="margin: 0.25rem 0 0; font-size: 0.9rem;"
+        data-i18n-html="account.cloudSettingsDescHtml"
+        set:html={t(DEFAULT_WEB_LOCALE, 'account.cloudSettingsDescHtml')}
+      />
     </div>
     <div class="cloud-card-head-actions">
       <span
         id="cloud-settings-status-badge"
         class="badge cloud-status-badge"
         data-state={isApiConfigured ? 'connected' : 'pending'}
+        data-i18n-key={badgeKey}
       >
-        {
-          isApiConfigured ? (
-            <>
-              <span data-i18n="ru">Подключено</span>
-              <span data-i18n="en">Connected</span>
-            </>
-          ) : (
-            <>
-              <span data-i18n="ru">Не подключено</span>
-              <span data-i18n="en">Not configured</span>
-            </>
-          )
-        }
+        {t(DEFAULT_WEB_LOCALE, badgeKey)}
       </span>
       <button
         type="button"
         class="btn btn-mini"
         id="btn-refresh-cloud-settings"
         disabled={!isApiConfigured}
+        data-i18n-key="account.refresh"
       >
-        <span data-i18n="ru">Обновить</span>
-        <span data-i18n="en">Refresh</span>
+        {t(DEFAULT_WEB_LOCALE, 'account.refresh')}
       </button>
     </div>
   </div>
 
   <div id="cloud-settings-list" class="cloud-status-list">
-    <p class="muted" style="margin: 0;">
-      {
-        isApiConfigured ? (
-          <>
-            <span data-i18n="ru">Загрузка облачных настроек...</span>
-            <span data-i18n="en">Loading cloud settings...</span>
-          </>
-        ) : (
-          <>
-            <span data-i18n="ru">
-              Переменная PUBLIC_NEON_API_URL не задана — облачная синхронизация настроек отключена.
-            </span>
-            <span data-i18n="en">
-              PUBLIC_NEON_API_URL is not configured — cloud settings sync is disabled.
-            </span>
-          </>
-        )
-      }
+    <p class="muted" style="margin: 0;" data-i18n-key={listKey}>
+      {t(DEFAULT_WEB_LOCALE, listKey)}
     </p>
   </div>
 

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import '../styles/projects.css';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { formatDateUtc, getReleases } from '../lib/content';
 import { getProjects } from '../lib/projects';
 import { siteConfig, withBase } from '../lib/site-config';
@@ -31,50 +32,50 @@ const recentUpdates = [
       }
     : null,
 ].filter((item): item is NonNullable<typeof item> => item !== null);
+
+const heroDescVars = { launcherName: siteConfig.launcherName };
+const downloadVars = {
+  launcherName: siteConfig.launcherName,
+  tagSuffix: latestLauncher ? ` (${latestLauncher.tag})` : '',
+};
+const ecosystemVars = { brandName: siteConfig.brandName };
 ---
 
-<BaseLayout titleRu="Главная" titleEn="Home" currentPath="/">
+<BaseLayout titleKey="meta.homeTitle" descKey="meta.homeDescription" currentPath="/">
   <section class="hero hero-home">
     <div class="hero-grid">
       <div class="hero-copy">
         <div class="badge-row">
-          <span class="badge badge-alpha">
-            <span data-i18n="ru">Официальный портал</span>
-            <span data-i18n="en">Official Portal</span>
+          <span class="badge badge-alpha" data-i18n-key="home.officialPortal">
+            {t(DEFAULT_WEB_LOCALE, 'home.officialPortal')}
           </span>
         </div>
         <h1>{siteConfig.brandName}</h1>
-        <p>
-          <span data-i18n="ru">
-            {siteConfig.brand.taglineRu}. Флагманская игра — <em>VoxelEvolution</em>, единый
-            лаунчер — <strong>{siteConfig.launcherName}</strong>, единый аккаунт —{' '}
-            <strong>Spectra Account</strong>.
-          </span>
-          <span data-i18n="en">
-            {siteConfig.brand.taglineEn}. Flagship game — <em>VoxelEvolution</em>, unified launcher
-            — <strong>{siteConfig.launcherName}</strong>, unified profile —{' '}
-            <strong>Spectra Account</strong>.
-          </span>
-        </p>
+        <p
+          data-i18n-html="home.heroDescHtml"
+          data-i18n-vars={JSON.stringify(heroDescVars)}
+          set:html={t(DEFAULT_WEB_LOCALE, 'home.heroDescHtml', heroDescVars)}
+        />
         <div class="actions">
-          <a class="btn btn-primary btn-lg" href={launcherDirectUrl}>
-            <span data-i18n="ru">
-              Скачать {siteConfig.launcherName}
-              {latestLauncher ? ` (${latestLauncher.tag})` : ''}
-            </span>
-            <span data-i18n="en">
-              Download {siteConfig.launcherName}
-              {latestLauncher ? ` (${latestLauncher.tag})` : ''}
-            </span>
+          <a
+            class="btn btn-primary btn-lg"
+            href={launcherDirectUrl}
+            data-i18n-key="home.downloadLauncher"
+            data-i18n-vars={JSON.stringify(downloadVars)}
+          >
+            {t(DEFAULT_WEB_LOCALE, 'home.downloadLauncher', downloadVars)}
           </a>
-          <a class="btn btn-lg" href={withBase('/projects')}>
-            <span data-i18n="ru">Смотреть проекты</span>
-            <span data-i18n="en">Explore Projects</span>
+          <a class="btn btn-lg" href={withBase('/projects')} data-i18n-key="home.exploreProjects">
+            {t(DEFAULT_WEB_LOCALE, 'home.exploreProjects')}
           </a>
         </div>
       </div>
 
-      <aside class="launcher-mockup" aria-label="SpectraHub preview">
+      <aside
+        class="launcher-mockup"
+        aria-label={t(DEFAULT_WEB_LOCALE, 'home.launcherPreviewAria')}
+        data-i18n-aria="home.launcherPreviewAria"
+      >
         <div class="launcher-mockup-bar">
           <div class="launcher-mockup-dots" aria-hidden="true">
             <span></span>
@@ -82,7 +83,9 @@ const recentUpdates = [
             <span></span>
           </div>
           <span class="launcher-mockup-title">{siteConfig.launcherName}</span>
-          <span class={`badge badge-${latestLauncher?.channel ?? 'alpha'}`}>{latestLauncher?.tag ?? 'alpha'}</span>
+          <span class={`badge badge-${latestLauncher?.channel ?? 'alpha'}`}>
+            {latestLauncher?.tag ?? 'alpha'}
+          </span>
         </div>
 
         <div class="launcher-mockup-body">
@@ -101,20 +104,17 @@ const recentUpdates = [
               </div>
               <div class="launcher-status-pill">
                 <span class="launcher-status-dot" aria-hidden="true"></span>
-                <span data-i18n="ru">Готово к запуску</span>
-                <span data-i18n="en">Ready to Launch</span>
+                <span data-i18n-key="home.readyToLaunch">
+                  {t(DEFAULT_WEB_LOCALE, 'home.readyToLaunch')}
+                </span>
               </div>
             </div>
           </div>
 
           <div class="launcher-mockup-footer">
-            <span>
-              <span data-i18n="ru">Windows x64 · Проверка SHA-256</span>
-              <span data-i18n="en">Windows x64 · SHA-256 Verified</span>
-            </span>
-            <span class="launcher-play-pill" aria-hidden="true">
-              <span data-i18n="ru">Запустить</span>
-              <span data-i18n="en">Play</span>
+            <span data-i18n-key="home.winSha256">{t(DEFAULT_WEB_LOCALE, 'home.winSha256')}</span>
+            <span class="launcher-play-pill" aria-hidden="true" data-i18n-key="home.play">
+              {t(DEFAULT_WEB_LOCALE, 'home.play')}
             </span>
           </div>
         </div>
@@ -122,26 +122,25 @@ const recentUpdates = [
     </div>
   </section>
 
-  <h2 class="section-title">
-    <span data-i18n="ru">Экосистема {siteConfig.brandName}</span>
-    <span data-i18n="en">{siteConfig.brandName} Ecosystem</span>
+  <h2
+    class="section-title"
+    data-i18n-key="home.ecosystemTitle"
+    data-i18n-vars={JSON.stringify(ecosystemVars)}
+  >
+    {t(DEFAULT_WEB_LOCALE, 'home.ecosystemTitle', ecosystemVars)}
   </h2>
   <div class="anchor-bar">
-    <a class="anchor-pill" href={withBase('/projects#games')}>
-      <span data-i18n="ru">Игры</span>
-      <span data-i18n="en">Games</span>
+    <a class="anchor-pill" href={withBase('/projects#games')} data-i18n-key="home.games">
+      {t(DEFAULT_WEB_LOCALE, 'home.games')}
     </a>
-    <a class="anchor-pill" href={withBase('/projects#apps')}>
-      <span data-i18n="ru">Приложения</span>
-      <span data-i18n="en">Apps</span>
+    <a class="anchor-pill" href={withBase('/projects#apps')} data-i18n-key="home.apps">
+      {t(DEFAULT_WEB_LOCALE, 'home.apps')}
     </a>
-    <a class="anchor-pill" href={withBase('/projects#upcoming')}>
-      <span data-i18n="ru">В планах</span>
-      <span data-i18n="en">Upcoming</span>
+    <a class="anchor-pill" href={withBase('/projects#upcoming')} data-i18n-key="home.upcoming">
+      {t(DEFAULT_WEB_LOCALE, 'home.upcoming')}
     </a>
-    <a class="anchor-pill" href={withBase('/projects')}>
-      <span data-i18n="ru">Все проекты →</span>
-      <span data-i18n="en">All Projects →</span>
+    <a class="anchor-pill" href={withBase('/projects')} data-i18n-key="home.allProjects">
+      {t(DEFAULT_WEB_LOCALE, 'home.allProjects')}
     </a>
   </div>
   <div class="grid-2">
@@ -152,13 +151,11 @@ const recentUpdates = [
     recentUpdates.length > 0 && (
       <section class="updates-bar" aria-label="Latest updates">
         <div class="updates-bar-head">
-          <span>
-            <span data-i18n="ru">Последние обновления</span>
-            <span data-i18n="en">Latest Updates</span>
+          <span data-i18n-key="home.latestUpdates">
+            {t(DEFAULT_WEB_LOCALE, 'home.latestUpdates')}
           </span>
-          <a href={withBase('/changelogs')}>
-            <span data-i18n="ru">Все изменения →</span>
-            <span data-i18n="en">All Changelogs →</span>
+          <a href={withBase('/changelogs')} data-i18n-key="home.allChangelogs">
+            {t(DEFAULT_WEB_LOCALE, 'home.allChangelogs')}
           </a>
         </div>
         <div class="updates-list">
@@ -170,9 +167,8 @@ const recentUpdates = [
                 <span class={`badge badge-${release.channel}`}>{release.channel}</span>
                 <span class="muted">{formatDateUtc(release.publishedAtUtc)}</span>
               </div>
-              <a href={withBase('/changelogs')}>
-                <span data-i18n="ru">Патчноуты</span>
-                <span data-i18n="en">Release Notes</span>
+              <a href={withBase('/changelogs')} data-i18n-key="home.releaseNotes">
+                {t(DEFAULT_WEB_LOCALE, 'home.releaseNotes')}
               </a>
             </div>
           ))}

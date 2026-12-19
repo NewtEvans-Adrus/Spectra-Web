@@ -100,8 +100,7 @@
 }
 
 :root[data-theme='light'] .btn-primary,
-:root[data-theme='light'] .nav-links a.nav-download-pill,
-:root[data-theme='light'] .lang-btn[aria-pressed='true'] {
+:root[data-theme='light'] .nav-links a.nav-download-pill {
   color: #ffffff;
 }
 

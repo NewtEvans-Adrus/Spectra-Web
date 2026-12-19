@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/projects.css';
+import { DEFAULT_WEB_LOCALE, t } from '../../i18n';
 import { getActiveProjectIntegrations } from '../../lib/integrations';
 import {
   getProjects,
@@ -29,28 +30,33 @@ const projectIntegrations = getActiveProjectIntegrations(project.integrations);
 const coverImage = project.coverImage?.trim() || '';
 const ogImage = coverImage || undefined;
 const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber');
+
+const nameKey = `projectsData.${project.slug}.name`;
+const summaryKey = `projectsData.${project.slug}.summary`;
+const featuresKey = `projectsData.${project.slug}.features`;
+const sysReqKey = `projectsData.${project.slug}.systemRequirements`;
+const techStackKey = `projectsData.${project.slug}.techStack`;
+const encyclopediaVars = { projectName: project.ru.name };
 ---
 
 <BaseLayout
-  titleRu={project.ru.name}
-  titleEn={project.en.name}
+  titleKey={nameKey}
+  titleLiteral={project.ru.name}
+  descKey={summaryKey}
   description={project.ru.summary}
   currentPath={`/projects/${project.slug}`}
   ogImage={ogImage}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href={withBase('/')}>
-      <span data-i18n="ru">Главная</span>
-      <span data-i18n="en">Home</span>
+    <a href={withBase('/')} data-i18n-key="nav.home">
+      {t(DEFAULT_WEB_LOCALE, 'nav.home')}
     </a>
     <span>/</span>
-    <a href={withBase('/projects')}>
-      <span data-i18n="ru">Проекты</span>
-      <span data-i18n="en">Projects</span>
+    <a href={withBase('/projects')} data-i18n-key="nav.projects">
+      {t(DEFAULT_WEB_LOCALE, 'nav.projects')}
     </a>
     <span>/</span>
-    <span data-i18n="ru">{project.ru.name}</span>
-    <span data-i18n="en">{project.en.name}</span>
+    <span data-i18n-key={nameKey}>{project.ru.name}</span>
   </nav>
 
   <section class="hero project-hero-shell" data-accent={accent}>
@@ -63,13 +69,11 @@ const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber')
             alt={project.ru.name}
           />
           <div class="project-cover-badges">
-            <span class="badge badge-cover-type">
-              <span data-i18n="ru">{typeLabel.ru}</span>
-              <span data-i18n="en">{typeLabel.en}</span>
+            <span class="badge badge-cover-type" data-i18n-key={typeLabel.key}>
+              {t(DEFAULT_WEB_LOCALE, typeLabel.key)}
             </span>
-            <span class="badge badge-cover-status">
-              <span data-i18n="ru">{statusLabel.ru}</span>
-              <span data-i18n="en">{statusLabel.en}</span>
+            <span class="badge badge-cover-status" data-i18n-key={statusLabel.key}>
+              {t(DEFAULT_WEB_LOCALE, statusLabel.key)}
             </span>
           </div>
         </div>
@@ -77,36 +81,38 @@ const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber')
     }
     <div class="project-hero-body">
       <div class="badge-row">
-        <span class="badge badge-runtime">
-          <span data-i18n="ru">{typeLabel.ru}</span>
-          <span data-i18n="en">{typeLabel.en}</span>
+        <span class="badge badge-runtime" data-i18n-key={typeLabel.key}>
+          {t(DEFAULT_WEB_LOCALE, typeLabel.key)}
         </span>
-        <span class={`badge badge-${project.status === 'released' ? 'ready' : project.status}`}>
-          <span data-i18n="ru">{statusLabel.ru}</span>
-          <span data-i18n="en">{statusLabel.en}</span>
+        <span
+          class={`badge badge-${project.status === 'released' ? 'ready' : project.status}`}
+          data-i18n-key={statusLabel.key}
+        >
+          {t(DEFAULT_WEB_LOCALE, statusLabel.key)}
         </span>
         {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
       </div>
-      <h1>
-        <span data-i18n="ru">{project.ru.name}</span>
-        <span data-i18n="en">{project.en.name}</span>
-      </h1>
-      <p>
-        <span data-i18n="ru">{project.ru.summary}</span>
-        <span data-i18n="en">{project.en.summary}</span>
-      </p>
+      <h1 data-i18n-key={nameKey}>{project.ru.name}</h1>
+      <p data-i18n-key={summaryKey}>{project.ru.summary}</p>
       <div class="actions">
-        <a class="btn btn-primary" href={withBase('/downloads')}>
-          <span data-i18n="ru">Перейти к загрузкам</span>
-          <span data-i18n="en">Go to Downloads</span>
+        <a
+          class="btn btn-primary"
+          href={withBase('/downloads')}
+          data-i18n-key="projects.goToDownloads"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'projects.goToDownloads')}
         </a>
-        <a class="btn" href={withBase('/changelogs')}>
-          <span data-i18n="ru">Чейнджлоги</span>
-          <span data-i18n="en">Changelogs</span>
+        <a class="btn" href={withBase('/changelogs')} data-i18n-key="projects.changelogs">
+          {t(DEFAULT_WEB_LOCALE, 'projects.changelogs')}
         </a>
-        <a class="btn" href={repoUrl} target="_blank" rel="noopener noreferrer">
-          <span data-i18n="ru">Репозиторий релизов на GitHub</span>
-          <span data-i18n="en">Releases on GitHub</span>
+        <a
+          class="btn"
+          href={repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n-key="projects.releasesOnGithub"
+        >
+          {t(DEFAULT_WEB_LOCALE, 'projects.releasesOnGithub')}
         </a>
       </div>
       {
@@ -119,9 +125,9 @@ const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber')
                 target="_blank"
                 rel="noopener noreferrer"
                 data-platform={platform.id}
+                data-i18n-key="projects.joinDiscord"
               >
-                <span data-i18n="ru">{platform.actionRu}</span>
-                <span data-i18n="en">{platform.actionEn}</span>
+                {t(DEFAULT_WEB_LOCALE, 'projects.joinDiscord')}
               </a>
             ))}
           </div>
@@ -132,39 +138,30 @@ const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber')
 
   <div class="grid-2">
     <div class="card">
-      <h2>
-        <span data-i18n="ru">Ключевые возможности</span>
-        <span data-i18n="en">Key Features</span>
-      </h2>
-      <ul class="project-detail-list muted" data-i18n="ru">
+      <h2 data-i18n-key="projects.keyFeatures">{t(DEFAULT_WEB_LOCALE, 'projects.keyFeatures')}</h2>
+      <ul class="project-detail-list muted" data-i18n-list={featuresKey}>
         {project.ru.features.map((item) => <li>{item}</li>)}
-      </ul>
-      <ul class="project-detail-list muted" data-i18n="en">
-        {project.en.features.map((item) => <li>{item}</li>)}
       </ul>
     </div>
 
     <div class="card">
-      <h2>
-        <span data-i18n="ru">Системные требования</span>
-        <span data-i18n="en">System Requirements</span>
+      <h2 data-i18n-key="projects.systemRequirements">
+        {t(DEFAULT_WEB_LOCALE, 'projects.systemRequirements')}
       </h2>
-      <ul class="project-detail-list muted" data-i18n="ru">
+      <ul class="project-detail-list muted" data-i18n-list={sysReqKey}>
         {project.ru.systemRequirements.map((item) => <li>{item}</li>)}
       </ul>
-      <ul class="project-detail-list muted" data-i18n="en">
-        {project.en.systemRequirements.map((item) => <li>{item}</li>)}
-      </ul>
 
-      <h3 style="margin-top: 1.25rem; margin-bottom: 0.4rem;">
-        <span data-i18n="ru">Стек технологий</span>
-        <span data-i18n="en">Tech Stack</span>
+      <h3 style="margin-top: 1.25rem; margin-bottom: 0.4rem;" data-i18n-key="projects.techStack">
+        {t(DEFAULT_WEB_LOCALE, 'projects.techStack')}
       </h3>
-      <div class="project-platforms" data-i18n="ru">
+      <div
+        class="project-platforms"
+        data-i18n-list={techStackKey}
+        data-i18n-list-tag="span"
+        data-i18n-list-class="badge"
+      >
         {project.ru.techStack.map((tech) => <span class="badge">{tech}</span>)}
-      </div>
-      <div class="project-platforms" data-i18n="en">
-        {project.en.techStack.map((tech) => <span class="badge">{tech}</span>)}
       </div>
     </div>
   </div>
@@ -173,22 +170,20 @@ const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber')
     project.encyclopediaEnabled && (
       <div id="encyclopedia" class="encyclopedia-banner">
         <div>
-          <strong data-i18n="ru">Энциклопедия — скоро</strong>
-          <strong data-i18n="en">Encyclopedia — Coming Soon</strong>
-          <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.92rem;">
-            <span data-i18n="ru">
-              Онлайн-база блоков, биомов, рецептов и игровых механик для {project.ru.name} скоро
-              появится на портале.
-            </span>
-            <span data-i18n="en">
-              The online guide to blocks, biomes, recipes, and game mechanics for {project.en.name}{' '}
-              is coming soon to the portal.
-            </span>
+          <strong data-i18n-key="projects.encyclopediaTitle">
+            {t(DEFAULT_WEB_LOCALE, 'projects.encyclopediaTitle')}
+          </strong>
+          <p
+            class="muted"
+            style="margin: 0.25rem 0 0; font-size: 0.92rem;"
+            data-i18n-key="projects.encyclopediaDesc"
+            data-i18n-vars={JSON.stringify(encyclopediaVars)}
+          >
+            {t(DEFAULT_WEB_LOCALE, 'projects.encyclopediaDesc', encyclopediaVars)}
           </p>
         </div>
-        <span class="badge badge-runtime">
-          <span data-i18n="ru">Скоро</span>
-          <span data-i18n="en">Coming Soon</span>
+        <span class="badge badge-runtime" data-i18n-key="projects.comingSoon">
+          {t(DEFAULT_WEB_LOCALE, 'projects.comingSoon')}
         </span>
       </div>
     )

@@ -1,3 +1,5 @@
+import { getActiveBcp47, getActiveLocale, t } from '../i18n';
+import { onLocaleChange } from '../i18n/dom';
 import {
   changePassword,
   listSessions,
@@ -15,10 +17,9 @@ import {
   bindPasswordConfirmCheck,
   bindPasswordStrengthMeter,
   clearMessage,
-  formatEndpointError,
-  isEn,
   setButtonLoading,
-  showMessage,
+  showEndpointError,
+  showMessageKey,
 } from './account-ui';
 
 export interface AccountSecurityOptions {
@@ -29,7 +30,8 @@ export interface AccountSecurityOptions {
 }
 
 function formatUserAgent(ua?: string | null): string {
-  if (!ua) return isEn() ? 'Unknown device' : 'Неизвестное устройство';
+  const locale = getActiveLocale();
+  if (!ua) return t(locale, 'accountJs.unknownDevice');
   const browser = /Edg\//i.test(ua)
     ? 'Edge'
     : /OPR\//i.test(ua)
@@ -40,9 +42,7 @@ function formatUserAgent(ua?: string | null): string {
           ? 'Firefox'
           : /Safari\//i.test(ua)
             ? 'Safari'
-            : isEn()
-              ? 'Browser'
-              : 'Браузер';
+            : t(locale, 'accountJs.browserFallback');
   const os = /Windows/i.test(ua)
     ? 'Windows'
     : /Android/i.test(ua)
@@ -61,7 +61,7 @@ function formatSessionDate(raw?: string): string {
   if (!raw) return '—';
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return raw;
-  return date.toLocaleString(isEn() ? 'en-US' : 'ru-RU', {
+  return date.toLocaleString(getActiveBcp47(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
@@ -91,6 +91,8 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
   const sessionsListEl = document.getElementById('sessions-list');
   const sessionsFeedbackEl = document.getElementById('sessions-feedback');
 
+  let lastSessions: NeonSessionItem[] | null = null;
+
   bindPasswordStrengthMeter('reset-password', 'reset-password-strength');
   const validateResetConfirm = bindPasswordConfirmCheck(
     'reset-password',
@@ -110,13 +112,11 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     const verified = Boolean(sessionData.user.emailVerified);
     if (emailBadgeEl) {
       emailBadgeEl.dataset.verified = verified ? 'true' : 'false';
-      emailBadgeEl.textContent = verified
-        ? isEn()
-          ? 'Email verified'
-          : 'Email подтверждён'
-        : isEn()
-          ? 'Email not verified'
-          : 'Email не подтверждён';
+      const badgeKey = verified
+        ? 'accountJs.emailVerifiedBadge'
+        : 'accountJs.emailNotVerifiedBadge';
+      emailBadgeEl.dataset.i18nKey = badgeKey;
+      emailBadgeEl.textContent = t(getActiveLocale(), badgeKey);
     }
     verifyBoxEl?.classList.toggle('is-hidden', verified);
     clearMessage(verifyFeedbackEl);
@@ -127,10 +127,9 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     if (!idText) return;
     try {
       await navigator.clipboard.writeText(idText);
-      const prev = copyIdBtn.textContent || '';
-      copyIdBtn.textContent = isEn() ? 'Copied' : 'Скопировано';
+      copyIdBtn.textContent = t(getActiveLocale(), 'accountJs.copied');
       setTimeout(() => {
-        copyIdBtn.textContent = prev;
+        copyIdBtn.textContent = t(getActiveLocale(), 'account.copyId');
       }, 1600);
     } catch {
       // Clipboard API unavailable
@@ -154,22 +153,12 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось подтвердить код',
-        'Failed to verify code'
-      );
-      showMessage(verifyFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(verifyFeedbackEl, res, 'accountJs.verifyCodeFailed');
       return;
     }
 
     if (codeInput) codeInput.value = '';
-    showMessage(
-      verifyFeedbackEl,
-      'success',
-      'Email успешно подтверждён!',
-      'Email verified successfully!'
-    );
+    showMessageKey(verifyFeedbackEl, 'success', 'accountJs.verifyEmailSuccess');
     await onSessionRefresh();
   });
 
@@ -185,32 +174,17 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(resendOtpBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось отправить код повторно',
-        'Failed to resend verification code'
-      );
-      showMessage(verifyFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(verifyFeedbackEl, res, 'accountJs.resendCodeFailed');
       return;
     }
 
-    showMessage(
-      verifyFeedbackEl,
-      'success',
-      'Письмо с кодом подтверждения отправлено на ваш Email.',
-      'Verification email / code has been sent to your inbox.'
-    );
+    showMessageKey(verifyFeedbackEl, 'success', 'accountJs.resendCodeSuccess');
   });
 
   forgotForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!config.isAuthConfigured) {
-      showMessage(
-        authFeedbackEl,
-        'warning',
-        'Сервер Neon Auth ещё не привязан.',
-        'Neon Auth server is not linked yet.'
-      );
+      showMessageKey(authFeedbackEl, 'warning', 'accountJs.neonNotLinked');
       return;
     }
 
@@ -227,21 +201,11 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось запросить сброс пароля',
-        'Failed to request password reset'
-      );
-      showMessage(authFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(authFeedbackEl, res, 'accountJs.forgotFailed');
       return;
     }
 
-    showMessage(
-      authFeedbackEl,
-      'success',
-      'Если аккаунт с таким Email существует, мы отправили ссылку для сброса пароля.',
-      'If an account with this email exists, a password reset link has been sent.'
-    );
+    showMessageKey(authFeedbackEl, 'success', 'accountJs.forgotSuccess');
   });
 
   resetForm?.addEventListener('submit', async (event) => {
@@ -253,21 +217,11 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     const newPassword = newPassInput?.value || '';
 
     if (newPassword.length < 8) {
-      showMessage(
-        authFeedbackEl,
-        'error',
-        'Пароль должен содержать минимум 8 символов.',
-        'Password must be at least 8 characters long.'
-      );
+      showMessageKey(authFeedbackEl, 'error', 'accountJs.passwordMin8Err');
       return;
     }
     if (!validateResetConfirm()) {
-      showMessage(
-        authFeedbackEl,
-        'error',
-        'Пароли не совпадают.',
-        'Passwords do not match.'
-      );
+      showMessageKey(authFeedbackEl, 'error', 'accountJs.confirmMismatch');
       return;
     }
 
@@ -279,12 +233,7 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось сбросить пароль',
-        'Failed to reset password'
-      );
-      showMessage(authFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(authFeedbackEl, res, 'accountJs.resetFailed');
       return;
     }
 
@@ -304,21 +253,11 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     const revokeOthers = Boolean(formData.get('revokeOtherSessions'));
 
     if (newPassword.length < 8) {
-      showMessage(
-        changePassFeedbackEl,
-        'error',
-        'Новый пароль должен содержать минимум 8 символов.',
-        'New password must be at least 8 characters long.'
-      );
+      showMessageKey(changePassFeedbackEl, 'error', 'accountJs.changePassMin8');
       return;
     }
     if (!validateChangeConfirm()) {
-      showMessage(
-        changePassFeedbackEl,
-        'error',
-        'Новый пароль и подтверждение не совпадают.',
-        'New password and confirmation do not match.'
-      );
+      showMessageKey(changePassFeedbackEl, 'error', 'accountJs.changePassMismatch');
       return;
     }
 
@@ -332,32 +271,24 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось изменить пароль',
-        'Failed to change password'
-      );
-      showMessage(changePassFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(changePassFeedbackEl, res, 'accountJs.changePassFailed');
       return;
     }
 
     changePassForm.reset();
-    showMessage(
-      changePassFeedbackEl,
-      'success',
-      'Пароль успешно обновлён.',
-      'Password updated successfully.'
-    );
+    showMessageKey(changePassFeedbackEl, 'success', 'accountJs.changePassSuccess');
   });
 
   function renderSessionsList(items: NeonSessionItem[]) {
+    lastSessions = items;
     if (!sessionsListEl) return;
     sessionsListEl.textContent = '';
+    const locale = getActiveLocale();
 
     if (items.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = isEn() ? 'No active sessions found.' : 'Активных сессий не найдено.';
+      empty.textContent = t(locale, 'accountJs.noSessions');
       sessionsListEl.appendChild(empty);
       return;
     }
@@ -383,14 +314,14 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
       if (isCurrent) {
         const badge = document.createElement('span');
         badge.className = 'badge badge-verified';
-        badge.textContent = isEn() ? 'Current' : 'Текущая';
+        badge.textContent = t(locale, 'accountJs.sessionCurrent');
         title.appendChild(badge);
       }
 
       const meta = document.createElement('div');
       meta.className = 'session-meta muted';
       const created = formatSessionDate(item.createdAt);
-      meta.textContent = isEn() ? `Created: ${created}` : `Создана: ${created}`;
+      meta.textContent = t(locale, 'accountJs.sessionCreated', { date: created });
 
       info.append(title, meta);
       row.appendChild(info);
@@ -399,18 +330,13 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
         const revokeBtn = document.createElement('button');
         revokeBtn.type = 'button';
         revokeBtn.className = 'btn btn-mini';
-        revokeBtn.textContent = isEn() ? 'Revoke' : 'Завершить';
+        revokeBtn.textContent = t(locale, 'accountJs.revokeBtn');
         revokeBtn.addEventListener('click', async () => {
           setButtonLoading(revokeBtn, true);
           const res = await revokeSession(item.token);
           setButtonLoading(revokeBtn, false);
           if (!res.ok) {
-            const msg = formatEndpointError(
-              res,
-              'Не удалось завершить сессию',
-              'Failed to revoke session'
-            );
-            showMessage(sessionsFeedbackEl, 'error', msg.ru, msg.en);
+            showEndpointError(sessionsFeedbackEl, res, 'accountJs.revokeFailed');
             return;
           }
           await loadSessions();
@@ -422,6 +348,12 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     });
   }
 
+  onLocaleChange(() => {
+    if (lastSessions) {
+      renderSessionsList(lastSessions);
+    }
+  });
+
   async function loadSessions() {
     if (!config.isAuthConfigured) return;
     setButtonLoading(loadSessionsBtn, true);
@@ -431,12 +363,7 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(loadSessionsBtn, false);
 
     if (!res.ok || !res.data) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось загрузить активные сессии',
-        'Failed to load active sessions'
-      );
-      showMessage(sessionsFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(sessionsFeedbackEl, res, 'accountJs.loadSessionsFailed');
       return;
     }
 
@@ -456,21 +383,11 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     setButtonLoading(revokeOtherBtn, false);
 
     if (!res.ok) {
-      const msg = formatEndpointError(
-        res,
-        'Не удалось завершить другие сессии',
-        'Failed to revoke other sessions'
-      );
-      showMessage(sessionsFeedbackEl, 'error', msg.ru, msg.en);
+      showEndpointError(sessionsFeedbackEl, res, 'accountJs.revokeOthersFailed');
       return;
     }
 
-    showMessage(
-      sessionsFeedbackEl,
-      'success',
-      'Все остальные сессии завершены.',
-      'All other sessions have been signed out.'
-    );
+    showMessageKey(sessionsFeedbackEl, 'success', 'accountJs.revokeOthersSuccess');
     await loadSessions();
   });
 
@@ -478,6 +395,7 @@ export function initAccountSecurity(opts: AccountSecurityOptions) {
     onSessionChanged(sessionData: SessionData | null) {
       renderVerificationState(sessionData);
       if (!sessionData && sessionsListEl) {
+        lastSessions = null;
         sessionsListEl.textContent = '';
       }
     },

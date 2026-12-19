@@ -2,27 +2,43 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/polish.css';
+import '../styles/lang-picker.css';
 import '../styles/theme-light.css';
+import LanguagePicker from '../components/LanguagePicker.astro';
+import { DEFAULT_WEB_LOCALE, t, type TranslationVars } from '../i18n';
 import { getActiveCommunityLinks } from '../lib/integrations';
 import { siteConfig, withBase } from '../lib/site-config';
 
 interface Props {
-  titleRu: string;
-  titleEn: string;
+  titleKey?: string;
+  titleVars?: TranslationVars;
+  titleLiteral?: string;
+  descKey?: string;
+  descVars?: TranslationVars;
   description?: string;
   currentPath: string;
   ogImage?: string;
 }
 
 const {
-  titleRu,
-  titleEn,
-  description = siteConfig.brand.taglineRu,
+  titleKey,
+  titleVars,
+  titleLiteral,
+  descKey,
+  descVars,
+  description,
   currentPath,
   ogImage,
 } = Astro.props;
 
-const pageTitle = `${titleRu} — ${siteConfig.brandName}`;
+const defaultTitle = titleKey
+  ? t(DEFAULT_WEB_LOCALE, titleKey, titleVars)
+  : (titleLiteral ?? siteConfig.brandName);
+const pageTitle = `${defaultTitle} — ${siteConfig.brandName}`;
+const resolvedDescription = descKey
+  ? t(DEFAULT_WEB_LOCALE, descKey, descVars)
+  : (description ?? t(DEFAULT_WEB_LOCALE, 'meta.homeDescription'));
+
 const siteOrigin = siteConfig.siteOrigin.replace(/\/+$/, '');
 const canonicalPath = withBase(currentPath);
 const canonicalUrl = `${siteOrigin}${canonicalPath === '/' ? '/' : canonicalPath}`;
@@ -33,14 +49,13 @@ const ogImageUrl = ogImage
   : undefined;
 
 const primaryNavItems = [
-  { href: withBase('/'), labelRu: 'Главная', labelEn: 'Home', key: '/' },
-  { href: withBase('/projects'), labelRu: 'Проекты', labelEn: 'Projects', key: '/projects' },
-  { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
-  { href: withBase('/support'), labelRu: 'Поддержка', labelEn: 'Support', key: '/support' },
+  { href: withBase('/'), labelKey: 'nav.home', key: '/' },
+  { href: withBase('/projects'), labelKey: 'nav.projects', key: '/projects' },
+  { href: withBase('/changelogs'), labelKey: 'nav.changelogs', key: '/changelogs' },
+  { href: withBase('/support'), labelKey: 'nav.support', key: '/support' },
 ];
 
 const supportEmail = siteConfig.supportEmail || siteConfig.contactEmail;
-
 const communityLinks = getActiveCommunityLinks();
 
 function isCurrent(key: string): 'page' | undefined {
@@ -51,7 +66,7 @@ function isCurrent(key: string): 'page' | undefined {
 ---
 
 <!doctype html>
-<html lang="ru" data-lang="ru" data-theme="dark">
+<html lang="ru-RU" data-lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,31 +78,57 @@ function isCurrent(key: string): 'page' | undefined {
         document.documentElement.dataset.theme = theme;
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f6fa' : '#0b0f17');
+
+        const bcpMap = {
+          ru: 'ru-RU',
+          en: 'en-US',
+          es: 'es-ES',
+          fr: 'fr-FR',
+          de: 'de-DE',
+          uk: 'uk-UA',
+        };
+        const raw = (localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang') || '')
+          .trim()
+          .toLowerCase()
+          .replace(/-/g, '_');
+        let lang = 'ru';
+        if (raw === 'en' || raw.startsWith('en_')) lang = 'en';
+        else if (raw === 'es' || raw.startsWith('es_')) lang = 'es';
+        else if (raw === 'fr' || raw.startsWith('fr_')) lang = 'fr';
+        else if (raw === 'de' || raw.startsWith('de_')) lang = 'de';
+        else if (raw === 'uk' || raw.startsWith('uk_')) lang = 'uk';
+
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = bcpMap[lang] || 'ru-RU';
+        if (lang !== 'ru') {
+          document.documentElement.classList.add('i18n-pending');
+          window.setTimeout(() => document.documentElement.classList.remove('i18n-pending'), 200);
+        }
       })();
     </script>
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteConfig.brandName} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonicalUrl} />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={resolvedDescription} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <meta
+      id="spectra-page-title-meta"
+      data-title-key={titleKey}
+      data-title-vars={titleVars ? JSON.stringify(titleVars) : undefined}
+      data-title-literal={titleLiteral}
+      data-desc-key={descKey}
+      data-desc-vars={descVars ? JSON.stringify(descVars) : undefined}
+      data-brand-name={siteConfig.brandName}
+    />
     <title>{pageTitle}</title>
-    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brandName }}>
-      (() => {
-        const stored = localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang');
-        const lang = stored === 'en' ? 'en' : 'ru';
-        document.documentElement.dataset.lang = lang;
-        document.documentElement.lang = lang;
-        document.title = `${lang === 'en' ? titleEn : titleRu} — ${brandName}`;
-      })();
-    </script>
   </head>
   <body>
     <header class="site-header">
@@ -98,14 +139,18 @@ function isCurrent(key: string): 'page' | undefined {
         </a>
 
         <div id="site-nav-drawer" class="header-nav-wrap">
-          <nav aria-label="Primary navigation">
+          <nav
+            aria-label={t(DEFAULT_WEB_LOCALE, 'nav.primaryNavAria')}
+            data-i18n-aria="nav.primaryNavAria"
+          >
             <ul class="nav-links">
               {
                 primaryNavItems.map((item) => (
                   <li>
                     <a href={item.href} aria-current={isCurrent(item.key)}>
-                      <span data-i18n="ru">{item.labelRu}</span>
-                      <span data-i18n="en">{item.labelEn}</span>
+                      <span data-i18n-key={item.labelKey}>
+                        {t(DEFAULT_WEB_LOCALE, item.labelKey)}
+                      </span>
                     </a>
                   </li>
                 ))
@@ -132,8 +177,7 @@ function isCurrent(key: string): 'page' | undefined {
                     <path d="m7 10 5 5 5-5" />
                     <path d="M5 20h14" />
                   </svg>
-                  <span data-i18n="ru">Скачать</span>
-                  <span data-i18n="en">Download</span>
+                  <span data-i18n-key="nav.download">{t(DEFAULT_WEB_LOCALE, 'nav.download')}</span>
                 </a>
               </li>
               <li>
@@ -157,8 +201,7 @@ function isCurrent(key: string): 'page' | undefined {
                     <circle cx="12" cy="8" r="4" />
                     <path d="M4 20c1.6-3.4 4.4-5 8-5s6.4 1.6 8 5" />
                   </svg>
-                  <span data-i18n="ru">Аккаунт</span>
-                  <span data-i18n="en">Account</span>
+                  <span data-i18n-key="nav.account">{t(DEFAULT_WEB_LOCALE, 'nav.account')}</span>
                 </a>
               </li>
             </ul>
@@ -166,21 +209,16 @@ function isCurrent(key: string): 'page' | undefined {
         </div>
 
         <div class="header-controls">
-          <div class="lang-switch" role="group" aria-label="Language switcher">
-            <button type="button" class="lang-btn" data-set-lang="ru" aria-pressed="true">
-              RU
-            </button>
-            <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">
-              EN
-            </button>
-          </div>
+          <LanguagePicker />
           <button
             type="button"
             class="theme-toggle-btn"
             id="site-theme-toggle"
-            aria-label="Toggle theme"
+            aria-label={t(DEFAULT_WEB_LOCALE, 'nav.themeToggleAria')}
+            data-i18n-aria="nav.themeToggleAria"
             aria-pressed="false"
-            title="Switch theme"
+            title={t(DEFAULT_WEB_LOCALE, 'nav.themeToggleTitle')}
+            data-i18n-title="nav.themeToggleTitle"
           >
             <svg
               class="theme-icon theme-icon-sun"
@@ -218,7 +256,8 @@ function isCurrent(key: string): 'page' | undefined {
             id="site-nav-toggle"
             aria-expanded="false"
             aria-controls="site-nav-drawer"
-            aria-label="Toggle navigation"
+            aria-label={t(DEFAULT_WEB_LOCALE, 'nav.navToggleAria')}
+            data-i18n-aria="nav.navToggleAria"
           >
             <span class="nav-toggle-bars" aria-hidden="true">
               <span></span>
@@ -241,62 +280,53 @@ function isCurrent(key: string): 'page' | undefined {
             <img src={withBase('/favicon.svg')} alt="" width="26" height="26" />
             <span>{siteConfig.brandName}</span>
           </a>
-          <p class="footer-tagline">
-            <span data-i18n="ru">{siteConfig.brand.taglineRu}</span>
-            <span data-i18n="en">{siteConfig.brand.taglineEn}</span>
+          <p class="footer-tagline" data-i18n-key="footer.tagline">
+            {t(DEFAULT_WEB_LOCALE, 'footer.tagline')}
           </p>
           <p class="footer-copy">© 2026 {siteConfig.brandName}</p>
         </div>
 
         <div>
-          <h3 class="footer-col-title">
-            <span data-i18n="ru">Портал</span>
-            <span data-i18n="en">Portal</span>
+          <h3 class="footer-col-title" data-i18n-key="footer.portal">
+            {t(DEFAULT_WEB_LOCALE, 'footer.portal')}
           </h3>
           <ul class="footer-list">
             <li>
-              <a href={withBase('/projects')}>
-                <span data-i18n="ru">Проекты</span>
-                <span data-i18n="en">Projects</span>
+              <a href={withBase('/projects')} data-i18n-key="footer.projects">
+                {t(DEFAULT_WEB_LOCALE, 'footer.projects')}
               </a>
             </li>
             <li>
-              <a href={withBase('/downloads')}>
-                <span data-i18n="ru">Загрузки</span>
-                <span data-i18n="en">Downloads</span>
+              <a href={withBase('/downloads')} data-i18n-key="footer.downloads">
+                {t(DEFAULT_WEB_LOCALE, 'footer.downloads')}
               </a>
             </li>
             <li>
-              <a href={withBase('/changelogs')}>
-                <span data-i18n="ru">Чейнджлоги</span>
-                <span data-i18n="en">Changelogs</span>
+              <a href={withBase('/changelogs')} data-i18n-key="footer.changelogs">
+                {t(DEFAULT_WEB_LOCALE, 'footer.changelogs')}
               </a>
             </li>
             <li>
-              <a href={withBase('/versions')}>
-                <span data-i18n="ru">Архив версий</span>
-                <span data-i18n="en">Versions Archive</span>
+              <a href={withBase('/versions')} data-i18n-key="footer.versions">
+                {t(DEFAULT_WEB_LOCALE, 'footer.versions')}
               </a>
             </li>
             <li>
-              <a href={withBase('/account')}>
-                <span data-i18n="ru">Аккаунт</span>
-                <span data-i18n="en">Account</span>
+              <a href={withBase('/account')} data-i18n-key="footer.account">
+                {t(DEFAULT_WEB_LOCALE, 'footer.account')}
               </a>
             </li>
             <li>
-              <a href={withBase('/support')}>
-                <span data-i18n="ru">Поддержка</span>
-                <span data-i18n="en">Support</span>
+              <a href={withBase('/support')} data-i18n-key="footer.support">
+                {t(DEFAULT_WEB_LOCALE, 'footer.support')}
               </a>
             </li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-col-title">
-            <span data-i18n="ru">Сообщество и релизы</span>
-            <span data-i18n="en">Community &amp; Releases</span>
+          <h3 class="footer-col-title" data-i18n-key="footer.communityReleases">
+            {t(DEFAULT_WEB_LOCALE, 'footer.communityReleases')}
           </h3>
           <ul class="footer-list">
             <li>
@@ -309,9 +339,9 @@ function isCurrent(key: string): 'page' | undefined {
                 href={`${siteConfig.githubOrgUrl}/${siteConfig.webRepo}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-i18n-key="footer.websiteRepo"
               >
-                <span data-i18n="ru">Репозиторий сайта</span>
-                <span data-i18n="en">Website Repository</span>
+                {t(DEFAULT_WEB_LOCALE, 'footer.websiteRepo')}
               </a>
             </li>
             <li>
@@ -345,9 +375,9 @@ function isCurrent(key: string): 'page' | undefined {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-i18n-key="footer.joinDiscord"
                   >
-                    <span data-i18n="ru">{link.actionRu}</span>
-                    <span data-i18n="en">{link.actionEn}</span>
+                    {t(DEFAULT_WEB_LOCALE, 'footer.joinDiscord')}
                   </a>
                 ))}
               </div>
@@ -357,64 +387,48 @@ function isCurrent(key: string): 'page' | undefined {
       </div>
     </footer>
 
-    <script is:inline define:vars={{ titleRu, titleEn, brandName: siteConfig.brandName }}>
-      (() => {
-        const buttons = document.querySelectorAll('[data-set-lang]');
-        function applyLang(lang) {
-          const safe = lang === 'en' ? 'en' : 'ru';
-          document.documentElement.dataset.lang = safe;
-          document.documentElement.lang = safe;
-          document.title = `${safe === 'en' ? titleEn : titleRu} — ${brandName}`;
-          localStorage.setItem('spectra_lang', safe);
-          buttons.forEach((btn) => {
-            btn.setAttribute('aria-pressed', btn.getAttribute('data-set-lang') === safe ? 'true' : 'false');
-          });
-        }
-        applyLang(document.documentElement.dataset.lang || 'ru');
-        buttons.forEach((btn) => {
-          btn.addEventListener('click', () => applyLang(btn.getAttribute('data-set-lang')));
-        });
+    <script>
+      import { initLanguagePicker } from '../i18n/dom';
 
-        const themeBtn = document.getElementById('site-theme-toggle');
-        const themeMeta = document.querySelector('meta[name="theme-color"]');
-        function applyTheme(theme) {
-          const safe = theme === 'light' ? 'light' : 'dark';
-          document.documentElement.dataset.theme = safe;
-          localStorage.setItem('spectra-theme', safe);
-          if (themeMeta) {
-            themeMeta.setAttribute('content', safe === 'light' ? '#f4f6fa' : '#0b0f17');
-          }
-          if (themeBtn) {
-            themeBtn.setAttribute('aria-pressed', safe === 'light' ? 'true' : 'false');
-          }
+      initLanguagePicker();
+
+      const themeBtn = document.getElementById('site-theme-toggle');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      function applyTheme(theme: string) {
+        const safe = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = safe;
+        localStorage.setItem('spectra-theme', safe);
+        if (themeMeta) {
+          themeMeta.setAttribute('content', safe === 'light' ? '#f4f6fa' : '#0b0f17');
         }
-        applyTheme(document.documentElement.dataset.theme || 'dark');
         if (themeBtn) {
-          themeBtn.addEventListener('click', () => {
-            const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-            applyTheme(current === 'light' ? 'dark' : 'light');
-          });
+          themeBtn.setAttribute('aria-pressed', safe === 'light' ? 'true' : 'false');
         }
+      }
+      applyTheme(document.documentElement.dataset.theme || 'dark');
+      themeBtn?.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        applyTheme(current === 'light' ? 'dark' : 'light');
+      });
 
-        const toggle = document.getElementById('site-nav-toggle');
-        const drawer = document.getElementById('site-nav-drawer');
-        if (toggle && drawer) {
-          const closeDrawer = () => {
-            drawer.classList.remove('is-open');
-            toggle.setAttribute('aria-expanded', 'false');
-          };
-          toggle.addEventListener('click', () => {
-            const isOpen = drawer.classList.toggle('is-open');
-            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          });
-          drawer.querySelectorAll('a').forEach((link) => {
-            link.addEventListener('click', closeDrawer);
-          });
-          document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeDrawer();
-          });
-        }
-      })();
+      const toggle = document.getElementById('site-nav-toggle');
+      const drawer = document.getElementById('site-nav-drawer');
+      if (toggle && drawer) {
+        const closeDrawer = () => {
+          drawer.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', () => {
+          const isOpen = drawer.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', closeDrawer);
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeDrawer();
+        });
+      }
     </script>
   </body>
 </html>

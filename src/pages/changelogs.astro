@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_WEB_LOCALE, t } from '../i18n';
 import { formatDateUtc, getDevlogs, getReleases } from '../lib/content';
 import { renderChangelogMarkdown } from '../lib/markdown';
 import { siteConfig } from '../lib/site-config';
@@ -15,27 +16,21 @@ const releaseKeys = new Set(
 const allDevlogs = getDevlogs().filter(
   (d) => !releaseKeys.has(`${d.appId.toLowerCase()}::${d.tag.toLowerCase()}`)
 );
+const brandVars = { brandName: siteConfig.brandName };
 ---
 
 <BaseLayout
-  titleRu="Чейнджлоги"
-  titleEn="Changelogs"
-  description="История изменений релизов VoxelEvolution и SpectraHub."
+  titleKey="meta.changelogsTitle"
+  descKey="meta.changelogsDescription"
   currentPath="/changelogs"
 >
-  <h1>
-    <span data-i18n="ru">Чейнджлоги</span>
-    <span data-i18n="en">Changelogs</span>
-  </h1>
-  <p class="muted">
-    <span data-i18n="ru">
-      История обновлений игр и приложений {siteConfig.brandName}. Все заметки к релизам доступны на
-      русском и английском языках.
-    </span>
-    <span data-i18n="en">
-      Release history and patch notes for {siteConfig.brandName} games and apps, available in
-      English and Russian.
-    </span>
+  <h1 data-i18n-key="changelogs.title">{t(DEFAULT_WEB_LOCALE, 'changelogs.title')}</h1>
+  <p
+    class="muted"
+    data-i18n-key="changelogs.subtitle"
+    data-i18n-vars={JSON.stringify(brandVars)}
+  >
+    {t(DEFAULT_WEB_LOCALE, 'changelogs.subtitle', brandVars)}
   </p>
 
   {
@@ -52,33 +47,43 @@ const allDevlogs = getDevlogs().filter(
             <span class="badge">{release.tag}</span>
             <span class="badge">{formatDateUtc(release.publishedAtUtc)}</span>
             {release.published ? (
-              <span class="badge badge-ready">
-                <span data-i18n="ru">Опубликован</span>
-                <span data-i18n="en">Published</span>
+              <span class="badge badge-ready" data-i18n-key="changelogs.published">
+                {t(DEFAULT_WEB_LOCALE, 'changelogs.published')}
               </span>
             ) : (
-              <span class="badge badge-alpha">
-                <span data-i18n="ru">Готовится к публикации</span>
-                <span data-i18n="en">Preparing for release</span>
+              <span class="badge badge-alpha" data-i18n-key="changelogs.preparing">
+                {t(DEFAULT_WEB_LOCALE, 'changelogs.preparing')}
               </span>
             )}
           </div>
           <h2>
-            <span data-i18n="ru">{release.title.ru}</span>
-            <span data-i18n="en">{release.title.en}</span>
+            <span data-i18n-fallback="ru">{release.title.ru}</span>
+            <span data-i18n-fallback="en">{release.title.en}</span>
           </h2>
 
-          <div data-i18n="ru">
+          <div data-i18n-fallback="ru">
             <div class="changelog-body" set:html={ruHtml} />
             <div class="actions">
-              <a class="btn" href={release.changelogs.ru.url}>Текстовая версия (RU)</a>
+              <a
+                class="btn"
+                href={release.changelogs.ru.url}
+                data-i18n-key="changelogs.plainTextRu"
+              >
+                {t(DEFAULT_WEB_LOCALE, 'changelogs.plainTextRu')}
+              </a>
             </div>
           </div>
 
-          <div data-i18n="en">
+          <div data-i18n-fallback="en">
             <div class="changelog-body" set:html={enHtml} />
             <div class="actions">
-              <a class="btn" href={release.changelogs.en.url}>Plain text (EN)</a>
+              <a
+                class="btn"
+                href={release.changelogs.en.url}
+                data-i18n-key="changelogs.plainTextEn"
+              >
+                {t(DEFAULT_WEB_LOCALE, 'changelogs.plainTextEn')}
+              </a>
             </div>
           </div>
         </section>
@@ -89,9 +94,8 @@ const allDevlogs = getDevlogs().filter(
   {
     allDevlogs.length > 0 && (
       <>
-        <h2 style="margin-top: 2rem;">
-          <span data-i18n="ru">Девлоги разработки</span>
-          <span data-i18n="en">Development Logs</span>
+        <h2 style="margin-top: 2rem;" data-i18n-key="changelogs.devlogsTitle">
+          {t(DEFAULT_WEB_LOCALE, 'changelogs.devlogsTitle')}
         </h2>
         {allDevlogs.map((devlog) => {
           const ruHtml = renderChangelogMarkdown(devlog.ru.markdown);
@@ -108,21 +112,25 @@ const allDevlogs = getDevlogs().filter(
                 <span class="badge">{formatDateUtc(devlog.publishedAtUtc)}</span>
               </div>
               <h3>
-                <span data-i18n="ru">{devlog.title.ru}</span>
-                <span data-i18n="en">{devlog.title.en}</span>
+                <span data-i18n-fallback="ru">{devlog.title.ru}</span>
+                <span data-i18n-fallback="en">{devlog.title.en}</span>
               </h3>
 
-              <div data-i18n="ru">
+              <div data-i18n-fallback="ru">
                 <div class="changelog-body" set:html={ruHtml} />
                 <div class="actions">
-                  <a class="btn" href={devlog.ru.url}>Текстовая версия (RU)</a>
+                  <a class="btn" href={devlog.ru.url} data-i18n-key="changelogs.plainTextRu">
+                    {t(DEFAULT_WEB_LOCALE, 'changelogs.plainTextRu')}
+                  </a>
                 </div>
               </div>
 
-              <div data-i18n="en">
+              <div data-i18n-fallback="en">
                 <div class="changelog-body" set:html={enHtml} />
                 <div class="actions">
-                  <a class="btn" href={devlog.en.url}>Plain text (EN)</a>
+                  <a class="btn" href={devlog.en.url} data-i18n-key="changelogs.plainTextEn">
+                    {t(DEFAULT_WEB_LOCALE, 'changelogs.plainTextEn')}
+                  </a>
                 </div>
               </div>
             </section>

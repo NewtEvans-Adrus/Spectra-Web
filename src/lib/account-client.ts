@@ -16,7 +16,7 @@ import {
   clearMessage,
   initPasswordToggles,
   setButtonLoading,
-  showMessage,
+  showMessageKey,
 } from './account-ui';
 
 type AuthPanelMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
@@ -102,12 +102,7 @@ export function initAccountPage() {
         signinEmailInput.value = email;
       }
       switchMode('signin');
-      showMessage(
-        feedbackEl,
-        'success',
-        'Email подтверждён! Теперь можно войти в аккаунт.',
-        'Email verified! You can sign in now.'
-      );
+      showMessageKey(feedbackEl, 'success', 'accountJs.emailVerifiedToast');
     },
   });
 
@@ -125,12 +120,7 @@ export function initAccountPage() {
     onSessionRefresh: refreshSession,
     onResetSuccess: () => {
       switchMode('signin');
-      showMessage(
-        feedbackEl,
-        'success',
-        'Пароль успешно сброшен. Теперь вы можете войти с новым паролем.',
-        'Password has been reset. You can now sign in with your new password.'
-      );
+      showMessageKey(feedbackEl, 'success', 'accountJs.passwordResetToast');
     },
   });
 
@@ -193,12 +183,7 @@ export function initAccountPage() {
   formSignin?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!config.isAuthConfigured) {
-      showMessage(
-        feedbackEl,
-        'warning',
-        'Сервер Neon Auth ещё не привязан: задайте PUBLIC_NEON_AUTH_URL в .env или GitHub Repository Variables.',
-        'Neon Auth server is not linked yet: set PUBLIC_NEON_AUTH_URL in .env or GitHub Repository Variables.'
-      );
+      showMessageKey(feedbackEl, 'warning', 'accountJs.neonNotLinked');
       return;
     }
 
@@ -215,21 +200,13 @@ export function initAccountPage() {
 
     if (!res.ok || !res.data) {
       if (isEmailNotVerifiedError(res)) {
-        showMessage(
-          feedbackEl,
-          'warning',
-          'Email ещё не подтверждён. Нажмите «Пройти верификацию» ниже и введите код из письма.',
-          'Email is not verified yet. Click "Verify Email" below and enter the code from your inbox.'
-        );
+        showMessageKey(feedbackEl, 'warning', 'accountJs.emailNotVerifiedSignin');
         guestVerify.showErrorVerifyCta(email);
         return;
       }
-      showMessage(
-        feedbackEl,
-        'error',
-        `Не удалось войти: ${res.error || 'проверьте email и пароль.'}`,
-        `Sign-in failed: ${res.error || 'check your email and password.'}`
-      );
+      showMessageKey(feedbackEl, 'error', 'accountJs.signinFailed', {
+        error: res.error || 'invalid email or password',
+      });
       return;
     }
 
@@ -243,12 +220,7 @@ export function initAccountPage() {
   formSignup?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!config.isAuthConfigured) {
-      showMessage(
-        feedbackEl,
-        'warning',
-        'Сервер Neon Auth ещё не привязан: задайте PUBLIC_NEON_AUTH_URL в .env или GitHub Repository Variables.',
-        'Neon Auth server is not linked yet: set PUBLIC_NEON_AUTH_URL in .env or GitHub Repository Variables.'
-      );
+      showMessageKey(feedbackEl, 'warning', 'accountJs.neonNotLinked');
       return;
     }
 
@@ -258,22 +230,12 @@ export function initAccountPage() {
     const password = String(formData.get('password') || '');
 
     if (password.length < 8) {
-      showMessage(
-        feedbackEl,
-        'error',
-        'Пароль должен содержать минимум 8 символов.',
-        'Password must be at least 8 characters long.'
-      );
+      showMessageKey(feedbackEl, 'error', 'accountJs.passwordMin8Err');
       return;
     }
 
     if (!validateSignupConfirm()) {
-      showMessage(
-        feedbackEl,
-        'error',
-        'Пароли не совпадают. Проверьте поле «Повторить пароль».',
-        'Passwords do not match. Please check the Confirm Password field.'
-      );
+      showMessageKey(feedbackEl, 'error', 'accountJs.passwordsMismatchErr');
       return;
     }
 
@@ -285,23 +247,15 @@ export function initAccountPage() {
     setButtonLoading(submitBtn, false);
 
     if (!res.ok) {
-      showMessage(
-        feedbackEl,
-        'error',
-        `Не удалось создать аккаунт: ${res.error || 'проверьте введённые данные.'}`,
-        `Registration failed: ${res.error || 'please check the entered fields.'}`
-      );
+      showMessageKey(feedbackEl, 'error', 'accountJs.signupFailed', {
+        error: res.error || 'check input fields',
+      });
       return;
     }
 
     if (!res.data || !res.data.user.emailVerified) {
       openGuestVerify(email);
-      showMessage(
-        feedbackEl,
-        'success',
-        'Аккаунт создан! Проверьте почту и введите код подтверждения.',
-        'Account created! Check your inbox and enter the verification code.'
-      );
+      showMessageKey(feedbackEl, 'success', 'accountJs.signupVerifyPrompt');
       return;
     }
 
@@ -318,21 +272,13 @@ export function initAccountPage() {
     const res = await signOut();
     setButtonLoading(signoutBtn, false);
     if (!res.ok) {
-      showMessage(
-        dashFeedbackEl,
-        'error',
-        `Ошибка при выходе: ${res.error || 'попробуйте снова.'}`,
-        `Sign-out failed: ${res.error || 'please try again.'}`
-      );
+      showMessageKey(dashFeedbackEl, 'error', 'accountJs.signoutFailed', {
+        error: res.error || 'retry',
+      });
       return;
     }
     renderSession(null);
-    showMessage(
-      feedbackEl,
-      'success',
-      'Вы успешно вышли из Spectra Account.',
-      'You have been signed out of Spectra Account.'
-    );
+    showMessageKey(feedbackEl, 'success', 'accountJs.signoutSuccess');
   });
 
   if (config.isAuthConfigured && !resetToken) {
