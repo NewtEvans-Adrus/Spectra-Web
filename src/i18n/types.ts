@@ -12,7 +12,10 @@ export type ActiveWebLocale =
   | 'be_by'
   | 'it_it'
   | 'ja_jp'
-  | 'hi_in';
+  | 'ko_kr'
+  | 'hi_in'
+  | 'zh_cn'
+  | 'zh_tw';
 
 export type EcosystemHubLocaleCode =
   | 'ru_ru'

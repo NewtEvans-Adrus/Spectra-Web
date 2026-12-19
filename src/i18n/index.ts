@@ -10,8 +10,11 @@ import { fr } from './locales/fr';
 import { hi_in } from './locales/hi_in';
 import { it_it } from './locales/it_it';
 import { ja_jp } from './locales/ja_jp';
+import { ko_kr } from './locales/ko_kr';
 import { ru } from './locales/ru';
 import { uk } from './locales/uk';
+import { zh_cn } from './locales/zh_cn';
+import { zh_tw } from './locales/zh_tw';
 import {
   DEFAULT_WEB_LOCALE,
   ENABLED_LANGUAGES,
@@ -35,11 +38,14 @@ export const DICTIONARIES: Record<ActiveWebLocale, UiDictionary> = {
   es,
   es_mx,
   fr,
+  zh_cn,
+  zh_tw,
   de,
   it_it,
   uk,
   be_by,
   ja_jp,
+  ko_kr,
   hi_in,
 };
 

@@ -88,11 +88,14 @@ function isCurrent(key: string): 'page' | undefined {
           es: 'es-ES',
           es_mx: 'es-MX',
           fr: 'fr-FR',
+          zh_cn: 'zh-CN',
+          zh_tw: 'zh-TW',
           de: 'de-DE',
           it_it: 'it-IT',
           uk: 'uk-UA',
           be_by: 'be-BY',
           ja_jp: 'ja-JP',
+          ko_kr: 'ko-KR',
           hi_in: 'hi-IN',
         };
         const rtlLocales = new Set([]);
@@ -108,11 +111,15 @@ function isCurrent(key: string): 'page' | undefined {
         else if (raw === 'es_mx') lang = 'es_mx';
         else if (raw === 'es' || raw.startsWith('es_')) lang = 'es';
         else if (raw === 'fr' || raw.startsWith('fr_')) lang = 'fr';
+        else if (raw === 'zh_tw' || raw === 'zh_hk' || raw === 'zh_mo' || raw === 'zh_hant') {
+          lang = 'zh_tw';
+        } else if (raw === 'zh' || raw.startsWith('zh_')) lang = 'zh_cn';
         else if (raw === 'de' || raw.startsWith('de_')) lang = 'de';
         else if (raw === 'it' || raw.startsWith('it_')) lang = 'it_it';
         else if (raw === 'uk' || raw.startsWith('uk_')) lang = 'uk';
         else if (raw === 'be' || raw.startsWith('be_')) lang = 'be_by';
         else if (raw === 'ja' || raw.startsWith('ja_')) lang = 'ja_jp';
+        else if (raw === 'ko' || raw.startsWith('ko_')) lang = 'ko_kr';
         else if (raw === 'hi' || raw.startsWith('hi_')) lang = 'hi_in';
 
         document.documentElement.dataset.lang = lang;

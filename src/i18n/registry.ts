@@ -10,7 +10,7 @@ export const LANG_STORAGE_KEY = 'spectra_lang';
 export const LEGACY_LANG_STORAGE_KEY = 've_lang';
 
 /**
- * Active web interface languages shown in the header dropdown.
+ * Active web interface languages shown in the header dropdown (all 17 SpectraHub locales).
  */
 export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
   {
@@ -86,21 +86,21 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     contentFallback: 'en',
   },
   {
-    code: 'de',
-    shortCode: 'DE',
-    nativeName: 'Deutsch',
-    bcp47: 'de-DE',
+    code: 'zh_cn',
+    shortCode: 'ZH-CN',
+    nativeName: '简体中文',
+    bcp47: 'zh-CN',
     dir: 'ltr',
-    hubCodes: ['de_de'],
+    hubCodes: ['zh_cn'],
     contentFallback: 'en',
   },
   {
-    code: 'it_it',
-    shortCode: 'IT',
-    nativeName: 'Italiano',
-    bcp47: 'it-IT',
+    code: 'zh_tw',
+    shortCode: 'ZH-TW',
+    nativeName: '繁體中文',
+    bcp47: 'zh-TW',
     dir: 'ltr',
-    hubCodes: ['it_it'],
+    hubCodes: ['zh_tw'],
     contentFallback: 'en',
   },
   {
@@ -122,12 +122,39 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     contentFallback: 'en',
   },
   {
+    code: 'de',
+    shortCode: 'DE',
+    nativeName: 'Deutsch',
+    bcp47: 'de-DE',
+    dir: 'ltr',
+    hubCodes: ['de_de'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'it_it',
+    shortCode: 'IT',
+    nativeName: 'Italiano',
+    bcp47: 'it-IT',
+    dir: 'ltr',
+    hubCodes: ['it_it'],
+    contentFallback: 'en',
+  },
+  {
     code: 'ja_jp',
     shortCode: 'JA',
     nativeName: '日本語',
     bcp47: 'ja-JP',
     dir: 'ltr',
     hubCodes: ['ja_jp'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'ko_kr',
+    shortCode: 'KO',
+    nativeName: '한국어',
+    bcp47: 'ko-KR',
+    dir: 'ltr',
+    hubCodes: ['ko_kr'],
     contentFallback: 'en',
   },
   {
@@ -147,7 +174,6 @@ export const ENABLED_LOCALE_CODES: readonly ActiveWebLocale[] = ENABLED_LANGUAGE
 
 /**
  * Complete registry of all 17 SpectraHub ecosystem language files (Assets/Lang/*.json).
- * Used to track translation coverage and onboard remaining languages in batches.
  */
 export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] = [
   // World languages
@@ -227,8 +253,8 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     nativeName: '简体中文',
     dialectName: 'Simplified (CN)',
     category: 'world',
-    status: 'pending',
-    plannedWebLocale: 'zh-cn',
+    status: 'enabled',
+    mappedWebLocale: 'zh_cn',
   },
   {
     hubCode: 'zh_tw',
@@ -236,8 +262,8 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     nativeName: '繁體中文',
     dialectName: 'Traditional (TW)',
     category: 'world',
-    status: 'pending',
-    plannedWebLocale: 'zh-tw',
+    status: 'enabled',
+    mappedWebLocale: 'zh_tw',
   },
   // National & regional languages
   {
@@ -285,8 +311,8 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     languageCode: 'ko',
     nativeName: '한국어',
     category: 'national',
-    status: 'pending',
-    plannedWebLocale: 'ko',
+    status: 'enabled',
+    mappedWebLocale: 'ko_kr',
   },
   {
     hubCode: 'hi_in',
@@ -327,7 +353,12 @@ export function normalizeWebLocale(raw?: string | null): ActiveWebLocale {
   if (clean === 'uk' || clean.startsWith('uk_')) return 'uk';
   if (clean === 'be' || clean.startsWith('be_')) return 'be_by';
   if (clean === 'ja' || clean.startsWith('ja_')) return 'ja_jp';
+  if (clean === 'ko' || clean.startsWith('ko_')) return 'ko_kr';
   if (clean === 'hi' || clean.startsWith('hi_')) return 'hi_in';
+  if (clean === 'zh_tw' || clean === 'zh_hk' || clean === 'zh_mo' || clean === 'zh_hant') {
+    return 'zh_tw';
+  }
+  if (clean === 'zh' || clean.startsWith('zh_')) return 'zh_cn';
 
   return DEFAULT_WEB_LOCALE;
 }
