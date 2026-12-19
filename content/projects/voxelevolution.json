@@ -8,20 +8,18 @@
   "manifestPath": "/api/v1/game-manifest.json",
   "platforms": ["Windows x64"],
   "encyclopediaEnabled": true,
-  "coverImage": "",
+  "coverImage": "/images/covers/voxelevolution-cover.png",
   "accent": "emerald",
   "integrations": {
-    "discord": "",
-    "steam": "",
-    "epic": ""
+    "discord": ""
   },
   "ru": {
     "name": "VoxelEvolution",
     "tagline": "Флагманская воксельная песочница-выживание и эволюция мира",
-    "summary": "Воксельная 3D-песочница на собственном движке с процедурным миром, физикой, строительством, чертежами .vestruct, редактором аватаров .veavatar и полной поддержкой оффлайн-игры.",
+    "summary": "Воксельная 3D-песочница на собственном движке с процедурным миром, физикой, строительством, редактором аватаров .veavatar и полной поддержкой оффлайн-игры.",
     "features": [
       "Процедурная генерация биомов, рельефа и динамической погоды",
-      "Система чертежей строений (.vestruct) и кастомных аватаров (.veavatar)",
+      "Свободное строительство и редактор кастомных воксельных аватаров (.veavatar)",
       "Полный оффлайн-режим без привязки к интернету и аккаунту",
       "Модульная доставка контента через SpectraHub (binPack + assetPacks)"
     ],
@@ -41,10 +39,10 @@
   "en": {
     "name": "VoxelEvolution",
     "tagline": "Flagship voxel survival sandbox and world evolution game",
-    "summary": "A custom-engine 3D voxel sandbox featuring procedural worlds, building, .vestruct blueprints, .veavatar avatar customization, and full offline-first gameplay.",
+    "summary": "A custom-engine 3D voxel sandbox featuring procedural worlds, building, .veavatar avatar customization, and full offline-first gameplay.",
     "features": [
       "Procedural biome, terrain, and dynamic weather generation",
-      "Blueprint sharing (.vestruct) and custom voxel avatars (.veavatar)",
+      "Freeform building and custom voxel avatars (.veavatar)",
       "Full offline-first gameplay without requiring an account or internet",
       "Modular content delivery via SpectraHub (binPack + assetPacks)"
     ],

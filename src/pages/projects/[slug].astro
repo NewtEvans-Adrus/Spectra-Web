@@ -26,7 +26,9 @@ const typeLabel = getProjectTypeLabel(project.type);
 const statusLabel = getProjectStatusLabel(project.status);
 const repoUrl = `https://github.com/${project.releasesRepo}`;
 const projectIntegrations = getActiveProjectIntegrations(project.integrations);
-const ogImage = project.coverImage?.trim() || undefined;
+const coverImage = project.coverImage?.trim() || '';
+const ogImage = coverImage || undefined;
+const accent = project.accent ?? (project.type === 'game' ? 'emerald' : 'amber');
 ---
 
 <BaseLayout
@@ -51,58 +53,81 @@ const ogImage = project.coverImage?.trim() || undefined;
     <span data-i18n="en">{project.en.name}</span>
   </nav>
 
-  <section class="hero">
-    <div class="badge-row">
-      <span class="badge badge-runtime">
-        <span data-i18n="ru">{typeLabel.ru}</span>
-        <span data-i18n="en">{typeLabel.en}</span>
-      </span>
-      <span class={`badge badge-${project.status === 'released' ? 'ready' : project.status}`}>
-        <span data-i18n="ru">{statusLabel.ru}</span>
-        <span data-i18n="en">{statusLabel.en}</span>
-      </span>
-      {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
-    </div>
-    <h1>
-      <span data-i18n="ru">{project.ru.name}</span>
-      <span data-i18n="en">{project.en.name}</span>
-    </h1>
-    <p>
-      <span data-i18n="ru">{project.ru.summary}</span>
-      <span data-i18n="en">{project.en.summary}</span>
-    </p>
-    <div class="actions">
-      <a class="btn btn-primary" href={withBase('/downloads')}>
-        <span data-i18n="ru">Перейти к загрузкам</span>
-        <span data-i18n="en">Go to Downloads</span>
-      </a>
-      <a class="btn" href={withBase('/changelogs')}>
-        <span data-i18n="ru">Чейнджлоги</span>
-        <span data-i18n="en">Changelogs</span>
-      </a>
-      <a class="btn" href={repoUrl} target="_blank" rel="noopener noreferrer">
-        <span data-i18n="ru">Репозиторий релизов на GitHub</span>
-        <span data-i18n="en">Releases on GitHub</span>
-      </a>
-    </div>
+  <section class="hero project-hero-shell" data-accent={accent}>
     {
-      projectIntegrations.length > 0 && (
-        <div class="project-integrations-row" data-integration-anchor="project-platforms">
-          {projectIntegrations.map((platform) => (
-            <a
-              class="btn"
-              href={platform.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-platform={platform.id}
-            >
-              <span data-i18n="ru">{platform.actionRu}</span>
-              <span data-i18n="en">{platform.actionEn}</span>
-            </a>
-          ))}
+      coverImage && (
+        <div class="project-hero-cover">
+          <img
+            class="project-hero-cover-img"
+            src={withBase(coverImage)}
+            alt={project.ru.name}
+          />
+          <div class="project-cover-badges">
+            <span class="badge badge-cover-type">
+              <span data-i18n="ru">{typeLabel.ru}</span>
+              <span data-i18n="en">{typeLabel.en}</span>
+            </span>
+            <span class="badge badge-cover-status">
+              <span data-i18n="ru">{statusLabel.ru}</span>
+              <span data-i18n="en">{statusLabel.en}</span>
+            </span>
+          </div>
         </div>
       )
     }
+    <div class="project-hero-body">
+      <div class="badge-row">
+        <span class="badge badge-runtime">
+          <span data-i18n="ru">{typeLabel.ru}</span>
+          <span data-i18n="en">{typeLabel.en}</span>
+        </span>
+        <span class={`badge badge-${project.status === 'released' ? 'ready' : project.status}`}>
+          <span data-i18n="ru">{statusLabel.ru}</span>
+          <span data-i18n="en">{statusLabel.en}</span>
+        </span>
+        {project.platforms.map((platform) => <span class="badge">{platform}</span>)}
+      </div>
+      <h1>
+        <span data-i18n="ru">{project.ru.name}</span>
+        <span data-i18n="en">{project.en.name}</span>
+      </h1>
+      <p>
+        <span data-i18n="ru">{project.ru.summary}</span>
+        <span data-i18n="en">{project.en.summary}</span>
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={withBase('/downloads')}>
+          <span data-i18n="ru">Перейти к загрузкам</span>
+          <span data-i18n="en">Go to Downloads</span>
+        </a>
+        <a class="btn" href={withBase('/changelogs')}>
+          <span data-i18n="ru">Чейнджлоги</span>
+          <span data-i18n="en">Changelogs</span>
+        </a>
+        <a class="btn" href={repoUrl} target="_blank" rel="noopener noreferrer">
+          <span data-i18n="ru">Репозиторий релизов на GitHub</span>
+          <span data-i18n="en">Releases on GitHub</span>
+        </a>
+      </div>
+      {
+        projectIntegrations.length > 0 && (
+          <div class="project-integrations-row" data-integration-anchor="project-platforms">
+            {projectIntegrations.map((platform) => (
+              <a
+                class="btn"
+                href={platform.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-platform={platform.id}
+              >
+                <span data-i18n="ru">{platform.actionRu}</span>
+                <span data-i18n="en">{platform.actionEn}</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
   </section>
 
   <div class="grid-2">

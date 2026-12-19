@@ -1,0 +1,38 @@
+{
+    "version":  "1.0.0.0.0.0-rc4",
+    "tag":  "v1.0.0.0.0.0-rc4",
+    "channel":  "beta",
+    "published":  true,
+    "publishedAtUtc":  "2026-12-19T00:00:00Z",
+    "requiredRuntimeId":  "dotnet-10.0-win-x64",
+    "mandatory":  false,
+    "minSupportedVersion":  null,
+    "title":  {
+                  "ru":  "SpectraHub 1.0.0.0.0.0-rc4",
+                  "en":  "SpectraHub 1.0.0.0.0.0-rc4"
+              },
+    "summary":  {
+                    "ru":  "Автономный релиз лаунчера SpectraHub 1.0.0.0.0.0-rc4 (отдельная установка .NET не требуется).",
+                    "en":  "Self-contained SpectraHub 1.0.0.0.0.0-rc4 launcher release (no separate .NET installation required)."
+                },
+    "artifacts":  [
+                      {
+                          "rid":  "win-x64",
+                          "releaseTag":  "v1.0.0.0.0.0-rc4",
+                          "fileName":  "SpectraHub-1.0.0.0.0.0-rc4-win-x64.zip",
+                          "url":  "https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/v1.0.0.0.0.0-rc4/SpectraHub-1.0.0.0.0.0-rc4-win-x64.zip",
+                          "sha256":  "eb6088339ab5778faea120a030d96148a64bd93cde3e406285fd3fac5cbe1f8c",
+                          "sizeBytes":  50015080,
+                          "archiveFormat":  "zip",
+                          "entryPoint":  "SpectraHub.exe",
+                          "placeholder":  false
+                      }
+                  ],
+    "installer":  {
+                      "fileName":  "SpectraHub-1.0.0.0.0.0-rc4-Setup.exe",
+                      "url":  "https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/v1.0.0.0.0.0-rc4/SpectraHub-1.0.0.0.0.0-rc4-Setup.exe",
+                      "sha256":  "94c4f89e65d6f527f1f087b7ad0e066d7f973ab2747a8b8bf618064751238c46",
+                      "sizeBytes":  38442239,
+                      "placeholder":  false
+                  }
+}

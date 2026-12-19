@@ -8,12 +8,10 @@
   "manifestPath": "/api/v1/launcher-manifest.json",
   "platforms": ["Windows x64"],
   "encyclopediaEnabled": false,
-  "coverImage": "",
+  "coverImage": "/images/covers/spectrahub-cover.png",
   "accent": "amber",
   "integrations": {
-    "discord": "",
-    "steam": "",
-    "epic": ""
+    "discord": ""
   },
   "ru": {
     "name": "SpectraHub",

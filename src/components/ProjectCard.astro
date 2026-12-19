@@ -25,7 +25,12 @@ const coverImage = project.coverImage?.trim() || '';
   >
     {
       coverImage ? (
-        <img class="project-cover-img" src={coverImage} alt={project.ru.name} loading="lazy" />
+        <img
+          class="project-cover-img"
+          src={withBase(coverImage)}
+          alt={project.ru.name}
+          loading="lazy"
+        />
       ) : (
         <div class="project-cover-placeholder" aria-hidden="true">
           <div class="project-cover-emblem">

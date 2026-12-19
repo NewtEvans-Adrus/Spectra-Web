@@ -30,9 +30,7 @@
       "discord": ""
     },
     "accountProviders": {
-      "discord": { "enabled": false },
-      "steam": { "enabled": false },
-      "epic": { "enabled": false }
+      "discord": { "enabled": false }
     }
   }
 }

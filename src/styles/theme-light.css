@@ -1,0 +1,205 @@
+/* Light theme tokens and surface overrides for SpectraLabGames */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-page: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #edf1f7;
+  --border-subtle: #d6dce8;
+  --border-accent: rgba(180, 105, 14, 0.38);
+
+  --text-primary: #161b26;
+  --text-secondary: #435068;
+  --text-muted: #5e6c84;
+
+  --accent-gold: #b4690e;
+  --accent-gold-hover: #965409;
+  --accent-info: #1d4ed8;
+  --accent-ok: #15803d;
+
+  --bg-input: #ffffff;
+  --border: #d6dce8;
+  --text: #161b26;
+  --muted: #525e75;
+  --accent: #b4690e;
+}
+
+:root[data-theme='light'] .site-header {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--border-subtle);
+}
+
+:root[data-theme='light'] .site-footer {
+  background: #eaeff7;
+}
+
+:root[data-theme='light'] .card {
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='light'] .hero,
+:root[data-theme='light'] .download-spotlight {
+  background: linear-gradient(145deg, rgba(180, 105, 14, 0.08), rgba(255, 255, 255, 0.98));
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme='light'] .hero-home {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(180, 105, 14, 0.12), transparent 46%),
+    radial-gradient(circle at 86% 82%, rgba(37, 99, 235, 0.08), transparent 48%),
+    linear-gradient(155deg, #ffffff, #f0f4fa);
+}
+
+:root[data-theme='light'] .hero-home::before {
+  background-image:
+    linear-gradient(to right, rgba(22, 27, 38, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 27, 38, 0.045) 1px, transparent 1px);
+}
+
+:root[data-theme='light'] .launcher-mockup {
+  background: #ffffff;
+  border-color: rgba(180, 105, 14, 0.32);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme='light'] .launcher-mockup-bar {
+  background: #edf1f7;
+}
+
+:root[data-theme='light'] .launcher-mockup-dots span {
+  background: rgba(22, 27, 38, 0.16);
+}
+
+:root[data-theme='light'] .launcher-mockup-dots span:first-child {
+  background: rgba(180, 105, 14, 0.85);
+}
+
+:root[data-theme='light'] .launcher-game-card {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.1), transparent 58%),
+    #f6faf8;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+:root[data-theme='light'] .launcher-game-icon {
+  background: linear-gradient(145deg, #0f2922, #132a24);
+}
+
+:root[data-theme='light'] .launcher-status-pill {
+  color: #15803d;
+}
+
+:root[data-theme='light'] .launcher-status-dot {
+  background: #16a34a;
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.45);
+}
+
+:root[data-theme='light'] .launcher-play-pill {
+  color: #ffffff;
+  background: linear-gradient(135deg, #16a34a, #0d9488);
+}
+
+:root[data-theme='light'] .btn-primary,
+:root[data-theme='light'] .nav-links a.nav-download-pill,
+:root[data-theme='light'] .lang-btn[aria-pressed='true'] {
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .nav-links a.nav-download-pill:hover,
+:root[data-theme='light'] .nav-links a.nav-download-pill[aria-current='page'] {
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(180, 105, 14, 0.22);
+}
+
+:root[data-theme='light'] .badge-alpha {
+  color: #9a5508;
+  background: rgba(180, 105, 14, 0.1);
+  border-color: rgba(180, 105, 14, 0.35);
+}
+
+:root[data-theme='light'] .badge-beta,
+:root[data-theme='light'] .badge-runtime {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+:root[data-theme='light'] .badge-ready {
+  color: #15803d;
+  background: rgba(21, 128, 61, 0.08);
+  border-color: rgba(21, 128, 61, 0.3);
+}
+
+:root[data-theme='light'] .anchor-bar {
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme='light'] .anchor-pill {
+  background: #edf1f7;
+}
+
+:root[data-theme='light'] .anchor-pill:hover {
+  background: rgba(180, 105, 14, 0.12);
+  border-color: rgba(180, 105, 14, 0.45);
+}
+
+:root[data-theme='light'] .project-card:hover {
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--project-accent-soft);
+}
+
+:root[data-theme='light'] .encyclopedia-banner {
+  background: rgba(37, 99, 235, 0.06);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+:root[data-theme='light'] .auth-field input,
+:root[data-theme='light'] .verify-row input,
+:root[data-theme='light'] .cloud-select,
+:root[data-theme='light'] .support-control,
+:root[data-theme='light'] .profile-id-code,
+:root[data-theme='light'] .session-item,
+:root[data-theme='light'] .callback-code-target {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #161b26;
+}
+
+:root[data-theme='light'] .profile-meta-item,
+:root[data-theme='light'] .security-panel,
+:root[data-theme='light'] .cloud-status-item {
+  background: #f8fafc;
+  border-color: #d6dce8;
+}
+
+:root[data-theme='light'] .auth-tab[aria-selected='true'] {
+  color: #161b26;
+  background: rgba(180, 105, 14, 0.12);
+  border-color: rgba(180, 105, 14, 0.4);
+}
+
+:root[data-theme='light'] .password-toggle-btn:hover {
+  color: #161b26;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme='light'] .password-strength[data-level='weak'] .password-strength-text,
+:root[data-theme='light'] .field-hint[data-tone='error'],
+:root[data-theme='light'] .cloud-status-badge[data-state='error'],
+:root[data-theme='light'] .btn-danger-ghost {
+  color: #b91c1c;
+}
+
+:root[data-theme='light'] .password-strength[data-level='medium'] .password-strength-text,
+:root[data-theme='light'] .badge-email-status[data-verified='false'] {
+  color: #a16207;
+}
+
+:root[data-theme='light'] .password-strength[data-level='strong'] .password-strength-text,
+:root[data-theme='light'] .field-hint[data-tone='ok'],
+:root[data-theme='light'] .badge-email-status[data-verified='true'],
+:root[data-theme='light'] .badge-verified,
+:root[data-theme='light'] .cloud-status-badge[data-state='connected'],
+:root[data-theme='light'] .cloud-item-badge[data-synced='true'] {
+  color: #15803d;
+}

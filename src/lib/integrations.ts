@@ -1,6 +1,6 @@
 import { siteConfig } from './site-config';
 
-export type IntegrationPlatformId = 'discord' | 'steam' | 'epic';
+export type IntegrationPlatformId = 'discord';
 
 export interface IntegrationPlatformMeta {
   id: IntegrationPlatformId;
@@ -46,25 +46,9 @@ export const INTEGRATION_PLATFORMS: Record<IntegrationPlatformId, IntegrationPla
     actionRu: 'Сообщество Discord',
     actionEn: 'Join Discord',
   },
-  steam: {
-    id: 'steam',
-    name: 'Steam',
-    labelRu: 'Steam',
-    labelEn: 'Steam',
-    actionRu: 'Страница в Steam',
-    actionEn: 'View on Steam',
-  },
-  epic: {
-    id: 'epic',
-    name: 'Epic Games',
-    labelRu: 'Epic Games',
-    labelEn: 'Epic Games',
-    actionRu: 'Страница в Epic Games',
-    actionEn: 'View on Epic Games',
-  },
 };
 
-const PLATFORM_ORDER: IntegrationPlatformId[] = ['discord', 'steam', 'epic'];
+const PLATFORM_ORDER: IntegrationPlatformId[] = ['discord'];
 
 function normalizeExternalUrl(raw?: string): string | null {
   if (typeof raw !== 'string') return null;
