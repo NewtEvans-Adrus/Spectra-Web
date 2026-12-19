@@ -1,4 +1,14 @@
-export type ActiveWebLocale = 'ru' | 'en' | 'es' | 'fr' | 'de' | 'uk';
+export type ActiveWebLocale =
+  | 'ru'
+  | 'en'
+  | 'en_gb'
+  | 'en_au'
+  | 'en_in'
+  | 'es'
+  | 'fr'
+  | 'de'
+  | 'uk'
+  | 'be_by';
 
 export type EcosystemHubLocaleCode =
   | 'ru_ru'
@@ -26,6 +36,7 @@ export interface EnabledLanguageInfo {
   shortCode: string;
   nativeName: string;
   bcp47: string;
+  dir?: 'ltr' | 'rtl';
   hubCodes: readonly EcosystemHubLocaleCode[];
   contentFallback: ContentFallbackLocale;
 }

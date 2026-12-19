@@ -18,15 +18,44 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     shortCode: 'RU',
     nativeName: 'Русский',
     bcp47: 'ru-RU',
+    dir: 'ltr',
     hubCodes: ['ru_ru'],
     contentFallback: 'ru',
   },
   {
     code: 'en',
-    shortCode: 'EN',
-    nativeName: 'English',
+    shortCode: 'EN-US',
+    nativeName: 'English (US)',
     bcp47: 'en-US',
-    hubCodes: ['en_us', 'en_gb', 'en_au', 'en_in'],
+    dir: 'ltr',
+    hubCodes: ['en_us'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'en_gb',
+    shortCode: 'EN-GB',
+    nativeName: 'English (UK)',
+    bcp47: 'en-GB',
+    dir: 'ltr',
+    hubCodes: ['en_gb'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'en_au',
+    shortCode: 'EN-AU',
+    nativeName: 'English (Australia)',
+    bcp47: 'en-AU',
+    dir: 'ltr',
+    hubCodes: ['en_au'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'en_in',
+    shortCode: 'EN-IN',
+    nativeName: 'English (India)',
+    bcp47: 'en-IN',
+    dir: 'ltr',
+    hubCodes: ['en_in'],
     contentFallback: 'en',
   },
   {
@@ -34,6 +63,7 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     shortCode: 'ES',
     nativeName: 'Español',
     bcp47: 'es-ES',
+    dir: 'ltr',
     hubCodes: ['es_es', 'es_mx'],
     contentFallback: 'en',
   },
@@ -42,6 +72,7 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     shortCode: 'FR',
     nativeName: 'Français',
     bcp47: 'fr-FR',
+    dir: 'ltr',
     hubCodes: ['fr_fr'],
     contentFallback: 'en',
   },
@@ -50,6 +81,7 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     shortCode: 'DE',
     nativeName: 'Deutsch',
     bcp47: 'de-DE',
+    dir: 'ltr',
     hubCodes: ['de_de'],
     contentFallback: 'en',
   },
@@ -58,7 +90,17 @@ export const ENABLED_LANGUAGES: readonly EnabledLanguageInfo[] = [
     shortCode: 'UK',
     nativeName: 'Українська',
     bcp47: 'uk-UA',
+    dir: 'ltr',
     hubCodes: ['uk_ua'],
+    contentFallback: 'en',
+  },
+  {
+    code: 'be_by',
+    shortCode: 'BE',
+    nativeName: 'Беларуская',
+    bcp47: 'be-BY',
+    dir: 'ltr',
+    hubCodes: ['be_by'],
     contentFallback: 'en',
   },
 ] as const;
@@ -97,7 +139,7 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     dialectName: 'British (UK)',
     category: 'world',
     status: 'enabled',
-    mappedWebLocale: 'en',
+    mappedWebLocale: 'en_gb',
   },
   {
     hubCode: 'en_au',
@@ -106,7 +148,7 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     dialectName: 'Australian (AU)',
     category: 'world',
     status: 'enabled',
-    mappedWebLocale: 'en',
+    mappedWebLocale: 'en_au',
   },
   {
     hubCode: 'en_in',
@@ -115,7 +157,7 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     dialectName: 'Indian (IN)',
     category: 'world',
     status: 'enabled',
-    mappedWebLocale: 'en',
+    mappedWebLocale: 'en_in',
   },
   {
     hubCode: 'es_es',
@@ -175,8 +217,8 @@ export const SPECTRAHUB_ECOSYSTEM_LANGUAGES: readonly EcosystemLanguageEntry[] =
     languageCode: 'be',
     nativeName: 'Беларуская',
     category: 'national',
-    status: 'pending',
-    plannedWebLocale: 'be',
+    status: 'enabled',
+    mappedWebLocale: 'be_by',
   },
   {
     hubCode: 'de_de',
@@ -237,11 +279,15 @@ export function normalizeWebLocale(raw?: string | null): ActiveWebLocale {
   if (!clean) return DEFAULT_WEB_LOCALE;
 
   if (clean === 'ru' || clean.startsWith('ru_')) return 'ru';
+  if (clean === 'en_gb') return 'en_gb';
+  if (clean === 'en_au') return 'en_au';
+  if (clean === 'en_in') return 'en_in';
   if (clean === 'en' || clean.startsWith('en_')) return 'en';
   if (clean === 'es' || clean.startsWith('es_')) return 'es';
   if (clean === 'fr' || clean.startsWith('fr_')) return 'fr';
   if (clean === 'de' || clean.startsWith('de_')) return 'de';
   if (clean === 'uk' || clean.startsWith('uk_')) return 'uk';
+  if (clean === 'be' || clean.startsWith('be_')) return 'be_by';
 
   return DEFAULT_WEB_LOCALE;
 }

@@ -27,6 +27,7 @@ export function applyDomTranslations(rawLocale: string | ActiveWebLocale, persis
 
   root.dataset.lang = locale;
   root.lang = info.bcp47;
+  root.dir = info.dir ?? 'ltr';
 
   if (persist) {
     try {

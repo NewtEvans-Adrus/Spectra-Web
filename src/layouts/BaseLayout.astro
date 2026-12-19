@@ -66,7 +66,7 @@ function isCurrent(key: string): 'page' | undefined {
 ---
 
 <!doctype html>
-<html lang="ru-RU" data-lang="ru" data-theme="dark">
+<html lang="ru-RU" dir="ltr" data-lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,24 +82,34 @@ function isCurrent(key: string): 'page' | undefined {
         const bcpMap = {
           ru: 'ru-RU',
           en: 'en-US',
+          en_gb: 'en-GB',
+          en_au: 'en-AU',
+          en_in: 'en-IN',
           es: 'es-ES',
           fr: 'fr-FR',
           de: 'de-DE',
           uk: 'uk-UA',
+          be_by: 'be-BY',
         };
+        const rtlLocales = new Set([]);
         const raw = (localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang') || '')
           .trim()
           .toLowerCase()
           .replace(/-/g, '_');
         let lang = 'ru';
-        if (raw === 'en' || raw.startsWith('en_')) lang = 'en';
+        if (raw === 'en_gb') lang = 'en_gb';
+        else if (raw === 'en_au') lang = 'en_au';
+        else if (raw === 'en_in') lang = 'en_in';
+        else if (raw === 'en' || raw.startsWith('en_')) lang = 'en';
         else if (raw === 'es' || raw.startsWith('es_')) lang = 'es';
         else if (raw === 'fr' || raw.startsWith('fr_')) lang = 'fr';
         else if (raw === 'de' || raw.startsWith('de_')) lang = 'de';
         else if (raw === 'uk' || raw.startsWith('uk_')) lang = 'uk';
+        else if (raw === 'be' || raw.startsWith('be_')) lang = 'be_by';
 
         document.documentElement.dataset.lang = lang;
         document.documentElement.lang = bcpMap[lang] || 'ru-RU';
+        document.documentElement.dir = rtlLocales.has(lang) ? 'rtl' : 'ltr';
         if (lang !== 'ru') {
           document.documentElement.classList.add('i18n-pending');
           window.setTimeout(() => document.documentElement.classList.remove('i18n-pending'), 200);

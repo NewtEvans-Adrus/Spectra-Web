@@ -1,5 +1,9 @@
+import { be_by } from './locales/be_by';
 import { de } from './locales/de';
 import { en } from './locales/en';
+import { en_au } from './locales/en_au';
+import { en_gb } from './locales/en_gb';
+import { en_in } from './locales/en_in';
 import { es } from './locales/es';
 import { fr } from './locales/fr';
 import { ru } from './locales/ru';
@@ -21,10 +25,14 @@ export * from './registry';
 export const DICTIONARIES: Record<ActiveWebLocale, UiDictionary> = {
   ru,
   en,
+  en_gb,
+  en_au,
+  en_in,
   es,
   fr,
   de,
   uk,
+  be_by,
 };
 
 export type TranslationVars = Record<string, string | number | undefined>;
