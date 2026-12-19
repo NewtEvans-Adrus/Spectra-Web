@@ -25,7 +25,7 @@ function renderInline(text: string): string {
 export function renderChangelogMarkdown(markdown: string): string {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   const blocks: string[] = [];
-  let paragraphLines: string[] = [];
+  let paragraphLines: Array<{ text: string; hardBreak: boolean }> = [];
   let listType: 'ul' | 'ol' | null = null;
   let listItems: string[] = [];
 
@@ -33,7 +33,15 @@ export function renderChangelogMarkdown(markdown: string): string {
     if (paragraphLines.length === 0) {
       return;
     }
-    blocks.push(`<p>${renderInline(paragraphLines.join(' '))}</p>`);
+    const parts: string[] = [];
+    for (let i = 0; i < paragraphLines.length; i++) {
+      const entry = paragraphLines[i];
+      parts.push(renderInline(entry.text));
+      if (i < paragraphLines.length - 1) {
+        parts.push(entry.hardBreak ? '<br />' : ' ');
+      }
+    }
+    blocks.push(`<p>${parts.join('')}</p>`);
     paragraphLines = [];
   };
 
@@ -89,7 +97,7 @@ export function renderChangelogMarkdown(markdown: string): string {
     }
 
     flushList();
-    paragraphLines.push(line);
+    paragraphLines.push({ text: line, hardBreak: / {2,}$/.test(rawLine) });
   }
 
   flushParagraph();

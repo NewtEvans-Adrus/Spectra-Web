@@ -7,7 +7,14 @@ import { siteConfig } from '../lib/site-config';
 const allReleases = [...getReleases('game'), ...getReleases('launcher')].sort(
   (a, b) => Date.parse(b.publishedAtUtc) - Date.parse(a.publishedAtUtc)
 );
-const allDevlogs = getDevlogs();
+const releaseKeys = new Set(
+  allReleases.map(
+    (r) => `${r.product === 'launcher' ? 'spectrahub' : 'voxelevolution'}::${r.tag.toLowerCase()}`
+  )
+);
+const allDevlogs = getDevlogs().filter(
+  (d) => !releaseKeys.has(`${d.appId.toLowerCase()}::${d.tag.toLowerCase()}`)
+);
 ---
 
 <BaseLayout

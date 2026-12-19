@@ -291,8 +291,40 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
 function inferChannel(versionOrTag) {
   const lower = versionOrTag.toLowerCase();
   if (lower.includes('-alpha')) return 'alpha';
-  if (lower.includes('-beta')) return 'beta';
+  if (lower.includes('-beta') || /-rc(?:\d|[.\-+]|$)/.test(lower)) return 'beta';
   return 'stable';
+}
+
+function normalizeCanonicalProduct(product) {
+  const lower = String(product || '').trim().toLowerCase();
+  if (lower === 'launcher' || lower === 'spectrahub' || lower === 'spectra_hub') {
+    return 'spectrahub';
+  }
+  if (lower === 'game' || lower === 'voxelevolution' || lower === 'voxel_evolution') {
+    return 'voxelevolution';
+  }
+  return lower;
+}
+
+function normalizeVersionKey(version, tag) {
+  return String(version || tag || '').trim().replace(/^v/i, '').toLowerCase();
+}
+
+function mergeChangelogItems(releaseItems, devlogItems) {
+  const byKey = new Map();
+  for (const item of [...releaseItems, ...devlogItems]) {
+    const key = `${normalizeCanonicalProduct(item.product)}::${normalizeVersionKey(item.version, item.tag)}`;
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, {
+        ...item,
+        locales: { ...(item.locales || {}) },
+      });
+      continue;
+    }
+    existing.locales = { ...(item.locales || {}), ...(existing.locales || {}) };
+  }
+  return [...byKey.values()].sort(sortReleasesDesc);
 }
 
 function extractPublishedAtUtc(markdown) {
@@ -422,7 +454,7 @@ async function main() {
   await writeJson(path.join(outChangelogsDir, 'index.json'), {
     schemaVersion: '1.0',
     generatedAtUtc,
-    items: [...game.changelogItems, ...launcher.changelogItems, ...devlogItems].sort(sortReleasesDesc),
+    items: mergeChangelogItems([...game.changelogItems, ...launcher.changelogItems], devlogItems),
   });
 
   await writeJson(path.join(outDir, 'catalog.json'), {

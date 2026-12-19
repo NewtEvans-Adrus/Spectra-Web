@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0.0.0.0-rc3",
+  "tag": "v1.0.0.0.0.0-rc3",
+  "channel": "beta",
+  "published": true,
+  "publishedAtUtc": "2026-12-19T00:00:00Z",
+  "requiredRuntimeId": "dotnet-10.0-win-x64",
+  "mandatory": false,
+  "minSupportedVersion": null,
+  "title": {
+    "ru": "SpectraHub 1.0.0.0.0.0-rc3",
+    "en": "SpectraHub 1.0.0.0.0.0-rc3"
+  },
+  "summary": {
+    "ru": "Автономный пререлиз SpectraHub 1.0.0.0.0.0-rc3: единая лента обновлений без дублей beta/stable, встроенный THIRD-PARTY-NOTICES.txt и обновление статуса проекта до беты (отдельная установка .NET не требуется).",
+    "en": "Self-contained SpectraHub 1.0.0.0.0.0-rc3 pre-release: unified update feed without beta/stable duplicates, bundled THIRD-PARTY-NOTICES.txt, and beta project status update (no separate .NET installation required)."
+  },
+  "artifacts": [
+    {
+      "rid": "win-x64",
+      "releaseTag": "v1.0.0.0.0.0-rc3",
+      "fileName": "SpectraHub-1.0.0.0.0.0-rc3-win-x64.zip",
+      "url": "https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/v1.0.0.0.0.0-rc3/SpectraHub-1.0.0.0.0.0-rc3-win-x64.zip",
+      "sha256": "c619f433aa6ce4f0dd6caf3daa3e6c4ddd694429cd8a6e56ecd85018f37f1f67",
+      "sizeBytes": 46574417,
+      "archiveFormat": "zip",
+      "entryPoint": "SpectraHub.exe",
+      "placeholder": false
+    }
+  ],
+  "installer": {
+    "fileName": "SpectraHub-1.0.0.0.0.0-rc3-Setup.exe",
+    "url": "https://github.com/SpectraLabGames/SpectraHub-Releases/releases/download/v1.0.0.0.0.0-rc3/SpectraHub-1.0.0.0.0.0-rc3-Setup.exe",
+    "sha256": "11cbc331447f1d0146e7166b237f670f25f36029c08d9fb48bf45343592c6f32",
+    "sizeBytes": 34994170,
+    "placeholder": false
+  }
+}

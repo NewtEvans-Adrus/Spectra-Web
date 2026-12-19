@@ -82,7 +82,7 @@ const recentUpdates = [
             <span></span>
           </div>
           <span class="launcher-mockup-title">{siteConfig.launcherName}</span>
-          <span class="badge badge-alpha">{latestLauncher?.tag ?? 'alpha'}</span>
+          <span class={`badge badge-${latestLauncher?.channel ?? 'alpha'}`}>{latestLauncher?.tag ?? 'alpha'}</span>
         </div>
 
         <div class="launcher-mockup-body">

@@ -1,7 +1,7 @@
 {
   "slug": "spectrahub",
   "type": "app",
-  "status": "alpha",
+  "status": "beta",
   "featured": true,
   "order": 2,
   "releasesRepo": "SpectraLabGames/SpectraHub-Releases",

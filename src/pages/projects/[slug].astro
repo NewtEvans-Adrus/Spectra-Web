@@ -57,7 +57,7 @@ const ogImage = project.coverImage?.trim() || undefined;
         <span data-i18n="ru">{typeLabel.ru}</span>
         <span data-i18n="en">{typeLabel.en}</span>
       </span>
-      <span class="badge badge-alpha">
+      <span class={`badge badge-${project.status === 'released' ? 'ready' : project.status}`}>
         <span data-i18n="ru">{statusLabel.ru}</span>
         <span data-i18n="en">{statusLabel.en}</span>
       </span>

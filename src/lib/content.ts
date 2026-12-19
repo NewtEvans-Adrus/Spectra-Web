@@ -268,7 +268,7 @@ export function getDevlogs(appId?: string): DevlogEntry[] {
       const lower = tag.toLowerCase();
       const channel: ReleaseChannel = lower.includes('-alpha')
         ? 'alpha'
-        : lower.includes('-beta')
+        : lower.includes('-beta') || /-rc(?:\d|[.\-+]|$)/.test(lower)
           ? 'beta'
           : 'stable';
 
