@@ -53,6 +53,7 @@ export function initAccountPage() {
   const params = new URLSearchParams(window.location.search);
   const returnTo = sanitizeReturnPath(params.get('returnTo'));
   const resetToken = params.get('token')?.trim() || '';
+  const requestedMode = (params.get('mode') || '').trim().toLowerCase();
 
   let currentSession: SessionData | null = null;
 
@@ -185,6 +186,8 @@ export function initAccountPage() {
 
   if (resetToken) {
     switchMode('reset');
+  } else if (requestedMode === 'register' || requestedMode === 'signup') {
+    switchMode('signup');
   }
 
   formSignin?.addEventListener('submit', async (event) => {

@@ -7,6 +7,7 @@ export interface SiteConfig {
   webRepo: string;
   webRepoUrl?: string;
   contactEmail: string;
+  supportEmail?: string;
   brandName: string;
   launcherName: string;
   siteOrigin: string;

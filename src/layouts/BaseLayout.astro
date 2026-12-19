@@ -35,7 +35,10 @@ const primaryNavItems = [
   { href: withBase('/'), labelRu: 'Главная', labelEn: 'Home', key: '/' },
   { href: withBase('/projects'), labelRu: 'Проекты', labelEn: 'Projects', key: '/projects' },
   { href: withBase('/changelogs'), labelRu: 'Чейнджлоги', labelEn: 'Changelogs', key: '/changelogs' },
+  { href: withBase('/support'), labelRu: 'Поддержка', labelEn: 'Support', key: '/support' },
 ];
+
+const supportEmail = siteConfig.supportEmail || siteConfig.contactEmail;
 
 const communityLinks = getActiveCommunityLinks();
 
@@ -233,6 +236,12 @@ function isCurrent(key: string): 'page' | undefined {
                 <span data-i18n="en">Account</span>
               </a>
             </li>
+            <li>
+              <a href={withBase('/support')}>
+                <span data-i18n="ru">Поддержка</span>
+                <span data-i18n="en">Support</span>
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -276,7 +285,7 @@ function isCurrent(key: string): 'page' | undefined {
               </a>
             </li>
             <li>
-              <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
+              <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
             </li>
           </ul>
           {
