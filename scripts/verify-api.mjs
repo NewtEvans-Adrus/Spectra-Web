@@ -90,6 +90,18 @@ async function verifyManifest(
           );
         }
       }
+      if (release.installer) {
+        const inst = release.installer;
+        if (!inst.fileName || !inst.sha256 || typeof inst.sizeBytes !== 'number' || typeof inst.placeholder !== 'boolean') {
+          throw new Error(`Launcher release ${release.tag} has invalid installer metadata`);
+        }
+        assertNoDoubleSlashes(inst.url || '', `${release.tag}.installer.url`);
+        if (!inst.url || !inst.url.startsWith(normalizedDownloadBase)) {
+          throw new Error(
+            `Launcher release ${release.tag} installer "${inst.fileName}" URL must start with "${normalizedDownloadBase}"`
+          );
+        }
+      }
     }
     if (release.requiredRuntimeId && !runtimeIds.has(release.requiredRuntimeId)) {
       throw new Error(

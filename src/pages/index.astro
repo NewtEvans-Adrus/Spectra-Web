@@ -9,10 +9,13 @@ import { siteConfig, withBase } from '../lib/site-config';
 const latestGame = getReleases('game')[0];
 const latestLauncher = getReleases('launcher')[0];
 const latestLauncherArtifact = latestLauncher?.artifacts[0];
+const latestLauncherInstaller = latestLauncher?.installer;
 const launcherDirectUrl =
-  latestLauncher?.published && latestLauncherArtifact?.url
-    ? latestLauncherArtifact.url
-    : withBase('/downloads');
+  latestLauncher?.published && latestLauncherInstaller && !latestLauncherInstaller.placeholder && latestLauncherInstaller.url
+    ? latestLauncherInstaller.url
+    : latestLauncher?.published && latestLauncherArtifact?.url
+      ? latestLauncherArtifact.url
+      : withBase('/downloads');
 const featuredProjects = getProjects().filter((p) => p.featured);
 const recentUpdates = [
   latestLauncher

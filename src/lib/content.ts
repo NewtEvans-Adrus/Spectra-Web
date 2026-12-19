@@ -43,6 +43,14 @@ export interface PackDescriptor {
   entryPoint?: string | null;
 }
 
+export interface InstallerDescriptor {
+  fileName: string;
+  url: string;
+  sha256: string;
+  sizeBytes: number;
+  placeholder: boolean;
+}
+
 export interface ReleaseDescriptor {
   product: ProductKind;
   version: string;
@@ -59,6 +67,7 @@ export interface ReleaseDescriptor {
   assetPacks?: PackDescriptor[];
   assetIndex?: PackDescriptor | null;
   artifacts: PackDescriptor[];
+  installer?: InstallerDescriptor | null;
   changelogs: {
     ru: { url: string; markdown: string };
     en: { url: string; markdown: string };
@@ -150,6 +159,15 @@ export function getReleases(product: ProductKind): ReleaseDescriptor[] {
         artifacts?: Array<
           Partial<PackDescriptor> & { fileName: string; sha256: string; sizeBytes?: number }
         >;
+        installer?: {
+          fileName: string;
+          url?: string;
+          sha256: string;
+          sizeBytes?: number;
+          size?: number;
+          releaseTag?: string;
+          placeholder?: boolean;
+        } | null;
       }>(path.join(dir, file));
 
       const ruMd = readFileSync(path.join(dir, `${raw.tag}.ru.md`), 'utf8');
@@ -174,6 +192,17 @@ export function getReleases(product: ProductKind): ReleaseDescriptor[] {
             ...(assetIndex ? [assetIndex] : []),
           ];
 
+      const base = downloadBase.replace(/\/$/, '');
+      const installer: InstallerDescriptor | null = raw.installer
+        ? {
+            fileName: raw.installer.fileName,
+            url: raw.installer.url || `${base}/${raw.installer.releaseTag || raw.tag}/${raw.installer.fileName}`,
+            sha256: raw.installer.sha256,
+            sizeBytes: Number(raw.installer.sizeBytes ?? raw.installer.size ?? 0),
+            placeholder: Boolean(raw.installer.placeholder ?? !raw.published),
+          }
+        : null;
+
       return {
         product,
         version: raw.version,
@@ -190,6 +219,7 @@ export function getReleases(product: ProductKind): ReleaseDescriptor[] {
         assetPacks,
         assetIndex,
         artifacts,
+        installer,
         changelogs: {
           ru: {
             url: apiUrl(`changelogs/${product}/${raw.tag}.ru.md`),

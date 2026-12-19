@@ -5,7 +5,10 @@ import { siteConfig, withBase } from '../lib/site-config';
 
 const latestLauncher = getReleases('launcher')[0];
 const primaryArtifact = latestLauncher?.artifacts[0];
-const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
+const installer = latestLauncher?.installer ?? null;
+const hasInstaller = Boolean(latestLauncher?.published && installer && !installer.placeholder && installer.url);
+const hasZip = Boolean(latestLauncher?.published && primaryArtifact?.url);
+const isPublished = hasInstaller || hasZip;
 ---
 
 <BaseLayout
@@ -58,11 +61,11 @@ const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
         <div class="notice">
           <span data-i18n="ru">
             Сборка <code>{latestLauncher?.version}</code> (Windows x64) готовится к публикации —
-            прямая кнопка скачивания активируется сразу после загрузки архива в GitHub Releases.
+            кнопка скачивания установщика активируется сразу после загрузки релиза в GitHub Releases.
           </span>
           <span data-i18n="en">
             Build <code>{latestLauncher?.version}</code> (Windows x64) is being prepared for
-            release — direct download will activate as soon as the archive is uploaded to GitHub
+            release — installer download will activate as soon as the release is uploaded to GitHub
             Releases.
           </span>
         </div>
@@ -71,7 +74,16 @@ const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
 
     <div class="actions">
       {
-        isPublished && primaryArtifact ? (
+        hasInstaller && installer ? (
+          <a class="btn btn-primary btn-lg" href={installer.url} rel="noopener noreferrer">
+            <span data-i18n="ru">
+              Скачать установщик (.exe) · {latestLauncher.version}
+            </span>
+            <span data-i18n="en">
+              Download Installer (.exe) · {latestLauncher.version}
+            </span>
+          </a>
+        ) : hasZip && primaryArtifact ? (
           <a class="btn btn-primary btn-lg" href={primaryArtifact.url} rel="noopener noreferrer">
             <span data-i18n="ru">
               Скачать {siteConfig.launcherName} ({latestLauncher.version})
@@ -83,10 +95,10 @@ const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
         ) : (
           <span class="btn btn-primary btn-lg btn-disabled" aria-disabled="true">
             <span data-i18n="ru">
-              Скачать {siteConfig.launcherName} ({latestLauncher?.version ?? 'alpha'}) · Windows x64
+              Скачать установщик (.exe) · {latestLauncher?.version ?? 'beta'}
             </span>
             <span data-i18n="en">
-              Download {siteConfig.launcherName} ({latestLauncher?.version ?? 'alpha'}) · Windows x64
+              Download Installer (.exe) · {latestLauncher?.version ?? 'beta'}
             </span>
           </span>
         )
@@ -104,6 +116,36 @@ const isPublished = Boolean(latestLauncher?.published && primaryArtifact?.url);
         GitHub · SpectraHub-Releases
       </a>
     </div>
+
+    <p class="muted" style="margin: 0.9rem 0 0; font-size: 0.9rem;">
+      <span data-i18n="ru">
+        Всё необходимое для работы лаунчера уже включено в установщик — отдельная установка .NET
+        не требуется.
+      </span>
+      <span data-i18n="en">
+        Everything needed to run the launcher is already bundled in the installer — no separate
+        .NET installation is required.
+      </span>
+    </p>
+
+    {
+      hasZip && primaryArtifact && (
+        <p class="muted" style="margin: 0.45rem 0 0; font-size: 0.85rem;">
+          <span data-i18n="ru">
+            Для ручной распаковки без установщика:{' '}
+            <a href={primaryArtifact.url} rel="noopener noreferrer">
+              Портативный архив (.zip)
+            </a>
+          </span>
+          <span data-i18n="en">
+            For manual extraction without the installer:{' '}
+            <a href={primaryArtifact.url} rel="noopener noreferrer">
+              Portable archive (.zip)
+            </a>
+          </span>
+        </p>
+      )
+    }
   </section>
 
   <p class="subtle-versions-link">

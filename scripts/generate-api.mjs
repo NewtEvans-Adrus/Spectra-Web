@@ -246,6 +246,21 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
           placeholder: Boolean(artifact.placeholder ?? !source.published),
         };
       });
+      if (source.installer) {
+        assertString(source.installer.fileName, `launcher/${file}.installer.fileName`);
+        assertString(source.installer.sha256, `launcher/${file}.installer.sha256`);
+        const instTag = source.installer.releaseTag || source.tag;
+        const instSize = Number(source.installer.sizeBytes ?? source.installer.size ?? 0);
+        entry.installer = {
+          fileName: source.installer.fileName,
+          url:
+            source.installer.url ||
+            `${launcherDownloadBase}/${instTag}/${source.installer.fileName}`,
+          sha256: source.installer.sha256,
+          sizeBytes: instSize,
+          placeholder: Boolean(source.installer.placeholder ?? !source.published),
+        };
+      }
     }
 
     releases.push(entry);
