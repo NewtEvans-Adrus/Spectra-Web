@@ -172,6 +172,19 @@ async function main() {
   if (!Array.isArray(changelogIndex.items) || changelogIndex.items.length === 0) {
     throw new Error('changelogs/index.json must contain at least one item');
   }
+  for (const item of changelogIndex.items) {
+    if (!item.product || !item.tag || !item.locales) {
+      throw new Error(`Invalid item in changelogs/index.json: ${JSON.stringify(item)}`);
+    }
+    for (const [locale, url] of Object.entries(item.locales)) {
+      assertNoDoubleSlashes(url, `changelogs.index.${item.product}.${item.tag}.${locale}`);
+      if (!url.startsWith(apiBaseUrl)) {
+        throw new Error(`Index changelog URL "${url}" does not match apiBaseUrl "${apiBaseUrl}"`);
+      }
+      const rel = url.slice(apiBaseUrl.length).replace(/^\//, '');
+      await assertExists(path.join(apiDir, rel));
+    }
+  }
 
   const catalog = await readJson(catalogPath);
   if (catalog.schemaVersion !== '1.0') {

@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDateUtc, getReleases } from '../lib/content';
+import { formatDateUtc, getDevlogs, getReleases } from '../lib/content';
 import { renderChangelogMarkdown } from '../lib/markdown';
 import { siteConfig } from '../lib/site-config';
 
 const allReleases = [...getReleases('game'), ...getReleases('launcher')].sort(
   (a, b) => Date.parse(b.publishedAtUtc) - Date.parse(a.publishedAtUtc)
 );
+const allDevlogs = getDevlogs();
 ---
 
 <BaseLayout
@@ -76,5 +77,51 @@ const allReleases = [...getReleases('game'), ...getReleases('launcher')].sort(
         </section>
       );
     })
+  }
+
+  {
+    allDevlogs.length > 0 && (
+      <>
+        <h2 style="margin-top: 2rem;">
+          <span data-i18n="ru">Девлоги разработки</span>
+          <span data-i18n="en">Development Logs</span>
+        </h2>
+        {allDevlogs.map((devlog) => {
+          const ruHtml = renderChangelogMarkdown(devlog.ru.markdown);
+          const enHtml = renderChangelogMarkdown(devlog.en.markdown);
+          const productLabel =
+            devlog.appId === 'spectrahub' ? siteConfig.launcherName : 'VoxelEvolution';
+
+          return (
+            <section class="card" style="margin-bottom: 1.25rem;">
+              <div class="badge-row">
+                <span class="badge">{productLabel}</span>
+                <span class={`badge badge-${devlog.channel}`}>{devlog.channel}</span>
+                <span class="badge">{devlog.tag}</span>
+                <span class="badge">{formatDateUtc(devlog.publishedAtUtc)}</span>
+              </div>
+              <h3>
+                <span data-i18n="ru">{devlog.title.ru}</span>
+                <span data-i18n="en">{devlog.title.en}</span>
+              </h3>
+
+              <div data-i18n="ru">
+                <div class="changelog-body" set:html={ruHtml} />
+                <div class="actions">
+                  <a class="btn" href={devlog.ru.url}>Текстовая версия (RU)</a>
+                </div>
+              </div>
+
+              <div data-i18n="en">
+                <div class="changelog-body" set:html={enHtml} />
+                <div class="actions">
+                  <a class="btn" href={devlog.en.url}>Plain text (EN)</a>
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </>
+    )
   }
 </BaseLayout>

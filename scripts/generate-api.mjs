@@ -273,6 +273,72 @@ async function loadProductReleases(product, siteConfig, runtimeIds, apiBaseUrl, 
   return { releases, channels, changelogItems };
 }
 
+function inferChannel(versionOrTag) {
+  const lower = versionOrTag.toLowerCase();
+  if (lower.includes('-alpha')) return 'alpha';
+  if (lower.includes('-beta')) return 'beta';
+  return 'stable';
+}
+
+function extractPublishedAtUtc(markdown) {
+  const match = markdown.match(/\*\*(?:Дата|Date):\*\*\s*(\d{4}-\d{2}-\d{2})/);
+  return match ? `${match[1]}T00:00:00Z` : '2026-12-19T00:00:00Z';
+}
+
+async function copyAndIndexDevlogs(siteConfig, apiBaseUrl, outDevlogsDir) {
+  const sourceRoot = path.join(CONTENT_DIR, 'devlogs');
+  const byAppAndTag = new Map();
+
+  for (const locale of siteConfig.supportedLocales) {
+    const localeSrc = path.join(sourceRoot, locale);
+    let appEntries = [];
+    try {
+      appEntries = await readdir(localeSrc, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+
+    for (const appEntry of appEntries) {
+      if (!appEntry.isDirectory()) continue;
+      const appId = appEntry.name;
+      const appSrcDir = path.join(localeSrc, appId);
+      const appOutDir = path.join(outDevlogsDir, locale, appId);
+      await mkdir(appOutDir, { recursive: true });
+
+      const files = (await readdir(appSrcDir)).sort();
+      for (const file of files) {
+        const srcFile = path.join(appSrcDir, file);
+        const outFile = path.join(appOutDir, file);
+        if (file === '.gitkeep') {
+          await writeFile(outFile, '', 'utf8');
+          continue;
+        }
+        if (!file.endsWith('.md')) continue;
+
+        const mdContent = normalizeLf(await readFile(srcFile, 'utf8'));
+        await writeFile(outFile, mdContent, 'utf8');
+
+        const tag = file.slice(0, -3);
+        const version = tag.replace(/^v/i, '');
+        const key = `${appId}::${tag}`;
+        const existing = byAppAndTag.get(key) ?? {
+          product: appId,
+          version,
+          tag,
+          channel: inferChannel(tag),
+          published: true,
+          publishedAtUtc: extractPublishedAtUtc(mdContent),
+          locales: {},
+        };
+        existing.locales[locale] = `${apiBaseUrl}/devlogs/${locale}/${appId}/${file}`;
+        byAppAndTag.set(key, existing);
+      }
+    }
+  }
+
+  return [...byAppAndTag.values()].sort(sortReleasesDesc);
+}
+
 async function writeJson(filePath, data) {
   const json = `${JSON.stringify(data, null, 2)}\n`;
   await writeFile(filePath, json, 'utf8');
@@ -284,10 +350,12 @@ async function main() {
   const apiBaseUrl = `${siteConfig.siteBaseUrl.replace(/\/+$/, '')}/api/${apiVersion}`;
   const outDir = path.join(OUTPUT_API_ROOT, apiVersion);
   const outChangelogsDir = path.join(outDir, 'changelogs');
+  const outDevlogsDir = path.join(outDir, 'devlogs');
   const generatedAtUtc = new Date().toISOString();
 
   await rm(OUTPUT_API_ROOT, { recursive: true, force: true });
   await mkdir(outChangelogsDir, { recursive: true });
+  await mkdir(outDevlogsDir, { recursive: true });
 
   const runtimes = await loadRuntimes(siteConfig);
   const runtimeIds = new Set(runtimes.map((r) => r.id));
@@ -307,6 +375,7 @@ async function main() {
     apiBaseUrl,
     outChangelogsDir
   );
+  const devlogItems = await copyAndIndexDevlogs(siteConfig, apiBaseUrl, outDevlogsDir);
 
   await writeJson(path.join(outDir, 'runtimes.json'), {
     schemaVersion: '1.0',
@@ -338,7 +407,7 @@ async function main() {
   await writeJson(path.join(outChangelogsDir, 'index.json'), {
     schemaVersion: '1.0',
     generatedAtUtc,
-    items: [...game.changelogItems, ...launcher.changelogItems].sort(sortReleasesDesc),
+    items: [...game.changelogItems, ...launcher.changelogItems, ...devlogItems].sort(sortReleasesDesc),
   });
 
   await writeJson(path.join(outDir, 'catalog.json'), {
@@ -352,6 +421,7 @@ async function main() {
     `[generate-api] Generated /api/${apiVersion}/*: ` +
       `${game.releases.length} game release(s), ` +
       `${launcher.releases.length} launcher release(s), ` +
+      `${devlogItems.length} devlog(s), ` +
       `${runtimes.length} runtime(s), ` +
       `${projects.length} project(s).`
   );

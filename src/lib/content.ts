@@ -65,6 +65,17 @@ export interface ReleaseDescriptor {
   };
 }
 
+export interface DevlogEntry {
+  appId: string;
+  version: string;
+  tag: string;
+  channel: ReleaseChannel;
+  publishedAtUtc: string;
+  title: LocalizedText;
+  ru: { url: string; markdown: string };
+  en: { url: string; markdown: string };
+}
+
 const CONTENT_DIR = path.resolve(process.cwd(), 'content');
 
 function readJson<T>(filePath: string): T {
@@ -192,6 +203,63 @@ export function getReleases(product: ProductKind): ReleaseDescriptor[] {
       };
     })
     .sort(sortReleasesDesc);
+}
+
+export function getDevlogs(appId?: string): DevlogEntry[] {
+  const ruRoot = path.join(CONTENT_DIR, 'devlogs', 'ru');
+  const enRoot = path.join(CONTENT_DIR, 'devlogs', 'en');
+  let appDirs: string[] = [];
+  try {
+    appDirs = readdirSync(ruRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && (!appId || entry.name === appId))
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
+  }
+
+  const items: DevlogEntry[] = [];
+  for (const app of appDirs) {
+    const ruAppDir = path.join(ruRoot, app);
+    const enAppDir = path.join(enRoot, app);
+    const mdFiles = readdirSync(ruAppDir)
+      .filter((file: string) => file.endsWith('.md'))
+      .sort();
+
+    for (const file of mdFiles) {
+      const tag = file.slice(0, -3);
+      const version = tag.replace(/^v/i, '');
+      const ruMd = readFileSync(path.join(ruAppDir, file), 'utf8');
+      const enMd = readFileSync(path.join(enAppDir, file), 'utf8');
+      const dateMatch = ruMd.match(/\*\*Дата:\*\*\s*(\d{4}-\d{2}-\d{2})/);
+      const publishedAtUtc = dateMatch ? `${dateMatch[1]}T00:00:00Z` : '2026-12-19T00:00:00Z';
+      const ruHeading = ruMd.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? tag;
+      const enHeading = enMd.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? tag;
+      const lower = tag.toLowerCase();
+      const channel: ReleaseChannel = lower.includes('-alpha')
+        ? 'alpha'
+        : lower.includes('-beta')
+          ? 'beta'
+          : 'stable';
+
+      items.push({
+        appId: app,
+        version,
+        tag,
+        channel,
+        publishedAtUtc,
+        title: { ru: ruHeading, en: enHeading },
+        ru: { url: apiUrl(`devlogs/ru/${app}/${file}`), markdown: ruMd },
+        en: { url: apiUrl(`devlogs/en/${app}/${file}`), markdown: enMd },
+      });
+    }
+  }
+
+  return items.sort((a, b) => {
+    const diff = Date.parse(b.publishedAtUtc) - Date.parse(a.publishedAtUtc);
+    if (Number.isFinite(diff) && diff !== 0) return diff;
+    return b.version.localeCompare(a.version, 'en', { numeric: true });
+  });
 }
 
 export function formatDateUtc(isoDate: string): string {

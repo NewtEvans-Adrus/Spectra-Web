@@ -27,9 +27,10 @@ https://spectralabgames.github.io/api/v1/
 | `/api/v1/game-manifest.json` | `application/json` | Каталог релизов игры `VoxelEvolution` (ссылки на `VoxelEvolution-Releases`) |
 | `/api/v1/launcher-manifest.json` | `application/json` | Каталог релизов `SpectraHub` для самообновления (ссылки на `SpectraHub-Releases`) |
 | `/api/v1/runtimes.json` | `application/json` | Список требуемых рантаймов (`dotnet-10.0-win-x64.zip` из `SpectraHub-Releases`, тег `runtime-dotnet10`) |
-| `/api/v1/changelogs/index.json` | `application/json` | Индекс всех доступных файлов чейнджлогов |
+| `/api/v1/changelogs/index.json` | `application/json` | Индекс всех доступных файлов чейнджлогов и публичных девлогов |
 | `/api/v1/changelogs/game/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза игры (`ru`, `en`) |
 | `/api/v1/changelogs/launcher/<tag>.<locale>.md` | `text/markdown` | Чейнджлог релиза лаунчера (`ru`, `en`) |
+| `/api/v1/devlogs/{ru,en}/<app_id>/<version>.md` | `text/markdown` | Публичные девлоги проектов экосистемы (`spectrahub`, `voxelevolution`, будущие `<app_id>`) |
 
 Все ответы отдаются в кодировке `UTF-8` без BOM.
 
@@ -183,10 +184,37 @@ https://spectralabgames.github.io/api/v1/
         "ru": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.ru.md",
         "en": "https://spectralabgames.github.io/api/v1/changelogs/game/v0.4.6.1.8.0-alpha.en.md"
       }
+    },
+    {
+      "product": "spectrahub",
+      "version": "0.3.0.2.0.0-alpha",
+      "tag": "v0.3.0.2.0.0-alpha",
+      "channel": "alpha",
+      "published": true,
+      "publishedAtUtc": "2026-12-19T00:00:00Z",
+      "locales": {
+        "ru": "https://spectralabgames.github.io/api/v1/devlogs/ru/spectrahub/v0.3.0.2.0.0-alpha.md",
+        "en": "https://spectralabgames.github.io/api/v1/devlogs/en/spectrahub/v0.3.0.2.0.0-alpha.md"
+      }
     }
   ]
 }
 ```
+
+### Структура публичных девлогов (`/api/v1/devlogs/`)
+Исходные публичные девлоги хранятся в `content/devlogs/` и при сборке (`npm run generate:api`) публикуются в `public/api/v1/devlogs/` (UTF-8 без BOM, переводы строк LF) с автоматической регистрацией в `changelogs/index.json`:
+```text
+public/api/v1/devlogs/
+├── ru/
+│   ├── spectrahub/<version>.md
+│   ├── voxelevolution/<version>.md
+│   └── <app_id>/<version>.md
+└── en/
+    ├── spectrahub/<version>.md
+    ├── voxelevolution/<version>.md
+    └── <app_id>/<version>.md
+```
+Публичные файлы девлогов не должны содержать локальные пути ПК, секреты, внутренние отчёты сборки или приватные ссылки.
 
 ---
 
