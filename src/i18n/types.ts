@@ -5,10 +5,14 @@ export type ActiveWebLocale =
   | 'en_au'
   | 'en_in'
   | 'es'
+  | 'es_mx'
   | 'fr'
   | 'de'
   | 'uk'
-  | 'be_by';
+  | 'be_by'
+  | 'it_it'
+  | 'ja_jp'
+  | 'hi_in';
 
 export type EcosystemHubLocaleCode =
   | 'ru_ru'

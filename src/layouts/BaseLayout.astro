@@ -86,10 +86,14 @@ function isCurrent(key: string): 'page' | undefined {
           en_au: 'en-AU',
           en_in: 'en-IN',
           es: 'es-ES',
+          es_mx: 'es-MX',
           fr: 'fr-FR',
           de: 'de-DE',
+          it_it: 'it-IT',
           uk: 'uk-UA',
           be_by: 'be-BY',
+          ja_jp: 'ja-JP',
+          hi_in: 'hi-IN',
         };
         const rtlLocales = new Set([]);
         const raw = (localStorage.getItem('spectra_lang') || localStorage.getItem('ve_lang') || '')
@@ -101,11 +105,15 @@ function isCurrent(key: string): 'page' | undefined {
         else if (raw === 'en_au') lang = 'en_au';
         else if (raw === 'en_in') lang = 'en_in';
         else if (raw === 'en' || raw.startsWith('en_')) lang = 'en';
+        else if (raw === 'es_mx') lang = 'es_mx';
         else if (raw === 'es' || raw.startsWith('es_')) lang = 'es';
         else if (raw === 'fr' || raw.startsWith('fr_')) lang = 'fr';
         else if (raw === 'de' || raw.startsWith('de_')) lang = 'de';
+        else if (raw === 'it' || raw.startsWith('it_')) lang = 'it_it';
         else if (raw === 'uk' || raw.startsWith('uk_')) lang = 'uk';
         else if (raw === 'be' || raw.startsWith('be_')) lang = 'be_by';
+        else if (raw === 'ja' || raw.startsWith('ja_')) lang = 'ja_jp';
+        else if (raw === 'hi' || raw.startsWith('hi_')) lang = 'hi_in';
 
         document.documentElement.dataset.lang = lang;
         document.documentElement.lang = bcpMap[lang] || 'ru-RU';

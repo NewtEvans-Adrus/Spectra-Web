@@ -5,7 +5,11 @@ import { en_au } from './locales/en_au';
 import { en_gb } from './locales/en_gb';
 import { en_in } from './locales/en_in';
 import { es } from './locales/es';
+import { es_mx } from './locales/es_mx';
 import { fr } from './locales/fr';
+import { hi_in } from './locales/hi_in';
+import { it_it } from './locales/it_it';
+import { ja_jp } from './locales/ja_jp';
 import { ru } from './locales/ru';
 import { uk } from './locales/uk';
 import {
@@ -29,10 +33,14 @@ export const DICTIONARIES: Record<ActiveWebLocale, UiDictionary> = {
   en_au,
   en_in,
   es,
+  es_mx,
   fr,
   de,
+  it_it,
   uk,
   be_by,
+  ja_jp,
+  hi_in,
 };
 
 export type TranslationVars = Record<string, string | number | undefined>;
