@@ -3,7 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDateUtc, getReleases } from '../lib/content';
 import { siteConfig, withBase } from '../lib/site-config';
 
-const latestLauncher = getReleases('launcher')[0];
+const launcherReleases = getReleases('launcher');
+const latestLauncher =
+  launcherReleases.find((r) => r.published && r.channel === 'stable') ??
+  launcherReleases.find((r) => r.published) ??
+  launcherReleases[0];
 const primaryArtifact = latestLauncher?.artifacts[0];
 const installer = latestLauncher?.installer ?? null;
 const hasInstaller = Boolean(latestLauncher?.published && installer && !installer.placeholder && installer.url);
