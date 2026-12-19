@@ -316,12 +316,24 @@ export function parseLauncherCallbackParams(search: string): LauncherCallbackPar
   return { valid: true, port, state };
 }
 
+export function isSignedJwt(token: string): boolean {
+  const trimmed = token.trim();
+  if (!trimmed || /\s/.test(trimmed)) {
+    return false;
+  }
+  const parts = trimmed.split('.');
+  return parts.length === 3 && parts.every((part) => part.length > 0);
+}
+
 export function buildLauncherRedirectUrl(
   port: number,
   state: string,
   code: string
 ): string | null {
   if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+    return null;
+  }
+  if (!isSignedJwt(code)) {
     return null;
   }
   const url = new URL(`http://127.0.0.1:${port}/callback`);
@@ -333,7 +345,7 @@ export function buildLauncherRedirectUrl(
   ) {
     return null;
   }
-  url.searchParams.set('code', code);
+  url.searchParams.set('code', code.trim());
   url.searchParams.set('state', state);
   return url.toString();
 }

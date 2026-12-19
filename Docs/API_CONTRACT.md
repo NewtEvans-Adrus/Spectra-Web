@@ -237,3 +237,24 @@ https://spectralabgames.github.io/api/v1/
 1. Новые опциональные поля могут добавляться в `/api/v1/*` без смены версии; **SpectraHub** должен игнорировать неизвестные свойства JSON.
 2. Удаление или переименование существующих полей допускается только в новой версии `/api/v2/*`.
 3. Массивы `releases` всегда отсортированы от новых релизов к старым (по `publishedAtUtc` по убыванию, при равенстве — по `version` лексикографически по убыванию).
+
+---
+
+## 8. Авторизация SpectraHub (`/auth/launcher-callback`)
+
+Для входа в десктопный лаунчер **SpectraHub** используется браузерный handoff-поток через страницу `/auth/launcher-callback`:
+
+1. **Запуск из лаунчера**: `SpectraHub` поднимает локальный loopback HTTP-сервер на `http://127.0.0.1:<port>/callback` (`port` в диапазоне `1024..65535`) и открывает системный браузер по адресу:
+   ```text
+   https://spectralabgames.github.io/auth/launcher-callback?port=<port>&state=<state>
+   ```
+2. **Валидация параметров**: страница проверяет, что `port` — целое число `1024..65535`, а `state` — непустая строка длиной `<= 512` без пробелов и переводов строк. Для защиты от Open Redirect переход разрешён **только** на `http://127.0.0.1:<port>/callback`.
+3. **Проверка сессии**: страница вызывает `GET ${PUBLIC_NEON_AUTH_URL}/get-session` с `credentials: 'include'`. Если пользователь не вошёл, ему предлагается авторизоваться на `/account?returnTo=...` с автоматическим возвратом на `/auth/launcher-callback`.
+4. **Получение подписанного JWT**: при наличии активной браузерной сессии страница запрашивает свежий подписанный JWT через `GET ${PUBLIC_NEON_AUTH_URL}/token` с `credentials: 'include'` (читая поле `token` из JSON-ответа и/или заголовок `set-auth-jwt`) и проверяет, что получен именно 3-сегментный JWT (`header.payload.signature`).
+   - Если получить валидный 3-сегментный JWT не удалось, страница отображает ошибку с кнопкой повторного входа и **не** выполняет редирект с сырым `session.token`.
+5. **Передача токена в лаунчер**: страница выполняет top-level редирект (`window.location.assign`) на локальный callback-адрес (чтобы избежать блокировок Mixed Content / Private Network Access):
+   ```text
+   http://127.0.0.1:<port>/callback?code=<signed_jwt>&state=<state>
+   ```
+   - В параметре `code` передаётся **готовый подписанный Neon JWT** (3 сегмента), а не сырой `session.token`.
+   - Сырые пароли и браузерные `HttpOnly`-cookies (`__Secure-better-auth.session_token`) в URL и параметрах не передаются.

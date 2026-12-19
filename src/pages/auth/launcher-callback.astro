@@ -23,11 +23,11 @@ const accountPath = withBase('/account');
     </h1>
     <p>
       <span data-i18n="ru">
-        Эта страница безопасно передаёт одноразовый токен авторизации и параметр <code>state</code>
+        Эта страница безопасно передаёт подписанный JWT-токен авторизации и параметр <code>state</code>
         исключительно на локальный loopback-адрес <code>http://127.0.0.1:&lt;port&gt;/callback</code>.
       </span>
       <span data-i18n="en">
-        This page securely hands off a one-time authorization token and <code>state</code>
+        This page securely hands off a signed authorization JWT and <code>state</code>
         exclusively to the local loopback endpoint <code>http://127.0.0.1:&lt;port&gt;/callback</code>.
       </span>
     </p>
@@ -115,6 +115,34 @@ const accountPath = withBase('/account');
       </div>
     </div>
 
+    <div id="cb-state-token-error" class="is-hidden">
+      <h2>
+        <span data-i18n="ru">Не удалось получить токен авторизации</span>
+        <span data-i18n="en">Failed to Obtain Authorization Token</span>
+      </h2>
+      <p class="muted" id="cb-token-error-reason"></p>
+      <div class="auth-feedback" data-tone="error">
+        <span data-i18n="ru">
+          Сервер авторизации не выдал подписанный JWT для передачи в <strong>{siteConfig.launcherName}</strong>.
+          Повторите вход в свой Spectra Account и попробуйте снова.
+        </span>
+        <span data-i18n="en">
+          The auth server did not issue a signed JWT for <strong>{siteConfig.launcherName}</strong>.
+          Please sign in to your Spectra Account again and retry.
+        </span>
+      </div>
+      <div class="actions" style="margin-top: 1rem;">
+        <a class="btn btn-primary" id="cb-relogin-link" href={accountPath}>
+          <span data-i18n="ru">Войти повторно</span>
+          <span data-i18n="en">Sign In Again</span>
+        </a>
+        <button class="btn" type="button" id="cb-retry-btn">
+          <span data-i18n="ru">Попробовать снова</span>
+          <span data-i18n="en">Retry</span>
+        </button>
+      </div>
+    </div>
+
     <div id="cb-state-ready" class="is-hidden">
       <h2>
         <span data-i18n="ru">Передача входа в {siteConfig.launcherName}</span>
@@ -160,8 +188,10 @@ const accountPath = withBase('/account');
     buildLauncherRedirectUrl,
     getNeonConfig,
     getSession,
+    isSignedJwt,
     parseLauncherCallbackParams,
   } from '../../lib/neon-auth';
+  import { getDataApiJwt } from '../../lib/neon-data-api';
 
   const card = document.getElementById('launcher-callback-card');
   const accountPath = card?.dataset.accountPath || '/account';
@@ -170,9 +200,13 @@ const accountPath = withBase('/account');
   const stateInvalid = document.getElementById('cb-state-invalid');
   const stateUnconfigured = document.getElementById('cb-state-unconfigured');
   const stateNeedLogin = document.getElementById('cb-state-need-login');
+  const stateTokenError = document.getElementById('cb-state-token-error');
   const stateReady = document.getElementById('cb-state-ready');
   const invalidReasonEl = document.getElementById('cb-invalid-reason');
+  const tokenErrorReasonEl = document.getElementById('cb-token-error-reason');
   const loginLink = document.getElementById('cb-login-link') as HTMLAnchorElement | null;
+  const reloginLink = document.getElementById('cb-relogin-link') as HTMLAnchorElement | null;
+  const retryBtn = document.getElementById('cb-retry-btn') as HTMLButtonElement | null;
   const userEmailEl = document.getElementById('cb-user-email');
   const targetPreviewEl = document.getElementById('cb-target-preview');
   const continueLink = document.getElementById('cb-continue-link') as HTMLAnchorElement | null;
@@ -182,10 +216,26 @@ const accountPath = withBase('/account');
   }
 
   function showOnly(target: HTMLElement | null) {
-    for (const el of [stateLoading, stateInvalid, stateUnconfigured, stateNeedLogin, stateReady]) {
+    for (const el of [
+      stateLoading,
+      stateInvalid,
+      stateUnconfigured,
+      stateNeedLogin,
+      stateTokenError,
+      stateReady,
+    ]) {
       el?.classList.toggle('is-hidden', el !== target);
     }
   }
+
+  function buildReloginHref(): string {
+    const currentReturn = `${window.location.pathname}${window.location.search}`;
+    return `${accountPath}?returnTo=${encodeURIComponent(currentReturn)}`;
+  }
+
+  retryBtn?.addEventListener('click', () => {
+    window.location.reload();
+  });
 
   async function init() {
     const parsed = parseLauncherCallbackParams(window.location.search);
@@ -225,16 +275,33 @@ const accountPath = withBase('/account');
     const sessionRes = await getSession();
     if (!sessionRes.ok || !sessionRes.data) {
       if (loginLink) {
-        const currentReturn = `${window.location.pathname}${window.location.search}`;
-        loginLink.href = `${accountPath}?returnTo=${encodeURIComponent(currentReturn)}`;
+        loginLink.href = buildReloginHref();
       }
       showOnly(stateNeedLogin);
       return;
     }
 
-    const handoffCode =
-      sessionRes.data.session.token || sessionRes.data.session.id || sessionRes.data.user.id;
-    const redirectUrl = buildLauncherRedirectUrl(parsed.port, parsed.state, handoffCode);
+    const jwtRes = await getDataApiJwt(true);
+    const signedJwt = jwtRes.ok && typeof jwtRes.data === 'string' ? jwtRes.data.trim() : '';
+    if (!signedJwt || !isSignedJwt(signedJwt)) {
+      if (reloginLink) {
+        reloginLink.href = buildReloginHref();
+      }
+      if (tokenErrorReasonEl) {
+        const details = jwtRes.error
+          ? jwtRes.error
+          : isEn()
+            ? 'Received token is not a valid 3-segment JWT.'
+            : 'Полученный токен не является корректным 3-сегментным JWT.';
+        tokenErrorReasonEl.textContent = isEn()
+          ? `Details: ${details}`
+          : `Подробности: ${details}`;
+      }
+      showOnly(stateTokenError);
+      return;
+    }
+
+    const redirectUrl = buildLauncherRedirectUrl(parsed.port, parsed.state, signedJwt);
     if (!redirectUrl) {
       showOnly(stateInvalid);
       return;
